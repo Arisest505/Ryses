@@ -76,7 +76,16 @@ public sealed class EditorMapeo : Window
             CornerRadius = new CornerRadius(14),
             Padding = new Thickness(16, 12, 16, 14),
             Width = 292,
-            Child = _contenido,
+            // Con muchas opciones (cámara) la tarjeta no cabe: se desplaza con la rueda
+            Child = new ScrollViewer
+            {
+                Content = _contenido,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                PanningMode = PanningMode.VerticalOnly,
+                Focusable = false,
+                Padding = new Thickness(0, 0, 4, 0),
+            },
             Visibility = Visibility.Collapsed,
             Effect = new DropShadowEffect { BlurRadius = 26, ShadowDepth = 4, Direction = 270, Opacity = 0.35, Color = Colors.Black },
         };
@@ -238,6 +247,7 @@ public sealed class EditorMapeo : Window
     private void ColocarTarjeta()
     {
         if (_sel == null || _tarjeta.Visibility != Visibility.Visible) return;
+        _tarjeta.MaxHeight = Math.Max(160, H - 16);
         _tarjeta.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         var tw = _tarjeta.DesiredSize.Width;
         var th = _tarjeta.DesiredSize.Height;
