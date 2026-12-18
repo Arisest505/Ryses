@@ -51,6 +51,8 @@ Se crea un proyecto **propio y nuevo**, no un fork: se rediseña la identidad vi
 | R14 | Evitar el bucle conectar/desconectar | Circuit breaker + backoff en `engine/ryes.py` | `ryes.py` líneas 100-140 |
 | R15 | Que sea una aplicación, no una web | `src/Ryses.App` (.NET 10 WPF + WebView2) → `publicar/Ryses.exe` + `Ryses.bat` | `docs/APP.md` |
 | R16 | Probar con el iPhone conectado | `Ryses.exe` arranca motor y conecta: fase `conectado`, iPhone16,2 / iOS 27.3 | §8 |
+| R17 | Ventana similar a LyXel pero propia y mejor | Pestañas, Inicio, TELÉFONO, checklist y registros con assets Ryses | `docs/APP.md` |
+| R18 | Fondo transparente con blur, sin color sólido | `WindowStyle=None`, `AllowsTransparency=True`, 4 elipsas con `BlurEffect` | `MainWindow.xaml` |
 
 ---
 
@@ -177,6 +179,7 @@ Este hallazgo justifica la decisión D6 y se conserva como documento histórico 
 - [x] **App de escritorio compilada**: `dotnet publish -c Release` sin errores (0 warnings).
 - [x] **App ejecutada**: `Ryses.exe` permanece activo, arranca el bridge y muestra WebView2.
 - [x] **Conexión real verificada desde la app**: `/estado` → `fase: conectado`, `modelo: iPhone16,2`, `ios: 27.3`, `1290×2796`, `puerto_video: 49672`, `desconexiones: 0`.
+- [x] **App nativa verificada (sin WebView)**: `Ryses.exe` permanece activo 16 s, proceso `puente_iphone.py` hijo corriendo, 0 excepciones .NET. Ventana transparente con blur y cromo propio.
 
 ---
 
