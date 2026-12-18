@@ -21,3 +21,10 @@ __pycache__/
 *.pyc
 .venv/
 
+
+# Artefactos de compilacion
+src/*/bin/
+src/*/obj/
+publicar/Ryses.exe.WebView2/
+publicar/*.pdb
+
