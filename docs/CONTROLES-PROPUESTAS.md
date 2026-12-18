@@ -27,7 +27,7 @@ Joystick por teclas (WASD), cámara con el mouse (sensibilidad X/Y, invertir, zo
 | 5 | **Tecla de caminar** (Shift = joystick a la mitad) | Moverse sin ruido / control fino | BlueStacks, todos los shooters de PC |
 | 6 | **Rueda del mouse asignable** (arriba/abajo = cambiar arma) | Cambio de arma rápido | Todos los emuladores |
 | 7 | **Cola sin pérdidas + mensajes fusionados** | Cero dedos pegados, menos latencia en picos | Problema del código |
-| 8 | **Tecla de pánico "soltar todo"** | Si algo se queda pegado, una tecla lo arregla al instante | — |
+| 8 | **Tecla de pánico "soltar todo" = F1 por defecto** (la misma que activa el mapeador, cambiable en el editor en "Iniciar / detener"). Hoy F1 ya suelta todo al apagar; falta asegurar que también limpie toques que se quedaron pegados por mensajes perdidos | Si algo se queda pegado, F1 lo arregla al instante | Costumbre de los emuladores |
 
 ### Prioridad media: comodidad y que sea intuitivo
 | # | Mejora | Qué gana el jugador |
