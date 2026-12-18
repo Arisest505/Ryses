@@ -1,0 +1,12 @@
+scrcpy — versión modificada
+===========================
+
+scrcpy.exe y scrcpy-server-mapeador son versiones modificadas de scrcpy 5.1,
+compiladas para LyXel a partir de su código fuente.
+
+scrcpy — Copyright (C) Genymobile
+Apache License 2.0 (texto completo en LICENSE.txt)
+https://github.com/Genymobile/scrcpy
+
+FFmpeg 9.1 (avcodec, avformat, avutil, swresample): LGPL 2.1 o posterior.
+Código fuente en https://ffmpeg.org
