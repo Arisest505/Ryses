@@ -31,6 +31,15 @@ Formato: `fecha · tipo · descripción · archivo afectado`.
 | 12:50 | `feat` | Última tecla gana (A+D), tecla de caminar, rueda del mouse | `Servicios/MotorMapeo.cs`, `Modelo/PerfilMapeo.cs` |
 | 12:50 | `feat` | Sensibilidad con mira (ADS), sensibilidad en vivo con RePág/AvPág y aviso sobre la imagen, liberar cursor con una pulsada | `Servicios/MotorMapeo.cs`, `Ventanas/CapaMapeo.cs`, `Ventanas/EditorMapeo.cs` |
 
+## 2026-12-18 · V 0.0.8 (rama `feature/controls-improvements`)
+
+| Hora | Tipo | Cambio | Archivo |
+|---|---|---|---|
+| 17:10 | `fix` | Cámara: recorrido mínimo 12% del ancho y recentrado máx. cada 90 ms (antes una zona chica provocaba ráfagas de toques sobre los botones vecinos) | `Servicios/MotorMapeo.cs` |
+| 17:10 | `fix` | Cursor oculto de verdad con F1: se cambian los cursores del sistema por uno transparente y se restauran al soltar/salir | `Servicios/Win32.cs`, `App.xaml.cs` |
+| 17:10 | `feat` | Apuntar mientras disparas: con clic izquierdo el dedo de la cámara se apoya en el disparo y se arrastra desde ahí | `Servicios/MotorMapeo.cs` |
+| 17:10 | `feat` | DPI del mouse en la cámara (base 800) | `Modelo/PerfilMapeo.cs`, `Ventanas/EditorMapeo.cs` |
+
 ## Convención para entradas futuras
 
 ```md

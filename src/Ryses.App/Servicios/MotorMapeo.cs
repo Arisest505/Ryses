@@ -176,7 +176,7 @@ public sealed class MotorMapeo : IDisposable
     public void Vigilar()
     {
         if (Activo && !EnFoco) { Desactivar(); return; }
-        if (Activo) Win32.OcultarCursor();   // los clics pueden volver a mostrarlo
+        if (Activo && !Libre) Win32.OcultarCursor();   // los clics pueden volver a mostrarlo
     }
 
     private void CapturarMouse()
@@ -194,6 +194,7 @@ public sealed class MotorMapeo : IDisposable
         _repeticiones.Clear();
         foreach (var i in _botonesAbajo) _canal.Tocar(PunteroBoton + (ulong)i, 1, 0, 0);
         _botonesAbajo.Clear();
+        _disparoIdx = -1;
         _teclasJoy.Clear();
         if (_joyAbajo) { _canal.Tocar(PunteroJoystick, 1, _joyPos.x, _joyPos.y); _joyAbajo = false; }
         SubirCamara();
@@ -201,14 +202,27 @@ public sealed class MotorMapeo : IDisposable
 
     // ------------------------------------------------------------------ Cámara (mouse)
 
+    /// <summary>Recorrido mínimo del dedo de la cámara antes de recentrar (fracción del ancho de la imagen).</summary>
+    private const double RecorridoMinimo = 0.12;
+    /// <summary>Tiempo mínimo entre dos recentrados: evita ráfagas de toques sobre los botones de alrededor.</summary>
+    private const long RecentradoMinimoMs = 90;
+    private readonly System.Diagnostics.Stopwatch _reloj = System.Diagnostics.Stopwatch.StartNew();
+    private long _ultimoRecentrado = -1000;
+    private int _disparoIdx = -1;              // botón de disparo apretado con "apuntar desde el disparo"
+    private (double x, double y) _centroCam;
+
     private void BajarCamara()
     {
         var c = _perfil?.Camara;
         if (c is not { Activo: true } || Libre) return;
         _punteroCam = _punteroCam == 10 ? 11UL : 10UL;
-        _camPos = (c.Cx, c.Cy);
+        _centroCam = _disparoIdx >= 0 && _disparoIdx < _perfil!.Botones.Count
+            ? (_perfil.Botones[_disparoIdx].X, _perfil.Botones[_disparoIdx].Y)
+            : (c.Cx, c.Cy);
+        _camPos = _centroCam;
         _canal.Tocar(_punteroCam, 0, _camPos.x, _camPos.y);
         _camAbajo = true;
+        _ultimoRecentrado = _reloj.ElapsedMilliseconds;
     }
 
     private void SubirCamara()
@@ -222,27 +236,63 @@ public sealed class MotorMapeo : IDisposable
     {
         var c = _perfil?.Camara;
         if (c is not { Activo: true } || !_camAbajo) return;
-        var k = FactorCamara * Sensibilidad * (_mira ? Math.Clamp(c.SensMira, 0.05, 3) : 1);
+        var dpi = Math.Clamp(c.Dpi <= 0 ? 800 : c.Dpi, 100, 32000);
+        var k = FactorCamara * Sensibilidad * (800.0 / dpi) * (_mira ? Math.Clamp(c.SensMira, 0.05, 3) : 1);
         var mx = dx * c.SensX * k * (c.InvertirX ? -1 : 1);
         var my = dy * c.SensY * k * Aspecto * (c.InvertirY ? -1 : 1);
         var nx = _camPos.x + mx;
         var ny = _camPos.y + my;
-        var lejos = Math.Sqrt(Math.Pow(nx - c.Cx, 2) + Math.Pow((ny - c.Cy) / Aspecto, 2)) > Math.Max(0.03, c.Zona / 2);
-        if (lejos || nx is < 0.01 or > 0.99 || ny is < 0.01 or > 0.99)
+        // Recorrido amplio aunque la zona dibujada sea chica: así casi nunca hay que levantar el dedo
+        var radio = Math.Max(RecorridoMinimo, c.Zona / 2);
+        var ex = nx - _centroCam.x;
+        var ey = (ny - _centroCam.y) / Aspecto;
+        var fuera = Math.Sqrt(ex * ex + ey * ey) > radio || nx is < 0.02 or > 0.98 || ny is < 0.02 or > 0.98;
+        if (fuera)
         {
-            // Se acabó el recorrido: se levanta el dedo, se vuelve a apoyar en el centro de la zona
-            // y el movimiento de este evento no se pierde (se aplica desde el centro), así no hay tirón.
+            if (_reloj.ElapsedMilliseconds - _ultimoRecentrado < RecentradoMinimoMs)
+            {
+                // Recentrado muy seguido: el dedo se queda en el borde (nada de toques en ráfaga)
+                var largo = Math.Sqrt(ex * ex + ey * ey);
+                if (largo > radio) { ex *= radio / largo; ey *= radio / largo; }
+                nx = Math.Clamp(_centroCam.x + ex, 0.02, 0.98);
+                ny = Math.Clamp(_centroCam.y + ey * Aspecto, 0.02, 0.98);
+                if (Math.Abs(nx - _camPos.x) + Math.Abs(ny - _camPos.y) < 1e-5) return;
+                _camPos = (nx, ny);
+                _canal.Tocar(_punteroCam, 2, nx, ny);
+                return;
+            }
+            // Se acabó el recorrido: se levanta el dedo, se vuelve a apoyar en el centro
+            // y el movimiento de este evento se aplica desde ahí (sin tirón).
             SubirCamara();
             BajarCamara();
             if (!_camAbajo) return;
-            var rx = Math.Clamp(c.Cx + mx, 0.01, 0.99);
-            var ry = Math.Clamp(c.Cy + my, 0.01, 0.99);
-            _camPos = (rx, ry);
+            _camPos = (Math.Clamp(_centroCam.x + mx, 0.02, 0.98), Math.Clamp(_centroCam.y + my, 0.02, 0.98));
             _ = MoverLuego(_punteroCam, _camPos, 8);
             return;
         }
         _camPos = (nx, ny);
         _canal.Tocar(_punteroCam, 2, nx, ny);
+    }
+
+    /// <summary>Clic izquierdo con "apuntar desde el disparo": el dedo de la cámara pasa al botón de disparo.</summary>
+    private bool DisparoConApuntado(int i, bool abajo)
+    {
+        var b = _perfil!.Botones[i];
+        if (!string.Equals(b.Tecla, "mouse_left", StringComparison.OrdinalIgnoreCase)) return false;
+        if (_perfil.Camara is not { Activo: true, ApuntarDesdeDisparo: true } || Libre) return false;
+        if (abajo)
+        {
+            if (!_botonesAbajo.Add(i)) return true;
+            _disparoIdx = i;
+        }
+        else
+        {
+            if (!_botonesAbajo.Remove(i)) return true;
+            _disparoIdx = -1;
+        }
+        SubirCamara();
+        BajarCamara();
+        return true;
     }
 
     // ------------------------------------------------------------------ Joystick
@@ -308,6 +358,7 @@ public sealed class MotorMapeo : IDisposable
         var b = _perfil!.Botones[i];
         var modo = (b.Modo ?? "tap").ToLowerInvariant();
         var puntero = PunteroBoton + (ulong)i;
+        if (DisparoConApuntado(i, abajo)) return;
         if (abajo)
         {
             if (!_botonesAbajo.Add(i)) return;   // repetición automática del teclado
