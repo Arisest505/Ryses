@@ -53,6 +53,7 @@ Se crea un proyecto **propio y nuevo**, no un fork: se rediseña la identidad vi
 | R16 | Probar con el iPhone conectado | `Ryses.exe` arranca motor y conecta: fase `conectado`, iPhone16,2 / iOS 27.3 | §8 |
 | R17 | Ventana similar a LyXel pero propia y mejor | Pestañas, Inicio, TELÉFONO, checklist y registros con assets Ryses | `docs/APP.md` |
 | R18 | Fondo transparente con blur, sin color sólido | `WindowStyle=None`, `AllowsTransparency=True`, 4 elipsas con `BlurEffect` | `MainWindow.xaml` |
+| R19 | Funcionar sin LyXel instalado | Runtime Python, scrcpy, adb y datos propios en `Ryses\` | `docs/INDEPENDENCIA.md` |
 
 ---
 
@@ -128,6 +129,8 @@ Se crea un proyecto **propio y nuevo**, no un fork: se rediseña la identidad vi
 | 2026-12-17 20:35 | Prueba HTTP del bridge: `/estado` y `/comando` responden | §8 |
 | 2026-12-17 20:45 | Aplicación WPF real: `src/Ryses.App`, icono, lanzador y acceso directo | `docs/APP.md` |
 | 2026-12-17 20:55 | Prueba de la app con iPhone conectado: fase `conectado` | §8 |
+| 2026-12-18 10:10 | Independencia de LyXel: runtime Python, scrcpy, adb y datos propios | `docs/INDEPENDENCIA.md` |
+| 2026-12-18 10:20 | Verificación de rutas: processes apuntan a `Ryses\`, no a `LyXel\` | §8 |
 
 ---
 
@@ -180,6 +183,7 @@ Este hallazgo justifica la decisión D6 y se conserva como documento histórico 
 - [x] **App ejecutada**: `Ryses.exe` permanece activo, arranca el bridge y muestra WebView2.
 - [x] **Conexión real verificada desde la app**: `/estado` → `fase: conectado`, `modelo: iPhone16,2`, `ios: 27.3`, `1290×2796`, `puerto_video: 49672`, `desconexiones: 0`.
 - [x] **App nativa verificada (sin WebView)**: `Ryses.exe` permanece activo 16 s, proceso `puente_iphone.py` hijo corriendo, 0 excepciones .NET. Ventana transparente con blur y cromo propio.
+- [x] **Independencia verificada**: procesos hijos usan `Ryses\engine\runtime\python.exe` y `Ryses\bin\scrcpy\scrcpy.exe`; ninguna ruta apunta a `Programs\LyXel`. Datos migrados a `%LOCALAPPDATA%\Ryses`.
 
 ---
 

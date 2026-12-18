@@ -1,0 +1,257 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Threading;
+using Ryses.App.Ventanas;
+
+namespace Ryses.App;
+
+/// <summary>
+/// Todo lo que vive mientras se ve el iPhone: la ventana con la imagen (motor de video),
+/// la barra de controles pegada a ella, la capa con las marcas y el mapeador de teclas.
+/// </summary>
+public sealed partial class SesionJuego
+{
+    private readonly Controlador _c;
+    private readonly Dispatcher _ui;
+    private readonly DispatcherTimer _seguir;
+    private BarraJuego? _barra;
+    private CapaMapeo? _capa;
+    private PerfilMapeo? _base;      // perfil completo (horizontal + vertical)
+    private bool _vertical;          // orientación actual de la imagen
+    private bool _encima;
+
+    public Transmision Video { get; } = new();
+    public CanalMapeador Canal { get; } = new();
+    public MotorMapeo Mapeo { get; }
+    public int Ancho { get; set; } = 1290;
+    public int Alto { get; set; } = 2796;
+    public int Grados { get; set; }
+
+    public bool Abierta => Video.Abierta;
+    public event Action? Cambio;
+
+    public SesionJuego(Controlador c)
+    {
+        _c = c;
+        _ui = Application.Current.Dispatcher;
+        Mapeo = new MotorMapeo(Canal);
+        Mapeo.Cambio += () => _ui.BeginInvoke(RefrescarEstado);
+        Mapeo.Aviso += t => _ui.BeginInvoke(() => _c.Anotar(t, "aviso"));
+        Canal.Aviso += t => _ui.BeginInvoke(() => _c.Anotar(t, "aviso"));
+        Video.Salida += t => _ui.BeginInvoke(() => AlSalida(t));
+        Video.Fps += f => _ui.BeginInvoke(() => _c.AlFps(f));
+        Video.VentanaLista += h => _ui.BeginInvoke(() => AlVentana(h));
+        Video.Cerrada += () => _ui.BeginInvoke(AlCerrarse);
+        _seguir = new DispatcherTimer(DispatcherPriority.Render, _ui) { Interval = TimeSpan.FromMilliseconds(30) };
+        _seguir.Tick += (_, _) => Seguir();
+        _c.Config.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(Config.VerMarcas) or nameof(Config.OpacidadMarcas)) _ui.BeginInvoke(AplicarMarcas);
+        };
+    }
+
+    private void AplicarMarcas()
+    {
+        if (_capa == null) return;
+        _capa.MostrarMarcas = _c.Config.VerMarcas;
+        _capa.Visibilidad = _c.Config.OpacidadMarcas / 100.0;
+        RefrescarEstado();
+    }
+
+    /// <summary>Vuelve a leer el perfil elegido y aplica la disposición de la orientación actual.</summary>
+    public void RecargarPerfil()
+    {
+        _base = CargarPerfilMapeo();
+        AplicarOrientacion();
+    }
+
+    private void AplicarOrientacion()
+    {
+        if (_capa != null) _capa.Vertical = _vertical;
+        Mapeo.Cargar(_base?.Disposicion(_vertical));
+        RefrescarEstado();
+    }
+
+    public bool Abrir(int puerto)
+    {
+        if (puerto <= 0) return false;
+        var ok = Video.Abrir(puerto, _c.Perfil);
+        if (ok) _c.Anotar("Abriendo la imagen del iPhone…", "info");
+        Cambio?.Invoke();
+        return ok;
+    }
+
+    public void Reabrir()
+    {
+        var puerto = Video.Puerto;
+        Cerrar();
+        Abrir(puerto);
+    }
+
+    public void Cerrar()
+    {
+        CerrarEditor();
+        _seguir.Stop();
+        Mapeo.Quitar();
+        Canal.Cerrar();
+        Video.Cerrar();
+        _barra?.Hide();
+        _capa?.Hide();
+        Cambio?.Invoke();
+    }
+
+    private async void AlVentana(IntPtr h)
+    {
+        _barra ??= new BarraJuego(this);
+        _capa ??= new CapaMapeo();
+        AplicarMarcas();
+        Win32.Identidad(h, File.Exists(Rutas.Img("ryses-app.ico")) ? Rutas.Img("ryses-app.ico") : Rutas.Img("ryes.ico"), "Ryses  ·  " + _c.Dispositivo);
+        Mapeo.Ventana = h;
+        Mapeo.Sensibilidad = _c.Config.SensibilidadMapeo;
+        var zona = ZonaImagen(h);
+        _vertical = zona.Alto > zona.Ancho;
+        _base = CargarPerfilMapeo();
+        AplicarOrientacion();
+        Mapeo.Instalar();
+        if (_c.Perfil.SiempreEncima) _encima = true;
+        _seguir.Start();
+        _c.Anotar("Imagen del iPhone en pantalla", "ok");
+        _c.MarcarImagen();
+        RefrescarEstado();
+        if (await Canal.ConectarAsync(Video.Puerto)) RefrescarEstado();
+    }
+
+    private void AlCerrarse()
+    {
+        CerrarEditor();
+        _seguir.Stop();
+        Mapeo.Quitar();
+        Canal.Cerrar();
+        _barra?.Hide();
+        _capa?.Hide();
+        Cambio?.Invoke();
+    }
+
+    private void AlSalida(string linea)
+    {
+        // El motor de video escribe mucho; solo se muestran errores y avisos útiles
+        if (linea.Contains("ERROR", StringComparison.OrdinalIgnoreCase) || linea.Contains("WARN", StringComparison.OrdinalIgnoreCase)
+            || linea.StartsWith("Could not", StringComparison.OrdinalIgnoreCase))
+            _c.Anotar(linea.Replace("INFO: ", ""), "aviso");
+        else if (linea.Contains("Texture") || linea.Contains("Renderer"))
+            _c.Anotar(linea.Replace("INFO: ", ""), "motor");
+    }
+
+    public PerfilMapeo? CargarPerfilMapeo()
+    {
+        var ruta = Rutas.ArchivoMapeo(_c.Config.MapeadorPerfilIphone)
+                   ?? (File.Exists(Rutas.MapeoActivoRyses) ? Rutas.MapeoActivoRyses : Rutas.MapeoActivoLyxel);
+        return PerfilMapeo.Cargar(ruta);
+    }
+
+    // ------------------------------------------------------------------ Seguimiento de la ventana
+
+    private Win32.RECT ZonaImagen(IntPtr h)
+    {
+        var c = Win32.AreaCliente(h) ?? default;
+        if (c.Ancho <= 0 || c.Alto <= 0) return c;
+        // El puente informa la rotación como 0, 90, -90, 180 o 270: horizontal si es ±90/270.
+        // Si la ventana no ocupa todo el monitor, el motor de video la ajusta a la imagen: manda su forma.
+        var horizontal = Math.Abs(Grados) % 180 == 90;
+        var mon = Win32.Monitor(h, trabajo: false);
+        var llena = Win32.IsZoomed(h) || Math.Abs(c.Ancho - mon.Ancho) <= 2 && Math.Abs(c.Alto - mon.Alto) <= 2;
+        if (!llena && Math.Abs((double)c.Ancho / c.Alto - 1) > 0.25) horizontal = c.Ancho > c.Alto;
+        double w = horizontal ? Math.Max(Ancho, Alto) : Math.Min(Ancho, Alto);
+        double hh = horizontal ? Math.Min(Ancho, Alto) : Math.Max(Ancho, Alto);
+        var aspecto = w / hh;
+        var cliente = (double)c.Ancho / c.Alto;
+        if (Math.Abs(cliente - aspecto) < 0.02) return c;   // ventana ajustada a la imagen
+        int iw = c.Ancho, ih = c.Alto;
+        if (cliente > aspecto) iw = (int)Math.Round(c.Alto * aspecto); else ih = (int)Math.Round(c.Ancho / aspecto);
+        var x = c.Left + (c.Ancho - iw) / 2;
+        var y = c.Top + (c.Alto - ih) / 2;
+        return new Win32.RECT { Left = x, Top = y, Right = x + iw, Bottom = y + ih };
+    }
+
+    private void Seguir()
+    {
+        var h = Video.Hwnd;
+        if (h == IntPtr.Zero || !Win32.IsWindow(h)) return;
+        var fg = Win32.GetForegroundWindow();
+        var visible = !Win32.IsIconic(h) && (fg == h || fg == _barra?.Hwnd || (_editor != null && (fg == _editor.Hwnd || fg == _panel?.Hwnd)));
+        // Sin foco: se revisa 4 veces por segundo en vez de ~33 (menos CPU mientras usas otra app)
+        var intervalo = TimeSpan.FromMilliseconds(visible ? 30 : 250);
+        if (_seguir.Interval != intervalo) _seguir.Interval = intervalo;
+        var imagen = ZonaImagen(h);
+        var vertical = imagen.Alto > imagen.Ancho;
+        if (imagen.Ancho > 0 && vertical != _vertical && _editor == null)
+        {
+            // El iPhone giró: se usan los controles de esa orientación
+            _vertical = vertical;
+            AplicarOrientacion();
+        }
+        Mapeo.Imagen = imagen;
+        Mapeo.Vigilar();
+        if (_editor != null) { _editor.Seguir(imagen); _panel?.Seguir(h); }
+        else _capa?.Seguir(imagen, visible);
+        _barra?.Seguir(h, visible && _editor == null);   // mientras se edita, el panel ocupa su lugar
+        if (_encima) Win32.SetWindowPos(h, Win32.HWND_TOPMOST, 0, 0, 0, 0, Win32.SWP_NOMOVE | Win32.SWP_NOSIZE | Win32.SWP_NOACTIVATE);
+    }
+
+    public void RefrescarEstado()
+    {
+        _capa?.Actualizar(Mapeo.Perfil, Mapeo.Activo, Mapeo.Libre);
+        RefrescarBarra();
+    }
+
+    public void RefrescarBarra() => _barra?.Estado(_c.Latencia, _c.Fps, Mapeo.Activo, _c.Config.VerMarcas, _encima, Canal.Conectado, Editando);
+
+    // ------------------------------------------------------------------ Acciones de la barra
+
+    public void AlternarEditor()
+    {
+        if (_editor != null) CerrarEditorPreguntando(); else EditarMapeo();
+    }
+
+    public void AlternarMapeo()
+    {
+        Win32.SetForegroundWindow(Video.Hwnd);
+        Mapeo.Alternar();
+    }
+
+    public void AlternarMarcas()
+    {
+        _c.Config.VerMarcas = !_c.Config.VerMarcas;
+        _c.Guardar();
+    }
+
+    /// <summary>Rueda del mouse sobre el botón de marcas: más o menos visibles.</summary>
+    public void CambiarVisibilidad(int pasos)
+    {
+        _c.Config.OpacidadMarcas += pasos * 10;
+        if (!_c.Config.VerMarcas) _c.Config.VerMarcas = true;
+        _c.Anotar($"Visibilidad de las marcas: {_c.Config.OpacidadMarcas} %", "info");
+        _c.Guardar();
+    }
+
+    public void AlternarEncima()
+    {
+        _encima = !_encima;
+        if (!_encima && Video.Hwnd != IntPtr.Zero)
+            Win32.SetWindowPos(Video.Hwnd, Win32.HWND_NOTOPMOST, 0, 0, 0, 0, Win32.SWP_NOMOVE | Win32.SWP_NOSIZE | Win32.SWP_NOACTIVATE);
+        RefrescarEstado();
+    }
+
+    public void PantallaCompleta()
+    {
+        // Atajo propio del motor de video: Alt+F
+        Win32.SetForegroundWindow(Video.Hwnd);
+        Win32.keybd_event(0xA4, 0, 0, UIntPtr.Zero);
+        Win32.keybd_event(0x46, 0, 0, UIntPtr.Zero);
+        Win32.keybd_event(0x46, 0, 2, UIntPtr.Zero);
+        Win32.keybd_event(0xA4, 0, 2, UIntPtr.Zero);
+    }
+
+    public void Boton(string nombre) => _c.BotonTelefono(nombre);
+    public void Captura() => _c.Captura();
+}

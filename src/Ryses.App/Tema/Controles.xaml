@@ -1,0 +1,1030 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:Ryses.App">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Tokens.xaml"/>
+        <ResourceDictionary Source="Iconos.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- ============================================================
+         Sistema de componentes Ryses
+         Regla: todo componente interactivo anima hover / pulsado / foco
+         solo con RenderTransform y Opacity (GPU, sin relayout).
+         ============================================================ -->
+
+    <Style TargetType="TextBlock" x:Key="Txt">
+        <Setter Property="FontFamily" Value="{StaticResource Fuente}"/>
+        <Setter Property="Foreground" Value="{StaticResource Tinta}"/>
+        <Setter Property="FontSize" Value="{StaticResource T.Cuerpo}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style TargetType="TextBlock" x:Key="Txt.Titulo" BasedOn="{StaticResource Txt}">
+        <Setter Property="FontSize" Value="{StaticResource T.Titulo}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style TargetType="TextBlock" x:Key="Txt.Sub" BasedOn="{StaticResource Txt}">
+        <Setter Property="FontSize" Value="{StaticResource T.Pequeno}"/>
+        <Setter Property="Foreground" Value="{StaticResource Gris}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style TargetType="TextBlock" x:Key="Txt.Etiqueta" BasedOn="{StaticResource Txt}">
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource Gris}"/>
+    </Style>
+
+    <Style TargetType="ToolTip">
+        <Setter Property="Background" Value="{StaticResource Negro}"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Oro}"/>
+        <Setter Property="FontFamily" Value="{StaticResource Fuente}"/>
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolTip">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10,6">
+                        <ContentPresenter TextElement.Foreground="White"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===================== Tarjetas ===================== -->
+    <Style TargetType="Border" x:Key="Tarjeta">
+        <Setter Property="Background" Value="{DynamicResource Sup.Tarjeta}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Borde.Claro}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{StaticResource R.Tarjeta}"/>
+        <Setter Property="Padding" Value="22"/>
+        <Setter Property="Margin" Value="0,0,16,16"/>
+    </Style>
+    <Style TargetType="Border" x:Key="Tarjeta.Oscura" BasedOn="{StaticResource Tarjeta}">
+        <Setter Property="Background" Value="{StaticResource Sup.Oscura}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Borde.Oro}"/>
+        <Setter Property="TextElement.Foreground" Value="White"/>
+    </Style>
+
+    <!-- ===================== Botón base (plantilla compartida) ===================== -->
+    <ControlTemplate x:Key="Plantilla.Boton" TargetType="Button">
+        <Grid x:Name="Raiz" RenderTransformOrigin="0.5,0.5" Cursor="Hand" SnapsToDevicePixels="True">
+            <Grid.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Grid.RenderTransform>
+            <Border x:Name="Fondo" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource R.Pildora}"/>
+            <Border x:Name="Velo" Background="{TemplateBinding local:Ui.Velo}" CornerRadius="{StaticResource R.Pildora}" Opacity="0"/>
+            <Border x:Name="Aro" BorderBrush="{StaticResource Oro}" BorderThickness="1.5" CornerRadius="{StaticResource R.Pildora}" Opacity="0"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}">
+                <local:Icono x:Name="Ic" Datos="{TemplateBinding local:Ui.Ico}" Trazo="{TemplateBinding Foreground}" Tamano="16" Margin="0,0,8,0"/>
+                <ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
+            </StackPanel>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="local:Ui.Ico" Value="{x:Null}">
+                <Setter TargetName="Ic" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <Trigger Property="Content" Value="{x:Null}">
+                <Setter TargetName="Ic" Property="Margin" Value="0"/>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1.03" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                            <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1.03" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                            <DoubleAnimation Storyboard.TargetName="Aro" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Normal}"/>
+                            <DoubleAnimation Storyboard.TargetName="Velo" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Normal}"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                            <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                            <DoubleAnimation Storyboard.TargetName="Aro" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                            <DoubleAnimation Storyboard.TargetName="Velo" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleX" To="0.96" Duration="{StaticResource D.Rapida}"/>
+                            <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleY" To="0.96" Duration="{StaticResource D.Rapida}"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1.03" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                            <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1.03" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Aro" Property="Opacity" Value="1"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Raiz" Property="Opacity" Value="0.45"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- Primario: negro con texto blanco -->
+    <Style TargetType="Button" x:Key="Boton">
+        <Setter Property="Template" Value="{StaticResource Plantilla.Boton}"/>
+        <Setter Property="Background" Value="{StaticResource Negro}"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="18,10"/>
+        <Setter Property="FontFamily" Value="{StaticResource Fuente}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="local:Ui.Velo" Value="#FF222228"/>
+        <Setter Property="Margin" Value="0,0,8,0"/>
+    </Style>
+    <!-- Secundario: blanco translúcido con borde dorado -->
+    <Style TargetType="Button" x:Key="Boton.Sec" BasedOn="{StaticResource Boton}">
+        <Setter Property="Background" Value="{StaticResource Sup.Control}"/>
+        <Setter Property="Foreground" Value="{StaticResource Tinta}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Borde.Oro}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontWeight" Value="Normal"/>
+        <Setter Property="local:Ui.Velo" Value="#FFFFFFFF"/>
+    </Style>
+    <!-- Acción principal: dorado -->
+    <Style TargetType="Button" x:Key="Boton.Oro" BasedOn="{StaticResource Boton}">
+        <Setter Property="Background" Value="{StaticResource Oro}"/>
+        <Setter Property="Foreground" Value="{StaticResource Negro}"/>
+        <Setter Property="local:Ui.Velo" Value="#FFE7C978"/>
+    </Style>
+    <!-- Peligro: negro con texto oro (no introduce rojo) -->
+    <Style TargetType="Button" x:Key="Boton.Oscuro" BasedOn="{StaticResource Boton}">
+        <Setter Property="Foreground" Value="{StaticResource OroClaro}"/>
+    </Style>
+
+    <!-- Botón de icono: círculo con borde dorado; al hover se rellena de negro y el icono pasa a oro -->
+    <Style TargetType="Button" x:Key="Boton.Icono">
+        <Setter Property="Width" Value="38"/>
+        <Setter Property="Height" Value="38"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Background" Value="{StaticResource Sup.Control}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Raiz" RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
+                        <Ellipse Fill="{TemplateBinding Background}" Stroke="{StaticResource Oro}" StrokeThickness="1.3"/>
+                        <Ellipse x:Name="Relleno" Fill="{StaticResource Negro}" Opacity="0"/>
+                        <local:Icono x:Name="IcClaro" Datos="{TemplateBinding local:Ui.Ico}" Trazo="{StaticResource Tinta}" Tamano="17"/>
+                        <local:Icono x:Name="IcOro" Datos="{TemplateBinding local:Ui.Ico}" Trazo="{StaticResource Oro}" Tamano="17" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                            <local:Icono.RenderTransform><RotateTransform/></local:Icono.RenderTransform>
+                        </local:Icono>
+                        <ContentPresenter/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Relleno" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Normal}"/>
+                                        <DoubleAnimation Storyboard.TargetName="IcOro" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Normal}"/>
+                                        <DoubleAnimation Storyboard.TargetName="IcClaro" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                                        <DoubleAnimation Storyboard.TargetName="IcOro" Storyboard.TargetProperty="RenderTransform.Angle" From="-12" To="0" Duration="{StaticResource D.Lenta}" EasingFunction="{StaticResource E.Salida}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1.06" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1.06" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Relleno" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                                        <DoubleAnimation Storyboard.TargetName="IcOro" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                                        <DoubleAnimation Storyboard.TargetName="IcClaro" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Normal}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="{StaticResource D.Normal}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="{StaticResource D.Normal}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleX" To="0.92" Duration="{StaticResource D.Rapida}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleY" To="0.92" Duration="{StaticResource D.Rapida}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1.06" Duration="{StaticResource D.Normal}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1.06" Duration="{StaticResource D.Normal}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Raiz" Property="Opacity" Value="0.4"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="Button" x:Key="Boton.Ventana" BasedOn="{StaticResource Boton.Icono}">
+        <Setter Property="Width" Value="30"/>
+        <Setter Property="Height" Value="30"/>
+        <Setter Property="Margin" Value="6,0,0,0"/>
+    </Style>
+
+    <!-- Enlace: texto dorado con subrayado que crece de izquierda a derecha -->
+    <Style TargetType="Button" x:Key="Enlace">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Foreground" Value="#9C7A2C"/>
+        <Setter Property="FontFamily" Value="{StaticResource Fuente}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <StackPanel x:Name="Raiz" Background="Transparent">
+                        <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        <Border x:Name="Linea" Height="1.5" Background="{StaticResource Oro}" RenderTransformOrigin="0,0.5" Margin="0,1,0,0">
+                            <Border.RenderTransform><ScaleTransform ScaleX="0"/></Border.RenderTransform>
+                        </Border>
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Linea" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="{StaticResource D.Lenta}" EasingFunction="{StaticResource E.Salida}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Linea" Storyboard.TargetProperty="RenderTransform.ScaleX" To="0" Duration="{StaticResource D.Normal}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Raiz" Property="Opacity" Value="0.7"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===================== Navegación lateral ===================== -->
+    <!-- La pastilla negra que marca la vista activa se desliza desde MainWindow; aquí: texto, icono con aro y hover -->
+    <!-- Navegación: seleccionado = rectángulo transparente con borde dorado; solo el
+         cuadrito del icono se vuelve negro con el icono dorado (el aro conserva su color). -->
+    <Style TargetType="RadioButton" x:Key="Nav">
+        <Setter Property="GroupName" Value="nav"/>
+        <Setter Property="Height" Value="50"/>
+        <Setter Property="Margin" Value="0,0,0,6"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="FontFamily" Value="{StaticResource Fuente}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid x:Name="Raiz" Background="Transparent">
+                        <!-- Hover: velo blanco muy suave -->
+                        <Border x:Name="Hover" Background="#66FFFFFF" CornerRadius="14" Opacity="0"/>
+                        <!-- Seleccionado: solo borde dorado, fondo transparente -->
+                        <Border x:Name="Marco" CornerRadius="14" BorderBrush="{StaticResource Oro}" BorderThickness="1.4" Background="#14C8A24B" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform><ScaleTransform ScaleX="0.96" ScaleY="0.96"/></Border.RenderTransform>
+                        </Border>
+                        <StackPanel x:Name="Fila" Orientation="Horizontal" Margin="8,0,0,0" VerticalAlignment="Center">
+                            <StackPanel.RenderTransform><TranslateTransform/></StackPanel.RenderTransform>
+                            <Grid Width="34" Height="34">
+                                <!-- Cuadrito negro (solo visible al seleccionar) -->
+                                <Border x:Name="Cuadro" CornerRadius="10" Background="{StaticResource Negro}" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                    <Border.RenderTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></Border.RenderTransform>
+                                </Border>
+                                <!-- Aro dorado: mismo color siempre -->
+                                <Ellipse x:Name="Aro" Width="28" Height="28" Stroke="{StaticResource Oro}" StrokeThickness="1.2">
+                                    <Ellipse.Fill><SolidColorBrush x:Name="AroColor" Color="#B3FFFFFF"/></Ellipse.Fill>
+                                </Ellipse>
+                                <local:Icono x:Name="IcTinta" Datos="{TemplateBinding local:Ui.Ico}" Trazo="{StaticResource Tinta}" Tamano="14"/>
+                                <local:Icono x:Name="IcOro" Datos="{TemplateBinding local:Ui.Ico}" Trazo="{StaticResource OroClaro}" Tamano="14" Opacity="0"/>
+                            </Grid>
+                            <TextBlock x:Name="Texto" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Margin="12,0,0,0" FontSize="14" VerticalAlignment="Center">
+                                <TextBlock.Foreground><SolidColorBrush x:Name="TextoColor" Color="#5A5A63"/></TextBlock.Foreground>
+                            </TextBlock>
+                        </StackPanel>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Normal}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Fila" Storyboard.TargetProperty="RenderTransform.X" To="3" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Fila" Storyboard.TargetProperty="RenderTransform.X" To="0" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Texto" Property="FontWeight" Value="Bold"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Marco" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Lenta}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Marco" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="{StaticResource D.Lenta}" EasingFunction="{StaticResource E.Salida}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Marco" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="{StaticResource D.Lenta}" EasingFunction="{StaticResource E.Salida}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Cuadro" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Lenta}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Cuadro" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="{StaticResource D.Lenta}" EasingFunction="{StaticResource E.Salida}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Cuadro" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="{StaticResource D.Lenta}" EasingFunction="{StaticResource E.Salida}"/>
+                                        <DoubleAnimation Storyboard.TargetName="IcOro" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Lenta}"/>
+                                        <DoubleAnimation Storyboard.TargetName="IcTinta" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Lenta}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                                        <ColorAnimation Storyboard.TargetName="AroColor" Storyboard.TargetProperty="Color" To="#FF0D0D0F" Duration="{StaticResource D.Lenta}"/>
+                                        <ColorAnimation Storyboard.TargetName="TextoColor" Storyboard.TargetProperty="Color" To="#FF0D0D0F" Duration="{StaticResource D.Lenta}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Marco" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Marco" Storyboard.TargetProperty="RenderTransform.ScaleX" To="0.96" Duration="{StaticResource D.Normal}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Marco" Storyboard.TargetProperty="RenderTransform.ScaleY" To="0.96" Duration="{StaticResource D.Normal}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Cuadro" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Cuadro" Storyboard.TargetProperty="RenderTransform.ScaleX" To="0.6" Duration="{StaticResource D.Normal}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Cuadro" Storyboard.TargetProperty="RenderTransform.ScaleY" To="0.6" Duration="{StaticResource D.Normal}"/>
+                                        <DoubleAnimation Storyboard.TargetName="IcOro" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                                        <DoubleAnimation Storyboard.TargetName="IcTinta" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Normal}"/>
+                                        <ColorAnimation Storyboard.TargetName="AroColor" Storyboard.TargetProperty="Color" To="#B3FFFFFF" Duration="{StaticResource D.Normal}"/>
+                                        <ColorAnimation Storyboard.TargetName="TextoColor" Storyboard.TargetProperty="Color" To="#5A5A63" Duration="{StaticResource D.Normal}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===================== Selector segmentado (tipo Day/Week/Month/Year) ===================== -->
+    <Style TargetType="RadioButton" x:Key="Segmento">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="FontFamily" Value="{StaticResource Fuente}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Padding" Value="16,8"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid x:Name="Raiz" RenderTransformOrigin="0.5,0.5" Margin="2,0">
+                        <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
+                        <Border CornerRadius="{StaticResource R.Pildora}">
+                            <Border.Background><SolidColorBrush x:Name="Fd" Color="#000D0D0F"/></Border.Background>
+                        </Border>
+                        <Border x:Name="Aro" CornerRadius="{StaticResource R.Pildora}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" Opacity="0"/>
+                        <Border x:Name="Sel" CornerRadius="{StaticResource R.Pildora}" BorderBrush="{StaticResource Oro}" BorderThickness="1.4" Opacity="0"/>
+                        <StackPanel Orientation="Horizontal" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center">
+                            <local:Icono x:Name="Ic" Datos="{TemplateBinding local:Ui.Ico}" Tamano="15" Margin="0,0,7,0">
+                                <local:Icono.Trazo><SolidColorBrush x:Name="IcColor" Color="#4C4C55"/></local:Icono.Trazo>
+                            </local:Icono>
+                            <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" VerticalAlignment="Center">
+                                <TextBlock.Foreground><SolidColorBrush x:Name="Tx" Color="#4C4C55"/></TextBlock.Foreground>
+                            </TextBlock>
+                        </StackPanel>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="local:Ui.Ico" Value="{x:Null}">
+                            <Setter TargetName="Ic" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Aro" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Normal}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Aro" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleX" To="0.95" Duration="{StaticResource D.Rapida}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleY" To="0.95" Duration="{StaticResource D.Rapida}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <ColorAnimation Storyboard.TargetName="Fd" Storyboard.TargetProperty="Color" To="#1AC8A24B" Duration="{StaticResource D.Lenta}" EasingFunction="{StaticResource E.Suave}"/>
+                                        <ColorAnimation Storyboard.TargetName="Tx" Storyboard.TargetProperty="Color" To="#0D0D0F" Duration="{StaticResource D.Lenta}"/>
+                                        <ColorAnimation Storyboard.TargetName="IcColor" Storyboard.TargetProperty="Color" To="#C8A24B" Duration="{StaticResource D.Lenta}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Sel" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Lenta}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <ColorAnimation Storyboard.TargetName="Fd" Storyboard.TargetProperty="Color" To="#000D0D0F" Duration="{StaticResource D.Lenta}" EasingFunction="{StaticResource E.Suave}"/>
+                                        <ColorAnimation Storyboard.TargetName="Tx" Storyboard.TargetProperty="Color" To="#4C4C55" Duration="{StaticResource D.Lenta}"/>
+                                        <ColorAnimation Storyboard.TargetName="IcColor" Storyboard.TargetProperty="Color" To="#4C4C55" Duration="{StaticResource D.Lenta}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Sel" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Raiz" Property="Opacity" Value="0.4"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="Border" x:Key="Segmentos">
+        <Setter Property="Background" Value="{StaticResource Sup.Control}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Borde.Claro}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{StaticResource R.Pildora}"/>
+        <Setter Property="Padding" Value="4"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+    </Style>
+
+    <!-- ===================== Interruptor (CheckBox) ===================== -->
+    <Style TargetType="CheckBox" x:Key="Interruptor">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="FontFamily" Value="{StaticResource Fuente}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{StaticResource Tinta}"/>
+        <Setter Property="Margin" Value="0,7"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Grid Background="Transparent">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                            <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}"/>
+                            <TextBlock x:Name="Desc" Text="{TemplateBinding local:Ui.Desc}" Style="{StaticResource Txt.Sub}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <Grid Grid.Column="1" Width="44" Height="24" VerticalAlignment="Center">
+                            <Border x:Name="Pista" CornerRadius="8" BorderThickness="1" BorderBrush="#33000000">
+                                <Border.Background><SolidColorBrush x:Name="PistaColor" Color="#D9FFFFFF"/></Border.Background>
+                            </Border>
+                            <Border x:Name="AroOro" CornerRadius="8" BorderThickness="1.5" BorderBrush="{StaticResource Oro}" Opacity="0"/>
+                            <Rectangle x:Name="Perilla" Width="18" Height="18" RadiusX="5" RadiusY="5" HorizontalAlignment="Left" Margin="3,0,0,0">
+                                <Rectangle.Fill><SolidColorBrush x:Name="PerillaColor" Color="#0D0D0F"/></Rectangle.Fill>
+                                <Rectangle.RenderTransform><TranslateTransform x:Name="Mover" X="0"/></Rectangle.RenderTransform>
+                            </Rectangle>
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="local:Ui.Desc" Value="{x:Null}">
+                            <Setter TargetName="Desc" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="AroOro" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Normal}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="AroOro" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Mover" Storyboard.TargetProperty="X" To="20" Duration="{StaticResource D.Lenta}" EasingFunction="{StaticResource E.Salida}"/>
+                                        <ColorAnimation Storyboard.TargetName="PistaColor" Storyboard.TargetProperty="Color" To="#FF0D0D0F" Duration="{StaticResource D.Lenta}"/>
+                                        <ColorAnimation Storyboard.TargetName="PerillaColor" Storyboard.TargetProperty="Color" To="#E7C978" Duration="{StaticResource D.Lenta}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Mover" Storyboard.TargetProperty="X" To="0" Duration="{StaticResource D.Lenta}" EasingFunction="{StaticResource E.Salida}"/>
+                                        <ColorAnimation Storyboard.TargetName="PistaColor" Storyboard.TargetProperty="Color" To="#D9FFFFFF" Duration="{StaticResource D.Lenta}"/>
+                                        <ColorAnimation Storyboard.TargetName="PerillaColor" Storyboard.TargetProperty="Color" To="#0D0D0F" Duration="{StaticResource D.Lenta}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===================== Caja de texto ===================== -->
+    <Style TargetType="TextBox" x:Key="Caja">
+        <Setter Property="FontFamily" Value="{StaticResource Fuente}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{StaticResource Tinta}"/>
+        <Setter Property="CaretBrush" Value="{StaticResource Negro}"/>
+        <Setter Property="SelectionBrush" Value="{StaticResource Oro}"/>
+        <Setter Property="Padding" Value="14,8"/>
+        <Setter Property="MinWidth" Value="90"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Grid>
+                        <Border Background="{StaticResource Sup.Control}" BorderBrush="{StaticResource Linea}" BorderThickness="1" CornerRadius="{StaticResource R.Pildora}"/>
+                        <Border x:Name="Aro" BorderBrush="{StaticResource Oro}" BorderThickness="1.5" CornerRadius="{StaticResource R.Pildora}" Opacity="0"/>
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Aro" Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Aro" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Normal}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Aro" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===================== Filas de lista (tipo "All files") ===================== -->
+    <Style TargetType="ListBox" x:Key="Lista">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="Padding" Value="0"/>
+    </Style>
+    <Style TargetType="ListBoxItem" x:Key="Fila">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Margin" Value="0,0,0,8"/>
+        <Setter Property="FontFamily" Value="{StaticResource Fuente}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Grid x:Name="Raiz">
+                        <Grid.RenderTransform><TranslateTransform/></Grid.RenderTransform>
+                        <Border CornerRadius="16" BorderThickness="1" BorderBrush="{StaticResource Borde.Claro}">
+                            <Border.Background><SolidColorBrush x:Name="Fd" Color="#B3FFFFFF"/></Border.Background>
+                        </Border>
+                        <Border x:Name="Aro" CornerRadius="16" BorderThickness="1.3" BorderBrush="{StaticResource Oro}" Opacity="0"/>
+                        <Border x:Name="Sel" CornerRadius="16" BorderThickness="1.6" BorderBrush="{StaticResource Oro}" Opacity="0"/>
+                        <ContentPresenter x:Name="Cp" Margin="14,10">
+                            <TextElement.Foreground><SolidColorBrush x:Name="Tx" Color="#1A1A1F"/></TextElement.Foreground>
+                        </ContentPresenter>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.X" To="4" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Aro" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Normal}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.X" To="0" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Aro" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <ColorAnimation Storyboard.TargetName="Fd" Storyboard.TargetProperty="Color" To="#24C8A24B" Duration="{StaticResource D.Lenta}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Sel" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Lenta}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <ColorAnimation Storyboard.TargetName="Fd" Storyboard.TargetProperty="Color" To="#B3FFFFFF" Duration="{StaticResource D.Lenta}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Sel" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===================== Barra de desplazamiento fina con pulgar dorado ===================== -->
+    <Style TargetType="Thumb" x:Key="Pulgar">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Border x:Name="B" CornerRadius="3" Background="{StaticResource Oro}" Opacity="0.55"/>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="B" Property="Opacity" Value="0.9"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ScrollBar">
+        <Setter Property="Width" Value="6"/>
+        <Setter Property="MinWidth" Value="6"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollBar">
+                    <Track x:Name="PART_Track" IsDirectionReversed="True">
+                        <Track.Thumb><Thumb Style="{StaticResource Pulgar}"/></Track.Thumb>
+                    </Track>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal">
+                <Setter Property="Height" Value="6"/>
+                <Setter Property="MinHeight" Value="6"/>
+                <Setter Property="Width" Value="Auto"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ScrollBar">
+                            <Track x:Name="PART_Track" IsDirectionReversed="False">
+                                <Track.Thumb><Thumb Style="{StaticResource Pulgar}"/></Track.Thumb>
+                            </Track>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Fila de ajuste: etiqueta + descripción a la izquierda, control a la derecha -->
+    <Style TargetType="HeaderedContentControl" x:Key="Ajuste">
+        <Setter Property="Margin" Value="0,7"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="HeaderedContentControl">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="{TemplateBinding Header}" Style="{StaticResource Txt}"/>
+                            <TextBlock x:Name="Desc" Text="{TemplateBinding local:Ui.Desc}" Style="{StaticResource Txt.Sub}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="local:Ui.Desc" Value="{x:Null}">
+                            <Setter TargetName="Desc" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Cabecera de tarjeta: icono con aro dorado + título + subtítulo -->
+    <Style TargetType="HeaderedContentControl" x:Key="CabTarjeta">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Margin" Value="0,0,0,14"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="HeaderedContentControl">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid Width="34" Height="34" Margin="0,0,12,0">
+                            <Ellipse Fill="{StaticResource Negro}" Stroke="{StaticResource Oro}" StrokeThickness="1.3"/>
+                            <local:Icono Datos="{TemplateBinding local:Ui.Ico}" Trazo="{StaticResource OroClaro}" Tamano="16"/>
+                        </Grid>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{TemplateBinding Header}" Style="{StaticResource Txt.Titulo}"/>
+                            <TextBlock x:Name="Desc" Text="{TemplateBinding local:Ui.Desc}" Style="{StaticResource Txt.Sub}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <ContentPresenter Grid.Column="2" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="local:Ui.Desc" Value="{x:Null}">
+                            <Setter TargetName="Desc" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===================== Barra de la ventana de juego (fondo oscuro) ===================== -->
+    <ControlTemplate x:Key="Plantilla.Juego" TargetType="ButtonBase">
+        <Grid x:Name="Raiz" Width="42" Height="42" Background="Transparent" RenderTransformOrigin="0.5,0.5">
+            <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
+            <Border x:Name="Marco" CornerRadius="12" BorderBrush="{StaticResource Oro}" BorderThickness="1.3" Background="#14C8A24B" Opacity="0"/>
+            <Border x:Name="Sel" CornerRadius="12" BorderBrush="{StaticResource Oro}" BorderThickness="1.4" Opacity="0"/>
+            <Border x:Name="Cuadro" Width="30" Height="30" CornerRadius="9" Background="{StaticResource Negro}" BorderBrush="#59C8A24B" BorderThickness="1" Opacity="0"/>
+            <local:Icono x:Name="Ic" Datos="{TemplateBinding local:Ui.Ico}" Trazo="#E6FFFFFF" Tamano="17"/>
+            <local:Icono x:Name="IcOro" Datos="{TemplateBinding local:Ui.Ico}" Trazo="{StaticResource OroClaro}" Tamano="17" Opacity="0"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Marco" Storyboard.TargetProperty="Opacity" To="0.6" Duration="{StaticResource D.Normal}"/>
+                            <DoubleAnimation Storyboard.TargetName="IcOro" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Normal}"/>
+                            <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1.06" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                            <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1.06" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Marco" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                            <DoubleAnimation Storyboard.TargetName="IcOro" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                            <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="{StaticResource D.Normal}"/>
+                            <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="{StaticResource D.Normal}"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="ToggleButton.IsChecked" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Sel" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Lenta}"/>
+                            <DoubleAnimation Storyboard.TargetName="Cuadro" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Lenta}"/>
+                            <DoubleAnimation Storyboard.TargetName="Ic" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Lenta}"/>
+                            <DoubleAnimation Storyboard.TargetName="IcOro" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Lenta}"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Sel" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                            <DoubleAnimation Storyboard.TargetName="Cuadro" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                            <DoubleAnimation Storyboard.TargetName="Ic" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Normal}"/>
+                            <DoubleAnimation Storyboard.TargetName="IcOro" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <Style TargetType="Button" x:Key="Boton.Juego">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Margin" Value="0,2"/>
+        <Setter Property="Template" Value="{StaticResource Plantilla.Juego}"/>
+    </Style>
+    <Style TargetType="ToggleButton" x:Key="Alterna.Juego">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Margin" Value="0,2"/>
+        <Setter Property="Template" Value="{StaticResource Plantilla.Juego}"/>
+    </Style>
+
+
+    <!-- ===================== Acceso rápido (tile): cuadrito negro con icono dorado ===================== -->
+    <Style TargetType="Button" x:Key="Boton.Tile">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="FontFamily" Value="{StaticResource Fuente}"/>
+        <Setter Property="Margin" Value="0,0,10,10"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Raiz" RenderTransformOrigin="0.5,0.5" Background="Transparent">
+                        <Grid.RenderTransform><TranslateTransform/></Grid.RenderTransform>
+                        <Border CornerRadius="16" Background="#B3FFFFFF" BorderBrush="{StaticResource Borde.Claro}" BorderThickness="1"/>
+                        <Border x:Name="Aro" CornerRadius="16" BorderBrush="{StaticResource Oro}" BorderThickness="1.4" Opacity="0"/>
+                        <StackPanel Margin="14,14,14,12">
+                            <Border Width="38" Height="38" CornerRadius="11" Background="{StaticResource Negro}" HorizontalAlignment="Left">
+                                <local:Icono Datos="{TemplateBinding local:Ui.Ico}" Trazo="{StaticResource OroClaro}" Tamano="17"/>
+                            </Border>
+                            <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Margin="0,10,0,0" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Negro}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{TemplateBinding local:Ui.Desc}" FontSize="11" Foreground="{StaticResource Gris}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Aro" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Normal}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.Y" To="-3" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Aro" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.Y" To="0" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Raiz" Property="Opacity" Value="0.75"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+
+    <!-- ===================== Deslizador (pista fina, perilla negra con borde dorado) ===================== -->
+    <Style TargetType="Slider" x:Key="Deslizador">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="IsMoveToPointEnabled" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid Height="26">
+                        <Border Height="4" CornerRadius="2" Background="#260D0D0F" VerticalAlignment="Center"/>
+                        <Track x:Name="PART_Track">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton">
+                                            <Border Height="4" CornerRadius="2" Background="{StaticResource Oro}" VerticalAlignment="Center"/>
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb>
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Grid Width="20" Height="20" Background="Transparent" RenderTransformOrigin="0.5,0.5">
+                                                <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
+                                                <Ellipse Fill="{StaticResource Negro}" Stroke="{StaticResource Oro}" StrokeThickness="2"/>
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" To="1.2" Duration="{StaticResource D.Normal}"/>
+                                                        <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" To="1.2" Duration="{StaticResource D.Normal}"/>
+                                                    </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                                                    <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="{StaticResource D.Normal}"/>
+                                                        <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="{StaticResource D.Normal}"/>
+                                                    </Storyboard></BeginStoryboard></Trigger.ExitActions>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+
+    <!-- ===================== Tile compacto del editor de controles ===================== -->
+    <Style TargetType="Button" x:Key="Boton.TileMini">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="FontFamily" Value="{StaticResource Fuente}"/>
+        <Setter Property="Margin" Value="0,0,8,8"/>
+        <Setter Property="Height" Value="74"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Raiz" RenderTransformOrigin="0.5,0.5" Background="Transparent">
+                        <Grid.RenderTransform><TranslateTransform/></Grid.RenderTransform>
+                        <Border CornerRadius="12" Background="#CCFFFFFF" BorderBrush="{StaticResource Borde.Claro}" BorderThickness="1"/>
+                        <Border x:Name="Aro" CornerRadius="12" BorderBrush="{StaticResource Oro}" BorderThickness="1.4" Opacity="0"/>
+                        <StackPanel VerticalAlignment="Center" Margin="6,8">
+                            <Border Width="30" Height="30" CornerRadius="9" Background="{StaticResource Negro}" HorizontalAlignment="Center">
+                                <local:Icono Datos="{TemplateBinding local:Ui.Ico}" Trazo="{StaticResource OroClaro}" Tamano="15"/>
+                            </Border>
+                            <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Margin="0,7,0,0" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{StaticResource Negro}" TextAlignment="Center" TextWrapping="Wrap" LineHeight="12"/>
+                        </StackPanel>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Aro" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Normal}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.Y" To="-2" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Aro" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.Y" To="0" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Raiz" Property="Opacity" Value="0.75"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

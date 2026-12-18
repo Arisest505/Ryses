@@ -1,0 +1,87 @@
+<UserControl x:Class="Ryses.App.Vistas.PantallaVista"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Ryses.App">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel>
+            <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
+                <StackPanel>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Ventana de juego" local:Ui.Ico="{StaticResource I.Maximizar}" local:Ui.Desc="Cómo se abre la pantalla del teléfono en la PC"/>
+                    <CheckBox Style="{StaticResource Interruptor}" Content="Iniciar en pantalla completa" IsChecked="{Binding Perfil.PantallaCompleta}"/>
+                    <CheckBox Style="{StaticResource Interruptor}" Content="Ventana sin bordes" IsChecked="{Binding Perfil.SinBordes}"/>
+                    <CheckBox Style="{StaticResource Interruptor}" Content="Siempre encima" IsChecked="{Binding Perfil.SiempreEncima}"/>
+                    <HeaderedContentControl Style="{StaticResource Ajuste}" Header="Ancho de ventana" local:Ui.Desc="0 = automático">
+                        <TextBox Style="{StaticResource Caja}" Width="110" Text="{Binding Perfil.VentanaAncho}"/>
+                    </HeaderedContentControl>
+                    <HeaderedContentControl Style="{StaticResource Ajuste}" Header="Alto de ventana" local:Ui.Desc="0 = automático">
+                        <TextBox Style="{StaticResource Caja}" Width="110" Text="{Binding Perfil.VentanaAlto}"/>
+                    </HeaderedContentControl>
+                    <TextBlock Text="MODO DE RENDERIZADO" Style="{StaticResource Txt.Etiqueta}" Margin="0,12,0,8"/>
+                    <Border Style="{StaticResource Segmentos}">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource Segmento}" GroupName="render" Content="Auto" IsChecked="{Binding Perfil.RenderDriver, Converter={StaticResource Igual}, ConverterParameter=''}"/>
+                            <RadioButton Style="{StaticResource Segmento}" GroupName="render" Content="Direct3D" IsChecked="{Binding Perfil.RenderDriver, Converter={StaticResource Igual}, ConverterParameter=direct3d}"/>
+                            <RadioButton Style="{StaticResource Segmento}" GroupName="render" Content="OpenGL" IsChecked="{Binding Perfil.RenderDriver, Converter={StaticResource Igual}, ConverterParameter=opengl}"/>
+                            <RadioButton Style="{StaticResource Segmento}" GroupName="render" Content="Software" IsChecked="{Binding Perfil.RenderDriver, Converter={StaticResource Igual}, ConverterParameter=software}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Column="1">
+            <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
+                <StackPanel>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Resolución del teléfono" local:Ui.Ico="{StaticResource I.Pantalla}" local:Ui.Desc="Android · cambia la resolución con adb (wm size)">
+                        <Button Style="{StaticResource Boton.Sec}" Content="Detectar" local:Ui.Ico="{StaticResource I.Lupa}" Margin="0" Click="Detectar_Click"/>
+                    </HeaderedContentControl>
+                    <TextBlock Style="{StaticResource Txt.Sub}" Text="{Binding ResolucionAndroid}" Margin="0,0,0,12"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="Res" Style="{StaticResource Caja}" Text="1280x720" ToolTip="Ej. 1280x720"/>
+                        <Button Grid.Column="1" Style="{StaticResource Boton}" Content="Aplicar" Margin="8,0,0,0" Click="AplicarRes_Click"/>
+                        <Button Grid.Column="2" Style="{StaticResource Boton.Sec}" Content="Restablecer" Margin="8,0,0,0" Click="ResetRes_Click"/>
+                    </Grid>
+                    <TextBlock Style="{StaticResource Txt.Sub}" Margin="0,10,0,0" Text="Si la pantalla se ve mal, pulsa Restablecer. Ryses también la restablece si no confirmas en 15 s."/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
+                <StackPanel>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Control de DPI" local:Ui.Ico="{StaticResource I.Ajuste}" local:Ui.Desc="Avanzado · tamaño de los elementos en el teléfono"/>
+                    <TextBlock Style="{StaticResource Txt.Sub}" Text="{Binding DpiAndroid}" Margin="0,0,0,12"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="Dpi" Style="{StaticResource Caja}" Text="320"/>
+                        <Button Grid.Column="1" Style="{StaticResource Boton}" Content="Aplicar DPI" Margin="8,0,0,0" Click="AplicarDpi_Click"/>
+                        <Button Grid.Column="2" Style="{StaticResource Boton.Sec}" Content="Resetear" Margin="8,0,0,0" Click="ResetDpi_Click"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+            <!-- Confirmación con cuenta atrás -->
+            <Border x:Name="Confirmar" Style="{StaticResource Tarjeta.Oscura}" Visibility="Collapsed">
+                <Grid>
+                    <StackPanel>
+                        <TextBlock Text="¿Se ve bien la pantalla?" Foreground="White" FontWeight="SemiBold" FontSize="14"/>
+                        <TextBlock x:Name="Cuenta" Foreground="#B3FFFFFF" FontSize="11" Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource Boton.Oro}" Content="Conservar" Click="Conservar_Click"/>
+                        <Button Style="{StaticResource Boton.Sec}" Content="Restablecer" Click="ResetRes_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </Grid>
+</UserControl>

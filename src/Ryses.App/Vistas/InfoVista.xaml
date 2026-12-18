@@ -1,0 +1,54 @@
+<UserControl x:Class="Ryses.App.Vistas.InfoVista"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Ryses.App">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel>
+            <Border Style="{StaticResource Tarjeta.Oscura}" Tag="tarjeta">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Image x:Name="Zorro" Width="54" Height="54" Margin="0,0,14,0"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Version}" Foreground="White" FontSize="20" FontWeight="Bold"/>
+                            <TextBlock Text="Muestra y controla tu teléfono desde la PC" Foreground="#B3FFFFFF" FontSize="12"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock Foreground="{StaticResource OroClaro}" FontSize="11" Margin="0,16,0,0" Text="Ryses · @Arisest505 · basado en el motor GPL-3.0 de LyXel"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <Button Style="{StaticResource Boton.Oro}" Content="Repositorio" local:Ui.Ico="{StaticResource I.Flecha}" Tag="https://github.com/Arisest505/Ryses" Click="Link_Click"/>
+                        <Button Style="{StaticResource Boton.Sec}" Content="Carpeta de datos" local:Ui.Ico="{StaticResource I.Carpeta}" Click="Datos_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
+                <StackPanel>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Componentes detectados" local:Ui.Ico="{StaticResource I.Lupa}"/>
+                    <HeaderedContentControl Style="{StaticResource Ajuste}" Header="Python (motor iPhone)" local:Ui.Desc="{Binding RutaPython}"/>
+                    <HeaderedContentControl Style="{StaticResource Ajuste}" Header="scrcpy (Android)" local:Ui.Desc="{Binding RutaScrcpy}"/>
+                    <HeaderedContentControl Style="{StaticResource Ajuste}" Header="adb" local:Ui.Desc="{Binding RutaAdb}"/>
+                    <HeaderedContentControl Style="{StaticResource Ajuste}" Header="Proyecto" local:Ui.Desc="{Binding RutaRaiz}"/>
+                    <HeaderedContentControl Style="{StaticResource Ajuste}" Header="Datos y perfiles" local:Ui.Desc="{Binding RutaDatos}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+        <Border Grid.Column="1" Style="{StaticResource Tarjeta}" Tag="tarjeta" VerticalAlignment="Top">
+            <StackPanel>
+                <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Licencias y créditos" local:Ui.Ico="{StaticResource I.Archivo}"/>
+                <TextBlock Style="{StaticResource Txt.Sub}" FontSize="12" LineHeight="20" TextWrapping="Wrap">
+                    Ryses se distribuye bajo GPL-3.0 porque incluye el motor del iPhone de LyXel (GPL-3.0).<LineBreak/>
+                    pymobiledevice3 · GPL-3.0<LineBreak/>
+                    Protocolo QuickTime (qvh) · MIT · Daniel Paulus<LineBreak/>
+                    scrcpy y adb · Apache-2.0 · Genymobile / Google<LineBreak/>
+                    FFmpeg · LGPL · SDL3 · zlib<LineBreak/>
+                    Python · PSF<LineBreak/><LineBreak/>
+                    Los textos completos están en engine/LICENCIAS y en NOTICE.md.
+                </TextBlock>
+                <Button Style="{StaticResource Enlace}" Content="Abrir NOTICE.md" HorizontalAlignment="Left" Margin="0,14,0,0" Click="Notice_Click"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

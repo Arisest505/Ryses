@@ -5,10 +5,11 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <AssemblyName>Ryses</AssemblyName>
     <RootNamespace>Ryses.App</RootNamespace>
-    <ApplicationIcon>..\..\assets\img\ryes.ico</ApplicationIcon>
-    <Version>1.0.0.0</Version>
+    <ApplicationIcon>..\..\assets\img\ryses-app.ico</ApplicationIcon>
+    <Version>0.0.6</Version>
     <Product>Ryses</Product>
     <Company>Arisest505</Company>
   </PropertyGroup>

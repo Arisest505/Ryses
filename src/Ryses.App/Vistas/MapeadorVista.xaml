@@ -1,0 +1,65 @@
+<UserControl x:Class="Ryses.App.Vistas.MapeadorVista"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Ryses.App">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Border Style="{StaticResource Tarjeta}" Tag="tarjeta" VerticalAlignment="Top">
+            <StackPanel>
+                <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Perfiles de mapeo" local:Ui.Ico="{StaticResource I.Mando}" local:Ui.Desc="{Binding AvisoMapeador}">
+                    <Button Style="{StaticResource Boton.Icono}" Width="32" Height="32" local:Ui.Ico="{StaticResource I.Recargar}" ToolTip="Recargar" Click="Recargar_Click"/>
+                </HeaderedContentControl>
+                <ListBox x:Name="Lista" Style="{StaticResource Lista}" ItemContainerStyle="{StaticResource Fila}" ItemsSource="{Binding PerfilesMapeador}" MaxHeight="320"
+                         SelectionChanged="Lista_Selected">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="30" Height="22" CornerRadius="7" Background="{StaticResource Negro}" Margin="0,0,10,0">
+                                    <TextBlock Text="MAP" FontSize="8.5" FontWeight="Bold" Foreground="{StaticResource OroClaro}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="{Binding}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Style="{StaticResource Txt.Sub}" Margin="0,8,0,0"><Run Text="Perfil del iPhone: "/><Run Text="{Binding Config.MapeadorPerfilIphone, Mode=OneWay}" FontWeight="SemiBold"/></TextBlock>
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <Button Style="{StaticResource Boton}" Content="Editar sobre la imagen" local:Ui.Ico="{StaticResource I.Lapiz}" Click="Editar_Click"
+                            ToolTip="Mueve, agranda y asigna teclas a los controles directamente encima del juego"/>
+                    <Button Style="{StaticResource Boton.Sec}" Content="Importar" local:Ui.Ico="{StaticResource I.Descarga}" Click="Importar_Click"
+                            ToolTip="Importa tu configuración de BlueStacks (.cfg) o un perfil de LyXel (.json)"/>
+                    <Button Style="{StaticResource Boton.Sec}" Content="Abrir carpeta" local:Ui.Ico="{StaticResource I.Carpeta}" Click="Carpeta_Click"/>
+                </StackPanel>
+                <TextBlock Text="EN JUEGO" Style="{StaticResource Txt.Etiqueta}" Margin="0,18,0,4"/>
+                <CheckBox Style="{StaticResource Interruptor}" Content="Ver siempre las teclas sobre la imagen" IsChecked="{Binding Config.VerMarcas}"/>
+                <Grid Margin="0,12,0,0">
+                    <TextBlock Text="Visibilidad de las teclas" Style="{StaticResource Txt}"/>
+                    <TextBlock Text="{Binding Config.OpacidadMarcas, StringFormat={}{0} %}" Style="{StaticResource Txt}" FontWeight="Bold" HorizontalAlignment="Right"/>
+                </Grid>
+                <Slider Style="{StaticResource Deslizador}" Minimum="10" Maximum="100" SmallChange="5" LargeChange="10" TickFrequency="5" IsSnapToTickEnabled="True" Margin="0,6,0,0"
+                        Value="{Binding Config.OpacidadMarcas, Mode=TwoWay}"/>
+                <TextBlock Style="{StaticResource Txt.Sub}" TextWrapping="Wrap" Margin="0,6,0,8"
+                           Text="Cada perfil guarda controles para horizontal y para vertical: el editor (lápiz) edita los de la orientación en la que está tu iPhone."/>
+                <HeaderedContentControl Style="{StaticResource Ajuste}" Header="Sensibilidad de la cámara" local:Ui.Desc="1 = la del perfil · más alto = gira más rápido">
+                    <TextBox Style="{StaticResource Caja}" Width="90" Text="{Binding Config.SensibilidadMapeo}"/>
+                </HeaderedContentControl>
+            </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Style="{StaticResource Tarjeta.Oscura}" Tag="tarjeta" VerticalAlignment="Top">
+            <StackPanel>
+                <TextBlock Text="Vista previa del mapeo" Foreground="White" FontSize="15" FontWeight="SemiBold"/>
+                <TextBlock x:Name="Info" Foreground="#B3FFFFFF" FontSize="11" Margin="0,4,0,14" TextWrapping="Wrap" Text="Selecciona un perfil para ver dónde caen sus controles."/>
+                <Border CornerRadius="16" Background="#14FFFFFF" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1">
+                    <Viewbox Stretch="Uniform">
+                        <Canvas x:Name="Previa" Width="433" Height="200"/>
+                    </Viewbox>
+                </Border>
+                <TextBlock Foreground="#80FFFFFF" FontSize="10.5" Margin="0,12,0,0" TextWrapping="Wrap"
+                           Text="En la ventana de juego pulsa F1 (o el botón del teclado en la barra dorada) para usar este mapeo. Los perfiles de LyXel se leen sin cambios."/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

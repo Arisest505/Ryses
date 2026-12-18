@@ -6,7 +6,7 @@
 
 <p align="center">Muestra y controla tu teléfono desde la PC. Consola de control con identidad negra y dorada.</p>
 
-Ryses es una **aplicación de escritorio para Windows** (.NET 10 + WPF) que muestra y controla tu iPhone desde la PC. Incluye el motor real de conexión con el teléfono (en `engine/`) y un orquestador propio que evita el ciclo de desconexión del proyecto original del que parte, LyXel. La web y la consola sirven de interfaz embebida. Ver [`docs/APP.md`](docs/APP.md), [`docs/ORIGEN.md`](docs/ORIGEN.md) y [`docs/INTEGRACION.md`](docs/INTEGRACION.md).
+Ryses es una **aplicación de escritorio para Windows** (.NET 10 + WPF) que muestra y controla tu iPhone desde la PC. Incluye su propio runtime Python, su propio `scrcpy` y sus propios datos: **funciona aunque LyXel no esté instalado** ([`docs/INDEPENDENCIA.md`](docs/INDEPENDENCIA.md)). Ver también [`docs/APP.md`](docs/APP.md), [`docs/ORIGEN.md`](docs/ORIGEN.md) y [`docs/INTEGRACION.md`](docs/INTEGRACION.md).
 
 ## Cómo ejecutar
 
