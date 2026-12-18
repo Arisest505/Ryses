@@ -1,6 +1,8 @@
 # APP.md — Aplicación de escritorio Ryses
 
-Ryses **no es una página web**: es un ejecutable de Windows (`Ryses.exe`) construido con .NET 10 + WPF, con WebView2 para alojar la consola y un proceso Python que corre el motor.
+Ryses **no es una página web**: es un ejecutable de Windows (`Ryses.exe`) construido con .NET 10 + WPF, interfaz 100 % nativa y un proceso Python que corre el motor. No usa WebView2 ni navegador.
+
+**Fondo:** `WindowStyle="None"` + `AllowsTransparency="True"` + `Background="Transparent"`. Detrás de los controles hay cuatro elipsas con `BlurEffect Radius=70` y una capa blanca semitransparente: no hay color sólido. Las tarjetas y barras también son translúcidas. La barra superior se arrastra con el mouse y tiene botones propios de minimizar / maximizar / cerrar.
 
 ## Estructura
 
