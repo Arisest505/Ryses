@@ -6,21 +6,21 @@
 
 <p align="center">Muestra y controla tu teléfono desde la PC. Consola de control con identidad negra y dorada.</p>
 
-Ryses es el rebranding y la nueva interfaz del proyecto que antes se llamaba **LyXel**. Este repositorio contiene la **web, la consola visual y el motor de conexión con el teléfono** (en `engine/`), con un orquestador propio que evita el ciclo de desconexión del proyecto original. El linaje se documenta en [`docs/ORIGEN.md`](docs/ORIGEN.md) y la integración en [`docs/INTEGRACION.md`](docs/INTEGRACION.md).
+Ryses es una **aplicación de escritorio para Windows** (.NET 10 + WPF) que muestra y controla tu iPhone desde la PC. Incluye el motor real de conexión con el teléfono (en `engine/`) y un orquestador propio que evita el ciclo de desconexión del proyecto original del que parte, LyXel. La web y la consola sirven de interfaz embebida. Ver [`docs/APP.md`](docs/APP.md), [`docs/ORIGEN.md`](docs/ORIGEN.md) y [`docs/INTEGRACION.md`](docs/INTEGRACION.md).
 
-## Vista previa
+## Cómo ejecutar
 
-Abre `index.html` en el navegador. No hay build, ni dependencias, ni servidor requerido.
+Doble clic en **`Ryses.bat`** (o en el acceso directo *Ryses* del escritorio). La app arranca el motor y abre la consola dentro de una ventana propia.
 
-```powershell
-cd C:\Users\logan\Documents\Ryses
-start index.html
-```
+También puedes abrir `index.html` directamente para ver solo la interfaz "Management".
 
 ## Estructura
 
 ```
 Ryses/
+├─ Ryses.bat                  Lanzador de la aplicación
+├─ src/Ryses.App/             Código fuente WPF (C#/XAML)
+├─ publicar/Ryses.exe         Ejecutable compilado
 ├─ index.html                 Consola "Management" (sidebar + paneles)
 ├─ consola.html               Consola de conexión en tiempo real (SSE)
 ├─ engine/                    Motor iPhone + orquestador + puente HTTP

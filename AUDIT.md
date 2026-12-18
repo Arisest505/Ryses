@@ -49,6 +49,8 @@ Se crea un proyecto **propio y nuevo**, no un fork: se rediseña la identidad vi
 | R12 | Integrar todo el motor y funcionalidades | `engine/` con 5 módulos + orquestador + bridge + consola | `docs/INTEGRACION.md` |
 | R13 | Que funcione de verdad (pruebas) | Motor arranca con Python embebido; Bridge SSE/HTTP real | §8 verificación en vivo |
 | R14 | Evitar el bucle conectar/desconectar | Circuit breaker + backoff en `engine/ryes.py` | `ryes.py` líneas 100-140 |
+| R15 | Que sea una aplicación, no una web | `src/Ryses.App` (.NET 10 WPF + WebView2) → `publicar/Ryses.exe` + `Ryses.bat` | `docs/APP.md` |
+| R16 | Probar con el iPhone conectado | `Ryses.exe` arranca motor y conecta: fase `conectado`, iPhone16,2 / iOS 27.3 | §8 |
 
 ---
 
@@ -122,6 +124,8 @@ Se crea un proyecto **propio y nuevo**, no un fork: se rediseña la identidad vi
 | 2026-12-17 20:25 | Cambio de licencia del repo a GPL-3.0 | `LICENSE` |
 | 2026-12-17 20:30 | `NOTICE.md` con atribuciones y `requirements.txt` completo | `NOTICE.md`, `engine/requirements.txt` |
 | 2026-12-17 20:35 | Prueba HTTP del bridge: `/estado` y `/comando` responden | §8 |
+| 2026-12-17 20:45 | Aplicación WPF real: `src/Ryses.App`, icono, lanzador y acceso directo | `docs/APP.md` |
+| 2026-12-17 20:55 | Prueba de la app con iPhone conectado: fase `conectado` | §8 |
 
 ---
 
@@ -170,6 +174,9 @@ Este hallazgo justifica la decisión D6 y se conserva como documento histórico 
 - [x] **Comandos verificados**: `POST /comando` con `p` devolvió `{"ok":true,"comando":"p"}`.
 - [x] `GET /eventos` (SSE) disponible; `consola.html` conecta por EventSource.
 - [x] `NOTICE.md` con atribuciones GPL-3.0 / qvh-MIT / pymobiledevice3.
+- [x] **App de escritorio compilada**: `dotnet publish -c Release` sin errores (0 warnings).
+- [x] **App ejecutada**: `Ryses.exe` permanece activo, arranca el bridge y muestra WebView2.
+- [x] **Conexión real verificada desde la app**: `/estado` → `fase: conectado`, `modelo: iPhone16,2`, `ios: 27.3`, `1290×2796`, `puerto_video: 49672`, `desconexiones: 0`.
 
 ---
 
