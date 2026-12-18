@@ -35,7 +35,6 @@ MOTOR = os.path.join(AQUI, "puente_iphone.py")
 
 RUNTIMES = [
     os.path.join(AQUI, "runtime", "python.exe"),
-    r"C:\Users\logan\AppData\Local\Programs\LyXel\bin\iphone\python\python.exe",
 ]
 
 BACKOFF = [1.0, 2.0, 4.0, 8.0, 16.0, 30.0]
@@ -199,7 +198,7 @@ class RysesEngine:
                 return
             self._salir.clear()
             entorno = os.environ.copy()
-            entorno["LYXEL_IPHONE_VIDEO"] = self.estado.modo
+            entorno["RYSES_IPHONE_VIDEO"] = self.estado.modo
             entorno["PYTHONUNBUFFERED"] = "1"
             entorno["PYTHONIOENCODING"] = "utf-8"
             args = [self.python, "-I", "-X", "utf8", self.motor]

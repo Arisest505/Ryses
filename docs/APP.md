@@ -16,7 +16,7 @@ assets/img/ryes.ico   icono de la app (zorro)
 `Ryses.exe`:
 
 1. Busca la raíz del repositorio (donde esté `engine\ryes_bridge.py`).
-2. Detecta el Python (variable `RYSES_PYTHON`, runtime local o el embebido de LyXel).
+2. Detecta el Python (variable `RYSES_PYTHON` o el runtime local `engine\runtime`).
 3. Arranca `engine\ryes_bridge.py` en segundo plano.
 4. Espera a que `http://127.0.0.1:8765/estado` responda.
 5. Carga la consola dentro de WebView2.
@@ -27,7 +27,7 @@ La barra superior nativa muestra el estado del motor y tiene **Reiniciar** y **S
 ## Cómo usarla
 
 1. Conecta el iPhone por USB, desbloquéalo y toca **Confiar**.
-2. Cierra la app original **LyXel** si está abierta: su proceso `python` también usa usbmux.
+2. Cierra cualquier otra app de espejo de iPhone que esté abierta: su proceso también usa usbmux.
 3. Doble clic en `Ryses.bat` o en el acceso directo **Ryses** del escritorio.
 4. La barra dirá *Motor en línea* y la consola mostrará:
    `hola → IOS-AMDS ok → IOS-USB ok → IOS-LOCK ok → IOS-TRUST ok → IOS-DEVMODE ok → IOS-DDI ok → IOS-BRIDGE ok → listo → video`.

@@ -75,7 +75,7 @@ UI (Ryses)  →  orquestador (un solo proceso dueño del dispositivo)
                  └─ túnel/WinUSB aislado en worker
 ```
 
-Ver `ORIGEN.md` §5 para el hallazgo que justifica estas reglas.
+
 
 ---
 

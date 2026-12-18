@@ -78,17 +78,6 @@ public sealed class Controlador : Observable
     {
         Config = Almacen.CargarConfig();
         var perfiles = Almacen.CargarPerfiles();
-        if (!Config.ImportadoLyxel)
-        {
-            var lyxel = Almacen.ImportarDeLyxel();
-            if (lyxel is { } imp)
-            {
-                perfiles = imp.perfiles.Count > 0 ? imp.perfiles : perfiles;
-                imp.aplicar(Config);
-                Anotar("Perfiles y ajustes importados de LyXel", "info");
-            }
-            Config.ImportadoLyxel = true;
-        }
         Config.Plataforma = "iphone";   // por ahora Ryses trabaja solo con iPhone
         Perfiles = new ObservableCollection<Perfil>(perfiles);
         _perfil = Perfiles.FirstOrDefault(p => p.Nombre == Config.PerfilActivo) ?? Perfiles[0];
@@ -178,7 +167,7 @@ public sealed class Controlador : Observable
 
     /// <summary>
     /// Arranca el puente apenas se abre Ryses (el iPhone queda siempre enchufado): así, al pulsar
-    /// INICIAR la imagen aparece al instante, igual que en LyXel.
+    /// INICIAR la imagen aparece al instante.
     /// </summary>
     public void Precalentar()
     {
@@ -625,10 +614,10 @@ public sealed class Controlador : Observable
                 }
         AvisoMapeador = PerfilesMapeador.Count == 0
             ? "No hay perfiles de mapeo todavía."
-            : $"{PerfilesMapeador.Count} perfiles de mapeo encontrados (compatibles con LyXel).";
+            : $"{PerfilesMapeador.Count} perfiles de mapeo encontrados.";
     }
 
-    /// <summary>Importa una configuración de BlueStacks (.cfg) o un perfil de LyXel/Ryses (.json) y lo deja elegido.</summary>
+    /// <summary>Importa una configuración de BlueStacks (.cfg) o un perfil de Ryses (.json) y lo deja elegido.</summary>
     public string? ImportarMapeo(string ruta)
     {
         try
@@ -658,7 +647,7 @@ public sealed class Controlador : Observable
         return n.Length == 0 ? "Mi mapeo" : n;
     }
 
-    /// <summary>Nombre de perfil que no existe todavía (ni en Ryses ni en LyXel).</summary>
+    /// <summary>Nombre de perfil que no existe todavía .</summary>
     public static string NombreMapeoLibre(string nombre)
     {
         var b = NombreArchivo(nombre);

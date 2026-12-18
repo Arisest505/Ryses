@@ -12,7 +12,7 @@ public record EventoMotor(string Tipo, Dictionary<string, string> Datos)
 
 /// <summary>
 /// Dueño único del proceso puente_iphone.py.
-/// Añade lo que faltaba en LyXel: backoff exponencial, circuit breaker Legacy→New,
+/// Incluye: backoff exponencial, circuit breaker Legacy→New,
 /// apagado ordenado sin bloquear la interfaz y medición de latencia por ping.
 /// </summary>
 public sealed class MotorIphone
@@ -88,8 +88,8 @@ public sealed class MotorIphone
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
-        psi.Environment["LYXEL_IPHONE_VIDEO"] = Modo;
-        psi.Environment["LYXEL_REGISTROS"] = Registros ? "1" : "0";
+        psi.Environment["RYSES_IPHONE_VIDEO"] = Modo;
+        psi.Environment["RYSES_REGISTROS"] = Registros ? "1" : "0";
         psi.Environment["PYTHONUNBUFFERED"] = "1";
         psi.Environment["PYTHONIOENCODING"] = "utf-8";
 

@@ -30,7 +30,7 @@
                     <Button Style="{StaticResource Boton}" Content="Editar sobre la imagen" local:Ui.Ico="{StaticResource I.Lapiz}" Click="Editar_Click"
                             ToolTip="Mueve, agranda y asigna teclas a los controles directamente encima del juego"/>
                     <Button Style="{StaticResource Boton.Sec}" Content="Importar" local:Ui.Ico="{StaticResource I.Descarga}" Click="Importar_Click"
-                            ToolTip="Importa tu configuración de BlueStacks (.cfg) o un perfil de LyXel (.json)"/>
+                            ToolTip="Importa tu configuración de BlueStacks (.cfg) o un perfil de Ryses (.json)"/>
                     <Button Style="{StaticResource Boton.Sec}" Content="Abrir carpeta" local:Ui.Ico="{StaticResource I.Carpeta}" Click="Carpeta_Click"/>
                 </StackPanel>
                 <TextBlock Text="EN JUEGO" Style="{StaticResource Txt.Etiqueta}" Margin="0,18,0,4"/>
@@ -58,7 +58,7 @@
                     </Viewbox>
                 </Border>
                 <TextBlock Foreground="#80FFFFFF" FontSize="10.5" Margin="0,12,0,0" TextWrapping="Wrap"
-                           Text="En la ventana de juego pulsa F1 (o el botón del teclado en la barra dorada) para usar este mapeo. Los perfiles de LyXel se leen sin cambios."/>
+                           Text="En la ventana de juego pulsa F1 (o el botón del teclado en la barra dorada) para usar este mapeo."/>
             </StackPanel>
         </Border>
     </Grid>

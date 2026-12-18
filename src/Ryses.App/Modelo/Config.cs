@@ -1,6 +1,6 @@
 namespace Ryses.App;
 
-/// <summary>Ajustes globales de la app (equivale a config.ini de LyXel).</summary>
+/// <summary>Ajustes globales de la app.</summary>
 public class Config : Observable
 {
     private string _plataforma = "iphone";
@@ -13,7 +13,6 @@ public class Config : Observable
     private string _serial = "";
     private bool _otg;
     private string _mapeadorPerfilIphone = "";
-    private bool _importadoLyxel;
     private string _nombreUsuario = "Arise";
     private bool _conectarAlAbrir = true;
     private bool _abrirImagenAlConectar = true;
@@ -33,9 +32,8 @@ public class Config : Observable
     public string Serial { get => _serial; set => Set(ref _serial, value ?? ""); }
     public bool Otg { get => _otg; set => Set(ref _otg, value); }
     public string MapeadorPerfilIphone { get => _mapeadorPerfilIphone; set => Set(ref _mapeadorPerfilIphone, value ?? ""); }
-    public bool ImportadoLyxel { get => _importadoLyxel; set => Set(ref _importadoLyxel, value); }
     public string NombreUsuario { get => _nombreUsuario; set => Set(ref _nombreUsuario, value ?? ""); }
-    /// <summary>Prepara el puente al abrir Ryses para que la imagen salga al instante (como LyXel).</summary>
+    /// <summary>Prepara el puente al abrir Ryses para que la imagen salga al instante.</summary>
     public bool ConectarAlAbrir { get => _conectarAlAbrir; set => Set(ref _conectarAlAbrir, value); }
     /// <summary>Abre la ventana con la imagen apenas el iPhone queda listo.</summary>
     public bool AbrirImagenAlConectar { get => _abrirImagenAlConectar; set => Set(ref _abrirImagenAlConectar, value); }

@@ -23,7 +23,7 @@ public sealed partial class SesionJuego
         var nombre = string.IsNullOrWhiteSpace(_c.Config.MapeadorPerfilIphone) ? (Mapeo.Perfil?.Nombre ?? "Mi mapeo") : _c.Config.MapeadorPerfilIphone;
         _base ??= PerfilMapeo.Nuevo(nombre);
         _editor = new EditorMapeo(CopiaParaEditar());
-        _panel = new PanelMapeo(this, _c) { Owner = _editor };
+        _panel ??= new PanelMapeo(this, _c);
         _editor.Cambio += () => _panel?.Refrescar();
         _capa?.Hide();
         _editor.Show();
@@ -31,6 +31,7 @@ public sealed partial class SesionJuego
         _panel.ColocarAlLado(Video.Hwnd);
         _editor.Seguir(ZonaImagen(Video.Hwnd));
         _editor.Activate();
+        _panel.Refrescar();
         RefrescarBarra();
     }
 
@@ -61,8 +62,7 @@ public sealed partial class SesionJuego
         var ed = _editor;
         var panel = _panel;
         _editor = null;
-        _panel = null;
-        panel?.Close();
+        panel?.Refrescar();
         ed.Close();
         RefrescarBarra();
     }
@@ -142,7 +142,7 @@ public sealed partial class SesionJuego
             p.Nombre = nuevo;
             p.Guardar(Path.Combine(Rutas.CarpetaMapeosRyses, nuevo + ".json"));
             var propio = Path.Combine(Rutas.CarpetaMapeosRyses, viejo + ".json");
-            if (File.Exists(propio)) File.Delete(propio);   // los perfiles de LyXel no se tocan
+            if (File.Exists(propio)) File.Delete(propio);   // solo se borran perfiles propios
             _base = p;
         }
         catch (Exception ex) { _c.Anotar("No se pudo renombrar: " + ex.Message, "error"); return; }
@@ -156,7 +156,7 @@ public sealed partial class SesionJuego
     {
         var nombre = _c.Config.MapeadorPerfilIphone;
         var propio = Path.Combine(Rutas.CarpetaMapeosRyses, nombre + ".json");
-        if (!File.Exists(propio)) { _c.Anotar("Ese perfil es de LyXel: Ryses no lo borra", "aviso"); return; }
+        if (!File.Exists(propio)) { _c.Anotar("Ese perfil no está en la carpeta de mapeos de Ryses: no se borra", "aviso"); return; }
         try { File.Delete(propio); }
         catch (Exception ex) { _c.Anotar("No se pudo eliminar: " + ex.Message, "error"); return; }
         _c.CargarMapeador();
@@ -173,7 +173,7 @@ public sealed partial class SesionJuego
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
             Title = "Importar controles",
-            Filter = "Configuraciones de controles (*.cfg;*.json)|*.cfg;*.json|BlueStacks (*.cfg)|*.cfg|LyXel / Ryses (*.json)|*.json",
+            Filter = "Configuraciones de controles (*.cfg;*.json)|*.cfg;*.json|BlueStacks (*.cfg)|*.cfg|Ryses (*.json)|*.json",
         };
         if (dlg.ShowDialog(_panel) != true) return;
         if (_editor?.Modificado == true) GuardarEditor();
@@ -186,7 +186,7 @@ public sealed partial class SesionJuego
     public void ExportarDesdeEditor()
     {
         var nombre = string.IsNullOrEmpty(_c.Config.MapeadorPerfilIphone) ? "mapeo" : _c.Config.MapeadorPerfilIphone;
-        var dlg = new Microsoft.Win32.SaveFileDialog { Title = "Exportar controles", FileName = nombre + ".json", Filter = "Perfil de Ryses / LyXel (*.json)|*.json" };
+        var dlg = new Microsoft.Win32.SaveFileDialog { Title = "Exportar controles", FileName = nombre + ".json", Filter = "Perfil de Ryses (*.json)|*.json" };
         if (dlg.ShowDialog(_panel) != true) return;
         try
         {

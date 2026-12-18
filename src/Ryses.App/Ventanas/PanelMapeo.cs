@@ -7,6 +7,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
 
 namespace Ryses.App.Ventanas;
 
@@ -41,7 +42,8 @@ public sealed class PanelMapeo : Window
         AllowsTransparency = true;
         Background = Brushes.Transparent;
         ShowInTaskbar = false;
-        Topmost = true;
+        ShowActivated = false;
+        Topmost = false;
         ResizeMode = ResizeMode.NoResize;
         Width = Ancho; Height = 600;
         FontFamily = (FontFamily)Application.Current.FindResource("Fuente");
@@ -52,8 +54,16 @@ public sealed class PanelMapeo : Window
 
         // ---- Cabecera
         var cab = new Grid { Margin = new Thickness(0, 0, 0, 4) };
-        var titulos = new StackPanel();
-        titulos.Children.Add(new TextBlock { Text = "Controles", FontSize = 22, FontWeight = FontWeights.Bold, Foreground = R<Brush>("Negro") });
+        var titulos = new StackPanel { Margin = new Thickness(42, 0, 0, 0) };
+        var logoRyses = new Image
+        {
+            Source = new BitmapImage(new Uri(Rutas.Img("zorro-ryes.png"))),
+            Width = 34, Height = 34, Margin = new Thickness(0, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Top,
+            HorizontalAlignment = HorizontalAlignment.Left,
+        };
+        cab.Children.Add(logoRyses);
+        titulos.Children.Add(new TextBlock { Text = "Controles", FontSize = 22, FontWeight = FontWeights.Bold, Foreground = R<Brush>("Oro") });
         _subtitulo.FontSize = 12; _subtitulo.Foreground = R<Brush>("Gris"); _subtitulo.Margin = new Thickness(0, 2, 0, 0);
         titulos.Children.Add(_subtitulo);
         cab.Children.Add(titulos);
@@ -125,7 +135,7 @@ public sealed class PanelMapeo : Window
         pila.Children.Add(_btnEliminar);
         pila.Children.Add(new TextBlock
         {
-            Text = "Importa tu configuración de BlueStacks (.cfg) o un perfil de LyXel (.json). Cada perfil guarda controles para horizontal y para vertical.",
+            Text = "Importa tu configuración de BlueStacks (.cfg) o un perfil de Ryses (.json). Cada perfil guarda controles para horizontal y para vertical.",
             TextWrapping = TextWrapping.Wrap, FontSize = 11.5, Foreground = R<Brush>("Gris"), Margin = new Thickness(0, 8, 0, 0),
         });
 

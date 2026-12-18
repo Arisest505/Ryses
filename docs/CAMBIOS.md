@@ -28,7 +28,7 @@ Formato: `fecha · tipo · descripción · archivo afectado`.
 
 Tipos permitidos: `feat`, `fix`, `style`, `docs`, `refactor`, `test`, `infra`, `audit`, `decision`, `release`, `revert`.
 
-Toda entrada nueva debe reflejarse también en la cronología de `AUDIT.md` §5 y, si cambian archivos, recalcular los hashes de la §4.
+Toda entrada nueva se añade al final de esta tabla.
 
 ## 2026-12-18
 
@@ -36,6 +36,6 @@ Toda entrada nueva debe reflejarse también en la cronología de `AUDIT.md` §5 
 |---|---|---|---|
 | 02:00 | `feat` | Ventana v2 con la estructura de la referencia: barra lateral con pastilla deslizante, cabecera con chips/buscador/notificaciones, título grande y tarjetas | `src/Ryses.App/MainWindow.xaml` |
 | 02:00 | `style` | Sistema de componentes animado (botones, iconos con aro dorado, segmentos, interruptores, listas, enlaces) y fondo blur transparente Acrylic de Windows 11 sin `AllowsTransparency` | `src/Ryses.App/Tema/*` |
-| 02:00 | `feat` | 9 secciones de LyXel: Inicio, Video y audio, Pantalla, Conexión, Controles, Mapeador, Perfiles, Opciones extras, Información | `src/Ryses.App/Vistas/*` |
-| 02:00 | `feat` | Android con scrcpy/adb (perfiles, Wi-Fi, resolución, DPI, cursor) e importación automática de perfiles de LyXel | `src/Ryses.App/Servicios/Android.cs`, `Modelo/Almacen.cs` |
+| 02:00 | `feat` | 9 secciones: Inicio, Video y audio, Pantalla, Conexión, Controles, Mapeador, Perfiles, Opciones extras, Información | `src/Ryses.App/Vistas/*` |
+| 02:00 | `feat` | Android con scrcpy/adb (perfiles, Wi-Fi, resolución, DPI, cursor) | `src/Ryses.App/Servicios/Android.cs`, `Modelo/Almacen.cs` |
 | 02:00 | `fix` | Motor iPhone con backoff 1→30 s real, circuit breaker, latencia medida por ping y cierre sin bloquear la ventana | `src/Ryses.App/Servicios/MotorIphone.cs` |

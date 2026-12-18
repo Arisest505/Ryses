@@ -32,7 +32,7 @@ public sealed class CapaMapeo : Window
         Background = Brushes.Transparent;
         ShowInTaskbar = false;
         ShowActivated = false;
-        Topmost = true;
+        Topmost = false;
         ResizeMode = ResizeMode.NoResize;
         Focusable = false;
         Width = 10; Height = 10;

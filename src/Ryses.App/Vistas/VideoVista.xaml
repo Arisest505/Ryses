@@ -57,7 +57,7 @@
             <!-- Conexión rápida -->
             <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
                 <StackPanel>
-                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Conexión instantánea" local:Ui.Ico="{StaticResource I.Rayo}" local:Ui.Desc="Como en LyXel: el iPhone queda preparado y la imagen sale al instante"/>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Conexión instantánea" local:Ui.Ico="{StaticResource I.Rayo}" local:Ui.Desc="El iPhone queda preparado y la imagen sale al instante"/>
                     <CheckBox Style="{StaticResource Interruptor}" Content="Preparar el iPhone al abrir Ryses" local:Ui.Desc="Al pulsar «Ver mi iPhone» la imagen aparece sin esperar" IsChecked="{Binding Config.ConectarAlAbrir}"/>
                     <CheckBox Style="{StaticResource Interruptor}" Content="Abrir la imagen apenas esté listo" local:Ui.Desc="Sin pulsar «Ver mi iPhone»" IsChecked="{Binding Config.AbrirImagenAlConectar}"/>
                 </StackPanel>
@@ -77,7 +77,7 @@
             <!-- Motor de video -->
             <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
                 <StackPanel>
-                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Motor de video" local:Ui.Ico="{StaticResource I.Archivo}" local:Ui.Desc="Decodifica por GPU (D3D11VA) · lo comparte con LyXel"/>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Motor de video" local:Ui.Ico="{StaticResource I.Archivo}" local:Ui.Desc="Decodifica por GPU (D3D11VA)"/>
                     <Border Background="#0D0D0D0F" CornerRadius="12" Padding="12,10" Margin="0,4,0,0">
                         <TextBlock Text="{Binding ComandoIphone}" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource Tinta}" TextWrapping="Wrap"/>
                     </Border>

@@ -48,7 +48,7 @@ public partial class BarraJuego : Window
     }
 
     /// <summary>Se pega al borde derecho de la ventana del iPhone (o por dentro si no cabe).</summary>
-    public void Seguir(IntPtr juego, bool visible, bool izquierda = false)
+    public void Seguir(IntPtr juego, bool visible, int offsetDerecho = 0)
     {
         if (!visible) { if (IsVisible) Hide(); return; }
         if (!IsVisible) Show();
@@ -57,13 +57,9 @@ public partial class BarraJuego : Window
         _ultimo = v;
         Win32.GetWindowRect(_hwnd, out var yo);
         var mon = Win32.Monitor(juego, trabajo: false);
-        int x = izquierda ? v.Left - yo.Ancho - 2 : v.Right + 2;
+        int x = v.Right + 2 + offsetDerecho;
         int y = v.Top + Math.Max(0, (v.Alto - yo.Alto) / 2);
-        if (izquierda)
-        {
-            if (x < mon.Left) x = v.Left + 2;                        // no cabe a la izquierda: por dentro
-        }
-        else if (x + yo.Ancho > mon.Right) x = v.Right - yo.Ancho - 6; // pantalla completa: por dentro
+        if (x + yo.Ancho > mon.Right) x = Math.Max(mon.Left + 2, v.Right - yo.Ancho - 6 - offsetDerecho);
         y = Math.Clamp(y, mon.Top, Math.Max(mon.Top, mon.Bottom - yo.Alto));
         Win32.SetWindowPos(_hwnd, Win32.HWND_TOPMOST, x, y, 0, 0, Win32.SWP_NOSIZE | Win32.SWP_NOACTIVATE);
     }

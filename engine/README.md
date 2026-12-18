@@ -37,8 +37,7 @@ Abre `http://127.0.0.1:8765`.
 1. `RYSES_PYTHON` (variable de entorno).
 2. `--python <ruta>`.
 3. `engine/runtime/python.exe` (si copias el runtime embebido).
-4. `C:\Users\logan\AppData\Local\Programs\LyXel\bin\iphone\python\python.exe`.
-5. `python` / `python3` del PATH.
+4. `python` / `python3` del PATH.
 
 Con un Python limpio, instala antes:
 
@@ -50,7 +49,7 @@ $env:RYSES_PYTHON = ".\.venv\Scripts\python.exe"
 
 ## Qué corrige el orquestador
 
-El bug documentado en `../docs/ORIGEN.md` era:
+El bug conocido del puente era:
 
 - `puente_iphone.py` reintentaba cada 1,5–3 s sin backoff.
 - El modo Legacy reenviaba `0x52` y reenumeraba el USB.

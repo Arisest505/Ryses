@@ -2,7 +2,8 @@ scrcpy — versión modificada
 ===========================
 
 scrcpy.exe y scrcpy-server-mapeador son versiones modificadas de scrcpy 5.1,
-compiladas para LyXel a partir de su código fuente.
+compiladas a partir de su código fuente (añaden --iphone-video, --iphone-audio
+y el canal del mapeador).
 
 scrcpy — Copyright (C) Genymobile
 Apache License 2.0 (texto completo en LICENSE.txt)

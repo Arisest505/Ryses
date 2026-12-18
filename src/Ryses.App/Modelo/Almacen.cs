@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace Ryses.App;
 
-/// <summary>Guarda y carga config.json y perfiles.json en %LOCALAPPDATA%\Ryses. Importa LyXel la primera vez.</summary>
+/// <summary>Guarda y carga config.json y perfiles.json en %LOCALAPPDATA%\Ryses.</summary>
 public static class Almacen
 {
     private static readonly JsonSerializerOptions Opciones = new() { WriteIndented = true };
@@ -76,52 +76,6 @@ public static class Almacen
         new Perfil { Nombre = "Modo Ligero", Oficial = true, Fps = 30, Bitrate = 2, MaxSize = 720, VideoCodec = "h264", Audio = false, MantenerActivo = true },
         new Perfil { Nombre = "Máxima Calidad", Oficial = true, Fps = 120, Bitrate = 24, VideoCodec = "h265", AudioCodec = "flac", AudioBuffer = 60, MantenerActivo = true },
     };
-
-    // ---------------------------------------------------------------- Importación desde LyXel
-
-    public static string CarpetaDatosLyxel => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LyXel");
-
-    /// <summary>Lee perfiles.ini y config.ini de LyXel (si existen) y los convierte al formato de Ryses.</summary>
-    public static (List<Perfil> perfiles, Action<Config> aplicar)? ImportarDeLyxel()
-    {
-        var ini = Path.Combine(CarpetaDatosLyxel, "perfiles.ini");
-        if (!File.Exists(ini)) return null;
-        var perfiles = LeerIni(ini).Select(s => DesdeIni(s.Key, s.Value)).ToList();
-        var oficiales = new HashSet<string> { "Predeterminado", "Gama Baja", "Gama Media", "Gama Alta", "Modo Ligero", "Máxima Calidad" };
-        foreach (var p in perfiles) p.Oficial = oficiales.Contains(p.Nombre);
-
-        var cfgIni = Path.Combine(CarpetaDatosLyxel, "config.ini");
-        var secciones = File.Exists(cfgIni) ? LeerIni(cfgIni) : new();
-        string Valor(string sec, string k) => secciones.TryGetValue(sec, out var d) && d.TryGetValue(k, out var v) ? v : "";
-
-        if (Valor("Mapeador", "vd_activo").Equals("true", StringComparison.OrdinalIgnoreCase))
-            foreach (var p in perfiles) p.PantallaVirtual = true;
-        var vdRes = Valor("Mapeador", "vd_resolucion");
-        var vdDpi = Valor("Mapeador", "vd_dpi");
-        foreach (var p in perfiles)
-        {
-            if (!string.IsNullOrEmpty(vdRes)) p.VdResolucion = vdRes;
-            if (int.TryParse(vdDpi, out var dpi)) p.VdDpi = dpi;
-        }
-
-        void Aplicar(Config c)
-        {
-            var plataforma = Valor("Sesion", "plataforma");
-            if (plataforma is "iphone" or "android") c.Plataforma = plataforma;
-            var video = Valor("Sesion", "video_iphone");
-            if (video is "nuevo" or "legacy") c.VideoIphone = video;
-            c.WifiIp = Valor("Sesion", "wifi_ip");
-            if (int.TryParse(Valor("Sesion", "wifi_puerto"), out var puerto)) c.WifiPuerto = puerto;
-            c.MapeadorPerfilIphone = Valor("Sesion", "mapeador_perfil_iphone");
-            c.RegistrosDetallados = Valor("Sesion", "registros_detallados").Equals("true", StringComparison.OrdinalIgnoreCase);
-            var ultimo = Valor("Tema", "ultimo_perfil");
-            if (!string.IsNullOrEmpty(ultimo)) c.PerfilActivo = ultimo;
-            c.ImportadoLyxel = true;
-        }
-
-        return (perfiles, Aplicar);
-    }
 
     private static Dictionary<string, Dictionary<string, string>> LeerIni(string ruta)
     {
