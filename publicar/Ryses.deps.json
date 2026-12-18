@@ -6,7 +6,7 @@
   "compilationOptions": {},
   "targets": {
     ".NETCoreApp,Version=v10.0": {
-      "Ryses/1.0.0.0": {
+      "Ryses/0.0.6": {
         "runtime": {
           "Ryses.dll": {}
         }
@@ -14,7 +14,7 @@
     }
   },
   "libraries": {
-    "Ryses/1.0.0.0": {
+    "Ryses/0.0.6": {
       "type": "project",
       "serviceable": false,
       "sha512": ""
