@@ -54,6 +54,12 @@ Se crea un proyecto **propio y nuevo**, no un fork: se rediseña la identidad vi
 | R17 | Ventana similar a LyXel pero propia y mejor | Pestañas, Inicio, TELÉFONO, checklist y registros con assets Ryses | `docs/APP.md` |
 | R18 | Fondo transparente con blur, sin color sólido | `WindowStyle=None`, `AllowsTransparency=True`, 4 elipsas con `BlurEffect` | `MainWindow.xaml` |
 | R19 | Funcionar sin LyXel instalado | Runtime Python, scrcpy, adb y datos propios en `Ryses\` | `docs/INDEPENDENCIA.md` |
+| R20 | Panel de edición no desaparece al pulsar Editar | La barra flotante se mueve a la izquierda del video en vez de ocultarse | `SesionJuego.Editor.cs` |
+| R21 | Video + panel lado a lado y responsivo | `PanelMapeo.ColocarAlLado` reubica el video si hace falta | `Ventanas/PanelMapeo.cs` |
+| R22 | Controles sin desbordes en ventana pequeña | Escala mínima 0.4 y posiciones limitadas al lienzo | `Ventanas/CapaMapeo.cs` |
+| R23 | Barra de visibilidad hasta invisible | Slider 0–100 % y `OpacidadMarcas` 0–100 | `BarraJuego.xaml`, `Config.cs` |
+| R24 | F1 oculta el cursor del sistema | `ShowCursor` acumulativo en Activar/Vigilar/Desactivar | `Win32.cs`, `MotorMapeo.cs` |
+| R25 | Icono del zorro en la ventana del video | `Win32.Identidad` se reaplica durante el arranque | `SesionJuego.cs` |
 
 ---
 
@@ -184,6 +190,7 @@ Este hallazgo justifica la decisión D6 y se conserva como documento histórico 
 - [x] **Conexión real verificada desde la app**: `/estado` → `fase: conectado`, `modelo: iPhone16,2`, `ios: 27.3`, `1290×2796`, `puerto_video: 49672`, `desconexiones: 0`.
 - [x] **App nativa verificada (sin WebView)**: `Ryses.exe` permanece activo 16 s, proceso `puente_iphone.py` hijo corriendo, 0 excepciones .NET. Ventana transparente con blur y cromo propio.
 - [x] **Independencia verificada**: procesos hijos usan `Ryses\engine\runtime\python.exe` y `Ryses\bin\scrcpy\scrcpy.exe`; ninguna ruta apunta a `Programs\LyXel`. Datos migrados a `%LOCALAPPDATA%\Ryses`.
+- [x] **Mapeador verificado**: `dotnet build` 0 errores; app activa 16 s con procesos `python.exe` y `scrcpy.exe` hijos; 0 excepciones .NET.
 
 ---
 

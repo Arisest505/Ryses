@@ -85,6 +85,7 @@ public sealed class MotorMapeo : IDisposable
         Activo = true;
         Libre = false;
         CapturarMouse();
+        Win32.OcultarCursor();
         BajarCamara();
         Cambio?.Invoke();
     }
@@ -96,13 +97,15 @@ public sealed class MotorMapeo : IDisposable
         Libre = false;
         SoltarTodo();
         Win32.LiberarCursor(IntPtr.Zero);
+        Win32.MostrarCursor();
         Cambio?.Invoke();
     }
 
     /// <summary>Se llama periódicamente: si la ventana pierde el foco se suelta todo.</summary>
     public void Vigilar()
     {
-        if (Activo && !EnFoco) Desactivar();
+        if (Activo && !EnFoco) { Desactivar(); return; }
+        if (Activo) Win32.OcultarCursor();   // los clics pueden volver a mostrarlo
     }
 
     private void CapturarMouse()
@@ -304,8 +307,8 @@ public sealed class MotorMapeo : IDisposable
         if (Es(p.TeclaSalir, nombres)) { if (abajo) Desactivar(); return true; }
         if (p.Camara is { Activo: true } c && Es(c.TeclaMouseLibre, nombres))
         {
-            if (abajo && !Libre) { Libre = true; SubirCamara(); Win32.LiberarCursor(IntPtr.Zero); Cambio?.Invoke(); }
-            else if (!abajo && Libre) { Libre = false; CapturarMouse(); BajarCamara(); Cambio?.Invoke(); }
+            if (abajo && !Libre) { Libre = true; SubirCamara(); Win32.LiberarCursor(IntPtr.Zero); Win32.MostrarCursor(); Cambio?.Invoke(); }
+            else if (!abajo && Libre) { Libre = false; CapturarMouse(); Win32.OcultarCursor(); BajarCamara(); Cambio?.Invoke(); }
             return true;
         }
         var usado = false;

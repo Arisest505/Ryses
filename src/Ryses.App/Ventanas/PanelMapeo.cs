@@ -221,6 +221,31 @@ public sealed class PanelMapeo : Window
         Win32.SetWindowPos(_hwnd, Win32.HWND_TOPMOST, x, y, anchoPx, altoPx, Win32.SWP_NOACTIVATE);
     }
 
+    /// <summary>Coloca el video y el panel uno al lado del otro, aunque la ventana del video sea pequeña.</summary>
+    public void ColocarAlLado(IntPtr juego)
+    {
+        if (_hwnd == IntPtr.Zero || !Win32.GetWindowRect(juego, out var v)) return;
+        var mon = Win32.Monitor(juego, trabajo: true);
+        var dpi = VisualTreeHelper.GetDpi(this);
+        var anchoPx = (int)Math.Round(Ancho * dpi.DpiScaleX);
+        int x = v.Right + 2;
+        if (x + anchoPx > mon.Right)
+        {
+            var nuevoX = mon.Right - anchoPx - 6 - v.Ancho;
+            if (nuevoX >= mon.Left)
+            {
+                Win32.SetWindowPos(juego, IntPtr.Zero, nuevoX, v.Top, v.Ancho, v.Alto,
+                    Win32.SWP_NOSIZE | Win32.SWP_NOACTIVATE);
+                v.Left = nuevoX; v.Right = nuevoX + v.Ancho; x = v.Right + 2;
+            }
+            else x = v.Right - anchoPx - 4;
+        }
+        var altoPx = Math.Min(Math.Max(v.Alto, (int)(640 * dpi.DpiScaleY)), mon.Alto);
+        var y = Math.Clamp(v.Top, mon.Top, Math.Max(mon.Top, mon.Bottom - altoPx));
+        Win32.SetWindowPos(_hwnd, Win32.HWND_TOPMOST, x, y, anchoPx, altoPx, Win32.SWP_NOACTIVATE);
+        _ultimo = v;
+    }
+
     /// <summary>Actualiza nombre del perfil, orientación y estado de guardado.</summary>
     public void Refrescar()
     {

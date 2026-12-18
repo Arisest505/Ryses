@@ -45,6 +45,18 @@ public static class Win32
     [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll")] public static extern bool ClipCursor(ref RECT r);
     [DllImport("user32.dll", EntryPoint = "ClipCursor")] public static extern bool LiberarCursor(IntPtr nada);
+    [DllImport("user32.dll")] private static extern int ShowCursor(bool bShow);
+
+    private static int _nivelCursor;
+    /// <summary>Oculta el cursor del sistema mientras el mapeador está activo (ShowCursor es acumulativo).</summary>
+    public static void OcultarCursor()
+    {
+        while (_nivelCursor >= 0) _nivelCursor = ShowCursor(false);
+    }
+    public static void MostrarCursor()
+    {
+        while (_nivelCursor < 0) _nivelCursor = ShowCursor(true);
+    }
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr w, IntPtr l);
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] public static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int index);

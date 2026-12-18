@@ -52,7 +52,7 @@ public sealed class CapaMapeo : Window
     public double Visibilidad
     {
         get => _visibilidad;
-        set { _visibilidad = Math.Clamp(value, 0.1, 1); Opacity = _visibilidad; }
+        set { _visibilidad = Math.Clamp(value, 0, 1); Opacity = _visibilidad; }
     }
 
     /// <summary>Coloca la capa exactamente sobre la imagen (píxeles físicos).</summary>
@@ -93,7 +93,7 @@ public sealed class CapaMapeo : Window
         var dpi = VisualTreeHelper.GetDpi(this);
         double w = _ultimo.Ancho / dpi.DpiScaleX, h = _ultimo.Alto / dpi.DpiScaleY;
         _lienzo.Width = w; _lienzo.Height = h;
-        var escala = Math.Clamp(Math.Max(w, h) / 1200.0, 0.6, 1.6);
+        var escala = Math.Clamp(Math.Max(w, h) / 1200.0, 0.4, 1.6);
         if (_perfil == null || _perfil.Vacio)
         {
             var aviso = new Border
@@ -113,7 +113,7 @@ public sealed class CapaMapeo : Window
 
         if (_perfil.Joystick is { Activo: true, Oculto: false } j)
         {
-            var r = Math.Max(26, j.Radio * w * 2.2);
+            var r = Math.Max(14, j.Radio * w * 2.2);
             Circulo(j.Cx * w, j.Cy * h, r * 2, Brushes.Transparent, Oro, 1.6, discontinuo: false);
             Circulo(j.Cx * w, j.Cy * h, 10 * escala, Oro, null, 0);
             foreach (var (tecla, v) in j.Teclas)
@@ -121,19 +121,20 @@ public sealed class CapaMapeo : Window
         }
         if (_perfil.Camara is { Activo: true, Oculto: false } c)
         {
-            var d = Math.Max(40, c.Zona * w);
+            var d = Math.Max(22, c.Zona * w);
             Circulo(c.Cx * w, c.Cy * h, d, Brushes.Transparent, OroClaro, 1.2, discontinuo: true);
             Cruz(c.Cx * w, c.Cy * h, 9 * escala);
         }
         foreach (var b in _perfil.Botones.Where(b => !b.Oculto))
-            Etiqueta(b.X * w, b.Y * h, b.TextoTecla, Math.Max(24, b.Tamano * 1.1 * escala));
+            Etiqueta(b.X * w, b.Y * h, b.TextoTecla, Math.Max(14, b.Tamano * 1.1 * escala));
     }
 
     private void Circulo(double cx, double cy, double d, Brush relleno, Brush? borde, double grosor, bool discontinuo = false)
     {
         var e = new Ellipse { Width = d, Height = d, Fill = relleno, Stroke = borde, StrokeThickness = grosor };
         if (discontinuo) e.StrokeDashArray = new DoubleCollection { 4, 4 };
-        Canvas.SetLeft(e, cx - d / 2); Canvas.SetTop(e, cy - d / 2);
+        Canvas.SetLeft(e, Math.Clamp(cx - d / 2, 0, Math.Max(0, _lienzo.Width - d)));
+        Canvas.SetTop(e, Math.Clamp(cy - d / 2, 0, Math.Max(0, _lienzo.Height - d)));
         _lienzo.Children.Add(e);
     }
 
@@ -156,7 +157,8 @@ public sealed class CapaMapeo : Window
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
         });
-        Canvas.SetLeft(g, cx - d / 2); Canvas.SetTop(g, cy - d / 2);
+        Canvas.SetLeft(g, Math.Clamp(cx - d / 2, 0, Math.Max(0, _lienzo.Width - d)));
+        Canvas.SetTop(g, Math.Clamp(cy - d / 2, 0, Math.Max(0, _lienzo.Height - d)));
         _lienzo.Children.Add(g);
     }
 }
