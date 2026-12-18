@@ -20,6 +20,8 @@ public sealed class CapaMapeo : Window
     private PerfilMapeo? _perfil;
     private bool _activo;
     private bool _transparente = true;
+    private readonly Border _aviso;
+    private readonly TextBlock _avisoTexto;
 
     private static readonly Brush Oro = new SolidColorBrush(Color.FromRgb(0xC8, 0xA2, 0x4B));
     private static readonly Brush OroClaro = new SolidColorBrush(Color.FromRgb(0xE7, 0xC9, 0x78));
@@ -36,7 +38,17 @@ public sealed class CapaMapeo : Window
         ResizeMode = ResizeMode.NoResize;
         Focusable = false;
         Width = 10; Height = 10;
-        Content = _lienzo;
+        _aviso = new Border
+        {
+            Background = Fondo, BorderBrush = Oro, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10),
+            Padding = new Thickness(14, 7, 14, 7), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(0, 18, 0, 0), Opacity = 0, IsHitTestVisible = false,
+            Child = _avisoTexto = new TextBlock { Foreground = OroClaro, FontSize = 13, FontWeight = FontWeights.SemiBold },
+        };
+        var raiz = new Grid();
+        raiz.Children.Add(_lienzo);
+        raiz.Children.Add(_aviso);
+        Content = raiz;
         _lienzo.IsHitTestVisible = false;
         SourceInitialized += (_, _) =>
         {
@@ -52,7 +64,19 @@ public sealed class CapaMapeo : Window
     public double Visibilidad
     {
         get => _visibilidad;
-        set { _visibilidad = Math.Clamp(value, 0, 1); Opacity = _visibilidad; }
+        set { _visibilidad = Math.Clamp(value, 0, 1); _lienzo.Opacity = _visibilidad; }
+    }
+
+    /// <summary>Muestra un aviso corto arriba de la imagen (sensibilidad, mira…) que se desvanece solo.</summary>
+    public void Avisar(string texto)
+    {
+        _avisoTexto.Text = texto;
+        // El aviso se ve completo aunque las marcas estén casi transparentes (su opacidad es aparte)
+        var a = new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames();
+        a.KeyFrames.Add(new System.Windows.Media.Animation.LinearDoubleKeyFrame(1, TimeSpan.FromMilliseconds(120)));
+        a.KeyFrames.Add(new System.Windows.Media.Animation.LinearDoubleKeyFrame(1, TimeSpan.FromMilliseconds(1300)));
+        a.KeyFrames.Add(new System.Windows.Media.Animation.LinearDoubleKeyFrame(0, TimeSpan.FromMilliseconds(1700)));
+        _aviso.BeginAnimation(OpacityProperty, a);
     }
 
     /// <summary>Coloca la capa exactamente sobre la imagen (píxeles físicos).</summary>
@@ -72,7 +96,7 @@ public sealed class CapaMapeo : Window
     {
         _perfil = perfil;
         _activo = activo;
-        Opacity = _visibilidad;
+        _lienzo.Opacity = _visibilidad;
         // Activo y sin mouse libre: la capa toma el mouse solo para ocultar el cursor
         var transparente = !activo || libre;
         if (_hwnd != IntPtr.Zero && transparente != _transparente)

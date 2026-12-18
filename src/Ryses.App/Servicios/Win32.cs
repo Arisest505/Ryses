@@ -19,7 +19,8 @@ public static class Win32
     public const int WH_KEYBOARD_LL = 13, WH_MOUSE_LL = 14;
     public const int WM_KEYDOWN = 0x100, WM_KEYUP = 0x101, WM_SYSKEYDOWN = 0x104, WM_SYSKEYUP = 0x105;
     public const int WM_MOUSEMOVE = 0x200, WM_LBUTTONDOWN = 0x201, WM_LBUTTONUP = 0x202, WM_RBUTTONDOWN = 0x204, WM_RBUTTONUP = 0x205,
-                     WM_MBUTTONDOWN = 0x207, WM_MBUTTONUP = 0x208, WM_XBUTTONDOWN = 0x20B, WM_XBUTTONUP = 0x20C;
+                     WM_MBUTTONDOWN = 0x207, WM_MBUTTONUP = 0x208, WM_XBUTTONDOWN = 0x20B, WM_XBUTTONUP = 0x20C, WM_MOUSEWHEEL = 0x20A;
+    public const int WM_INPUT = 0xFF;
     public const uint LLKHF_INJECTED = 0x10, LLMHF_INJECTED = 0x01;
 
     public const int GWL_EXSTYLE = -20;
@@ -139,5 +140,30 @@ public static class Win32
     {
         var actual = GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt64();
         SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr((actual | agregar) & ~quitar));
+    }
+
+    // ------------------------------------------------------------------ Raw Input (movimiento real del mouse)
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct RAWINPUTDEVICE { public ushort usUsagePage, usUsage; public uint dwFlags; public IntPtr hwndTarget; }
+    public const uint RIDEV_INPUTSINK = 0x100, RIDEV_REMOVE = 0x1, RID_INPUT = 0x10000003, RIM_TYPEMOUSE = 0;
+    [DllImport("user32.dll", SetLastError = true)] public static extern bool RegisterRawInputDevices(RAWINPUTDEVICE[] devs, uint num, uint size);
+    [DllImport("user32.dll")] public static extern unsafe uint GetRawInputData(IntPtr hRaw, uint cmd, void* data, ref uint size, uint headerSize);
+
+    /// <summary>Lee el desplazamiento relativo de un WM_INPUT de mouse (conteos del sensor, sin aceleración de Windows).</summary>
+    public static unsafe bool LeerMovimientoRaw(IntPtr lParam, out int dx, out int dy)
+    {
+        dx = dy = 0;
+        var cabecera = (uint)(8 + 2 * IntPtr.Size);
+        byte* buf = stackalloc byte[96];
+        uint tam = 96;
+        if (GetRawInputData(lParam, RID_INPUT, buf, ref tam, cabecera) == unchecked((uint)-1)) return false;
+        if (*(uint*)buf != RIM_TYPEMOUSE) return false;
+        var m = buf + cabecera;
+        var flags = *(ushort*)m;
+        if ((flags & 1) != 0) return false;          // MOUSE_MOVE_ABSOLUTE (tabletas, escritorio remoto): no sirve
+        dx = *(int*)(m + 12);
+        dy = *(int*)(m + 16);
+        return true;
     }
 }

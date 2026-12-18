@@ -39,6 +39,8 @@ public sealed partial class SesionJuego
         Mapeo = new MotorMapeo(Canal);
         Mapeo.Cambio += () => _ui.BeginInvoke(RefrescarEstado);
         Mapeo.Aviso += t => _ui.BeginInvoke(() => _c.Anotar(t, "aviso"));
+        Mapeo.Notificacion += t => _ui.BeginInvoke(() => _capa?.Avisar(t));
+        Mapeo.SensibilidadCambiada += v => _ui.BeginInvoke(() => _c.Config.SensibilidadMapeo = v);
         Canal.Aviso += t => _ui.BeginInvoke(() => _c.Anotar(t, "aviso"));
         Video.Salida += t => _ui.BeginInvoke(() => AlSalida(t));
         Video.Fps += f => _ui.BeginInvoke(() => _c.AlFps(f));
@@ -49,6 +51,7 @@ public sealed partial class SesionJuego
         _c.Config.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(Config.VerMarcas) or nameof(Config.OpacidadMarcas)) _ui.BeginInvoke(AplicarMarcas);
+            if (e.PropertyName is nameof(Config.SensibilidadMapeo)) _ui.BeginInvoke(() => Mapeo.Sensibilidad = _c.Config.SensibilidadMapeo);
         };
     }
 

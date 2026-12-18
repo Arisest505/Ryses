@@ -267,7 +267,7 @@ public sealed class EditorMapeo : Window
                 Fila("Tecla", Ranura(string.IsNullOrEmpty(b.Tecla) ? "Pulsa una tecla" : b.TextoTecla, t => b.Tecla = t,
                     "Con este control seleccionado, pulsa cualquier tecla para asignarla"));
                 var ratones = new WrapPanel { Margin = new Thickness(0, 4, 0, 2) };
-                foreach (var (k, n) in new[] { ("mouse_left", "Clic izq."), ("mouse_right", "Clic der."), ("mouse_middle", "Rueda"), ("mouse_x1", "Lateral 1"), ("mouse_x2", "Lateral 2") })
+                foreach (var (k, n) in new[] { ("mouse_left", "Clic izq."), ("mouse_right", "Clic der."), ("mouse_middle", "Rueda"), ("mouse_x1", "Lateral 1"), ("mouse_x2", "Lateral 2"), ("wheel_up", "Rueda ↑"), ("wheel_down", "Rueda ↓") })
                     ratones.Children.Add(Chip(n, b.Tecla == k, () => { b.Tecla = k; Tocado(); RehacerTarjeta(); Dibujar(); }));
                 _contenido.Children.Add(ratones);
                 Seccion("Modo");
@@ -298,6 +298,10 @@ public sealed class EditorMapeo : Window
                         j.Teclas[t] = dir;
                     }, "Haz clic y pulsa la tecla para esta dirección"));
                 }
+                Fila("Caminar", Ranura(string.IsNullOrEmpty(j.TeclaCaminar) ? "—" : Corto(j.TeclaCaminar), t => j.TeclaCaminar = t,
+                    "Mientras la mantienes, el personaje camina (el joystick se mueve menos)"));
+                Deslizador("Al caminar", 0.2, 0.9, j.FactorCaminar, v => j.FactorCaminar = v);
+                Interruptor("Última tecla gana (A + D)", j.UltimaGana, v => j.UltimaGana = v);
                 Seccion("Propiedades");
                 Fila("X", Numero(j.Cx * 100, v => j.Cx = Math.Clamp(v / 100, 0, 1)));
                 Fila("Y", Numero(j.Cy * 100, v => j.Cy = Math.Clamp(v / 100, 0, 1)));
@@ -310,6 +314,18 @@ public sealed class EditorMapeo : Window
                 Seccion("Teclas");
                 Fila("Iniciar / detener", Ranura(_perfil.TeclaActivar, t => _perfil.TeclaActivar = t, "Haz clic y pulsa la tecla que activa el mapeador"));
                 Fila("Liberar cursor", Ranura(c.TeclaMouseLibre, t => c.TeclaMouseLibre = t, "Haz clic y pulsa la tecla que suelta el mouse"));
+                Interruptor("Liberar con una pulsada (sin mantener)", c.MouseLibreAlternar, v => c.MouseLibreAlternar = v);
+                Fila("Subir sensib.", Ranura(string.IsNullOrEmpty(c.TeclaSensMas) ? "—" : Corto(c.TeclaSensMas), t => c.TeclaSensMas = t, "Sube la sensibilidad un 5% en plena partida"));
+                Fila("Bajar sensib.", Ranura(string.IsNullOrEmpty(c.TeclaSensMenos) ? "—" : Corto(c.TeclaSensMenos), t => c.TeclaSensMenos = t, "Baja la sensibilidad un 5% en plena partida"));
+                Seccion("Mira (ADS)");
+                Fila("Tecla mira", Ranura(string.IsNullOrEmpty(c.TeclaMira) ? "—" : Corto(c.TeclaMira), t => c.TeclaMira = t, "La tecla con la que apuntas; sigue tocando su botón en el juego"));
+                var miraRaton = new WrapPanel { Margin = new Thickness(0, 4, 0, 2) };
+                foreach (var (k, n) in new[] { ("mouse_right", "Clic der."), ("mouse_x1", "Lateral 1"), ("mouse_x2", "Lateral 2") })
+                    miraRaton.Children.Add(Chip(n, c.TeclaMira == k, () => { c.TeclaMira = k; Tocado(); RehacerTarjeta(); }));
+                foreach (var (k, n) in new[] { ("toggle", "Pulsar"), ("hold", "Mantener") })
+                    miraRaton.Children.Add(Chip(n, (c.ModoMira ?? "toggle") == k, () => { c.ModoMira = k; Tocado(); RehacerTarjeta(); }));
+                _contenido.Children.Add(miraRaton);
+                Deslizador("Sensib. con mira", 0.2, 1.5, c.SensMira, v => c.SensMira = Math.Round(v, 2));
                 Seccion("Propiedades");
                 Fila("X", Numero(c.Cx * 100, v => c.Cx = Math.Clamp(v / 100, 0, 1)));
                 Fila("Y", Numero(c.Cy * 100, v => c.Cy = Math.Clamp(v / 100, 0, 1)));

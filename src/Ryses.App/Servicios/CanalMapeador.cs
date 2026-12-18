@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.Collections.Concurrent;
 using System.IO;
 using System.Net.Sockets;
 
@@ -13,7 +12,6 @@ namespace Ryses.App;
 public sealed class CanalMapeador : IDisposable
 {
     public const int Escala = 10000;
-    private readonly BlockingCollection<byte[]> _cola = new(new ConcurrentQueue<byte[]>(), 512);
     private TcpClient? _tcp;
     private NetworkStream? _red;
     private Thread? _hilo;
@@ -55,29 +53,70 @@ public sealed class CanalMapeador : IDisposable
         }
     }
 
-    /// <summary>accion: 0 = bajar, 1 = subir, 2 = mover. x, y normalizados (0..1) tal como se ve la pantalla.</summary>
+    private struct Toque { public ulong Puntero; public byte Accion; public double X, Y; }
+    private readonly object _cerrojo = new();
+    private List<Toque> _pendientes = new(64);
+    private List<Toque> _enviando = new(64);
+    private readonly AutoResetEvent _hay = new(false);
+
+    /// <summary>
+    /// accion: 0 = bajar, 1 = subir, 2 = mover. x, y normalizados (0..1) tal como se ve la pantalla.
+    /// Bajar y subir nunca se descartan. Los movimientos de un mismo dedo que aún no salieron se fusionan
+    /// en el último: con un mouse de 1000 Hz no se acumula retraso y se manda siempre la posición más nueva.
+    /// </summary>
     public void Tocar(ulong puntero, byte accion, double x, double y)
     {
         if (!_vivo) return;
-        var m = new byte[32];
+        lock (_cerrojo)
+        {
+            if (accion == 2)
+            {
+                for (var i = _pendientes.Count - 1; i >= 0; i--)
+                {
+                    if (_pendientes[i].Puntero != puntero) continue;
+                    if (_pendientes[i].Accion == 2) { _pendientes[i] = new Toque { Puntero = puntero, Accion = 2, X = x, Y = y }; return; }
+                    break;
+                }
+            }
+            _pendientes.Add(new Toque { Puntero = puntero, Accion = accion, X = x, Y = y });
+        }
+        _hay.Set();
+    }
+
+    /// <summary>Suelta los dedos indicados (los que no estén apoyados los ignora el puente).</summary>
+    public void Soltar(IEnumerable<ulong> punteros)
+    {
+        foreach (var p in punteros) Tocar(p, 1, 0, 0);
+    }
+
+    private static void Escribir(Span<byte> m, in Toque t)
+    {
         m[0] = 2;
-        m[1] = accion;
-        BinaryPrimitives.WriteUInt64BigEndian(m.AsSpan(2), puntero);
-        BinaryPrimitives.WriteInt32BigEndian(m.AsSpan(10), (int)Math.Round(Math.Clamp(x, 0, 1) * Escala));
-        BinaryPrimitives.WriteInt32BigEndian(m.AsSpan(14), (int)Math.Round(Math.Clamp(y, 0, 1) * Escala));
-        BinaryPrimitives.WriteUInt16BigEndian(m.AsSpan(18), Escala);
-        BinaryPrimitives.WriteUInt16BigEndian(m.AsSpan(20), Escala);
-        BinaryPrimitives.WriteUInt16BigEndian(m.AsSpan(22), accion == 1 ? (ushort)0 : (ushort)0xFFFF);
-        _cola.TryAdd(m);
+        m[1] = t.Accion;
+        BinaryPrimitives.WriteUInt64BigEndian(m[2..], t.Puntero);
+        BinaryPrimitives.WriteInt32BigEndian(m[10..], (int)Math.Round(Math.Clamp(t.X, 0, 1) * Escala));
+        BinaryPrimitives.WriteInt32BigEndian(m[14..], (int)Math.Round(Math.Clamp(t.Y, 0, 1) * Escala));
+        BinaryPrimitives.WriteUInt16BigEndian(m[18..], Escala);
+        BinaryPrimitives.WriteUInt16BigEndian(m[20..], Escala);
+        BinaryPrimitives.WriteUInt16BigEndian(m[22..], t.Accion == 1 ? (ushort)0 : (ushort)0xFFFF);
+        m[24..32].Clear();
     }
 
     private void Enviar()
     {
-        foreach (var m in _cola.GetConsumingEnumerable())
+        var buf = new byte[32 * 64];
+        while (true)
         {
+            _hay.WaitOne();
+            lock (_cerrojo) { (_pendientes, _enviando) = (_enviando, _pendientes); }
+            if (_enviando.Count == 0) continue;
             var red = _red;
-            if (!_vivo || red == null) continue;
-            try { red.Write(m, 0, m.Length); }
+            if (!_vivo || red == null) { _enviando.Clear(); continue; }
+            if (buf.Length < _enviando.Count * 32) buf = new byte[_enviando.Count * 32 * 2];
+            for (var i = 0; i < _enviando.Count; i++) Escribir(buf.AsSpan(i * 32, 32), _enviando[i]);
+            var largo = _enviando.Count * 32;
+            _enviando.Clear();
+            try { red.Write(buf, 0, largo); }   // todo lo pendiente en una sola escritura
             catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException or SocketException)
             {
                 if (_vivo) Aviso?.Invoke("Se cerró el canal del mapeador");
@@ -89,7 +128,7 @@ public sealed class CanalMapeador : IDisposable
     public void Cerrar()
     {
         _vivo = false;
-        while (_cola.TryTake(out _)) { }
+        lock (_cerrojo) _pendientes.Clear();
         try { _red?.Dispose(); } catch { }
         try { _tcp?.Dispose(); } catch { }
         _red = null; _tcp = null;

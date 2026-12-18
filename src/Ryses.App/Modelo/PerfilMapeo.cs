@@ -72,6 +72,11 @@ public sealed class JoystickMapeo
     [JsonPropertyName("radius")] public double Radio { get; set; } = 0.03;
     [JsonPropertyName("keys")] public Dictionary<string, double[]> Teclas { get; set; } = new();
     [JsonPropertyName("oculto")] public bool Oculto { get; set; }
+    /// <summary>Con dos direcciones opuestas a la vez (A + D) gana la última pulsada en vez de quedarse quieto.</summary>
+    [JsonPropertyName("last_input_priority")] public bool UltimaGana { get; set; } = true;
+    /// <summary>Tecla para caminar: mientras se mantiene, el joystick se mueve menos.</summary>
+    [JsonPropertyName("walk_key")] public string TeclaCaminar { get; set; } = "";
+    [JsonPropertyName("walk_factor")] public double FactorCaminar { get; set; } = 0.5;
 }
 
 public sealed class CamaraMapeo
@@ -87,6 +92,17 @@ public sealed class CamaraMapeo
     [JsonPropertyName("invert_y")] public bool InvertirY { get; set; }
     [JsonPropertyName("zone_size")] public double Zona { get; set; } = 0.18;
     [JsonPropertyName("oculto")] public bool Oculto { get; set; }
+    /// <summary>Liberar cursor: false = mientras se mantiene la tecla, true = una pulsada lo suelta y otra lo vuelve a tomar.</summary>
+    [JsonPropertyName("free_mouse_toggle")] public bool MouseLibreAlternar { get; set; }
+    /// <summary>Tecla de la mira (ADS). La tecla sigue tocando su botón; además cambia la sensibilidad.</summary>
+    [JsonPropertyName("ads_key")] public string TeclaMira { get; set; } = "mouse_right";
+    /// <summary>"toggle": cada pulsada entra/sale de la mira (como en Free Fire). "hold": solo mientras se mantiene.</summary>
+    [JsonPropertyName("ads_mode")] public string ModoMira { get; set; } = "toggle";
+    /// <summary>Multiplicador de sensibilidad con la mira puesta (1 = igual que sin mira).</summary>
+    [JsonPropertyName("ads_sensitivity")] public double SensMira { get; set; } = 1.0;
+    /// <summary>Teclas para subir/bajar la sensibilidad en plena partida.</summary>
+    [JsonPropertyName("sens_up_key")] public string TeclaSensMas { get; set; } = "PageUp";
+    [JsonPropertyName("sens_down_key")] public string TeclaSensMenos { get; set; } = "PageDown";
 }
 
 public sealed class BotonMapeo
@@ -114,6 +130,8 @@ public sealed class BotonMapeo
         "mouse_middle" => "MMB",
         "mouse_x1" => "X1",
         "mouse_x2" => "X2",
+        "wheel_up" => "R↑",
+        "wheel_down" => "R↓",
         "space" => "␣",
         "capslock" => "Caps",
         "oemcomma" => ",",
