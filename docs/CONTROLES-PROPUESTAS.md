@@ -4,6 +4,11 @@ Rama: `feature/controls-improvements` · Fecha: 18-12-2026
 
 Análisis hecho sobre `src/Ryses.App/Servicios/MotorMapeo.cs`, `CanalMapeador.cs` y `Modelo/PerfilMapeo.cs`, comparando con BlueStacks, MEmu/Gameloop y lo que piden los jugadores (SOCD/Snap Tap, Raw Input, sensibilidad por mira).
 
+## Estado (V 0.0.7)
+Hecho: Raw Input para la cámara (con respaldo al gancho), cola sin pérdidas que fusiona movimientos, recentrado de cámara sin perder el movimiento, F1 suelta todos los dedos, última tecla gana (A+D), tecla de caminar, rueda del mouse asignable, sensibilidad con mira (ADS), subir/bajar sensibilidad en vivo (RePág/AvPág) con aviso sobre la imagen, liberar cursor con una pulsada.
+"Disparar y apuntar a la vez" ya funcionaba: el disparo es un dedo aparte y la cámara sigue apoyada.
+Pendiente: asistente de sensibilidad, curva de respuesta, capas de control, combinaciones, mirada libre, plantillas, guía con Tab, indicador de latencia, mando, macros.
+
 ## Lo que ya tiene Ryses
 Joystick por teclas (WASD), cámara con el mouse (sensibilidad X/Y, invertir, zona), botones tap / hold / repeat / swipe, mouse libre con Alt, F1 para activar, perfiles horizontal y vertical, importador de BlueStacks.
 

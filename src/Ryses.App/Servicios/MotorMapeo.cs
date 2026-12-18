@@ -1,12 +1,16 @@
 using System.Runtime.InteropServices;
 using System.Windows.Input;
+using System.Windows.Interop;
 
 namespace Ryses.App;
 
 /// <summary>
 /// Convierte teclado y mouse en toques del iPhone mientras la ventana de transmisión tiene el foco.
-/// F1 (o la tecla del perfil) activa/desactiva; Escape sale; Alt deja el mouse libre.
+/// F1 (o la tecla del perfil) activa/desactiva y además suelta todos los dedos (tecla de pánico);
+/// Escape sale; Alt deja el mouse libre.
 /// Usa ganchos de bajo nivel (WH_KEYBOARD_LL / WH_MOUSE_LL) instalados en el hilo de la interfaz.
+/// La cámara lee el mouse con Raw Input (conteos reales del sensor, sin la aceleración de Windows);
+/// si Raw Input no llega, usa el desplazamiento del gancho como respaldo.
 /// </summary>
 public sealed class MotorMapeo : IDisposable
 {
@@ -19,7 +23,12 @@ public sealed class MotorMapeo : IDisposable
     private IntPtr _ganchoTeclado, _ganchoMouse;
 
     private PerfilMapeo? _perfil;
-    private readonly HashSet<string> _teclasJoy = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<string> _teclasJoy = new();   // en orden de pulsación (para "última tecla gana")
+    private bool _caminando;
+    private bool _botonesMira;     // la tecla de la mira está abajo (evita que la repetición del teclado alterne)
+    private bool _mira;
+    private HwndSource? _raw;
+    private bool _rawActivo;        // ya llegó movimiento por Raw Input: se ignora el del gancho
     private readonly HashSet<int> _botonesAbajo = new();
     private readonly Dictionary<int, CancellationTokenSource> _repeticiones = new();
     private bool _joyAbajo;
@@ -33,12 +42,18 @@ public sealed class MotorMapeo : IDisposable
     /// <summary>Área de la imagen en pantalla (píxeles físicos), la calcula la capa de marcas.</summary>
     public Win32.RECT Imagen { get; set; }
     public double Sensibilidad { get; set; } = 1.0;
+    /// <summary>Con la mira puesta (ADS).</summary>
+    public bool Mira => _mira;
     public bool Activo { get; private set; }
     public bool Libre { get; private set; }
     public PerfilMapeo? Perfil => _perfil;
 
     public event Action? Cambio;
     public event Action<string>? Aviso;
+    /// <summary>Texto corto para mostrar sobre la imagen (sensibilidad, mira…).</summary>
+    public event Action<string>? Notificacion;
+    /// <summary>La sensibilidad general cambió desde el teclado (para guardarla en la configuración).</summary>
+    public event Action<double>? SensibilidadCambiada;
 
     public MotorMapeo(CanalMapeador canal)
     {
@@ -61,6 +76,54 @@ public sealed class MotorMapeo : IDisposable
         _ganchoTeclado = Win32.SetWindowsHookEx(Win32.WH_KEYBOARD_LL, _procTeclado, mod, 0);
         _ganchoMouse = Win32.SetWindowsHookEx(Win32.WH_MOUSE_LL, _procMouse, mod, 0);
         if (_ganchoTeclado == IntPtr.Zero || _ganchoMouse == IntPtr.Zero) Aviso?.Invoke("No se pudieron instalar los ganchos del mapeador");
+        InstalarRaw();
+    }
+
+    /// <summary>Ventana invisible que recibe WM_INPUT del mouse aunque el foco esté en la imagen del iPhone.</summary>
+    private void InstalarRaw()
+    {
+        if (_raw != null) return;
+        try
+        {
+            _raw = new HwndSource(new HwndSourceParameters("ryses-raw") { ParentWindow = new IntPtr(-3), WindowStyle = 0, Width = 0, Height = 0 });
+            _raw.AddHook(MensajeRaw);
+            var dev = new[] { new Win32.RAWINPUTDEVICE { usUsagePage = 1, usUsage = 2, dwFlags = Win32.RIDEV_INPUTSINK, hwndTarget = _raw.Handle } };
+            if (!Win32.RegisterRawInputDevices(dev, 1, (uint)Marshal.SizeOf<Win32.RAWINPUTDEVICE>()))
+            {
+                _raw.Dispose(); _raw = null;
+            }
+        }
+        catch { _raw = null; }
+    }
+
+    private void QuitarRaw()
+    {
+        if (_raw == null) return;
+        try
+        {
+            var dev = new[] { new Win32.RAWINPUTDEVICE { usUsagePage = 1, usUsage = 2, dwFlags = Win32.RIDEV_REMOVE, hwndTarget = IntPtr.Zero } };
+            Win32.RegisterRawInputDevices(dev, 1, (uint)Marshal.SizeOf<Win32.RAWINPUTDEVICE>());
+            _raw.RemoveHook(MensajeRaw);
+            _raw.Dispose();
+        }
+        catch { }
+        _raw = null;
+        _rawActivo = false;
+    }
+
+    private IntPtr MensajeRaw(IntPtr hwnd, int msg, IntPtr w, IntPtr l, ref bool handled)
+    {
+        if (msg != Win32.WM_INPUT) return IntPtr.Zero;
+        try
+        {
+            if (Win32.LeerMovimientoRaw(l, out var dx, out var dy) && (dx != 0 || dy != 0) && Activo && !Libre && EnFoco)
+            {
+                _rawActivo = true;   // desde ahora la cámara usa solo Raw Input
+                MoverCamara(dx, dy);
+            }
+        }
+        catch { }
+        return IntPtr.Zero;
     }
 
     public void Quitar()
@@ -69,6 +132,7 @@ public sealed class MotorMapeo : IDisposable
         if (_ganchoTeclado != IntPtr.Zero) Win32.UnhookWindowsHookEx(_ganchoTeclado);
         if (_ganchoMouse != IntPtr.Zero) Win32.UnhookWindowsHookEx(_ganchoMouse);
         _ganchoTeclado = _ganchoMouse = IntPtr.Zero;
+        QuitarRaw();
     }
 
     private bool EnFoco => Ventana != IntPtr.Zero && Win32.GetForegroundWindow() == Ventana;
@@ -84,6 +148,7 @@ public sealed class MotorMapeo : IDisposable
         if (!_canal.Conectado) { Aviso?.Invoke("El canal del mapeador no está conectado todavía"); return; }
         Activo = true;
         Libre = false;
+        _rawActivo = false;
         CapturarMouse();
         Win32.OcultarCursor();
         BajarCamara();
@@ -95,7 +160,13 @@ public sealed class MotorMapeo : IDisposable
         if (!Activo) return;
         Activo = false;
         Libre = false;
+        _mira = false;
+        _caminando = false;
         SoltarTodo();
+        // Tecla de pánico: se sueltan también los dedos que pudieran haber quedado apoyados
+        var todos = new List<ulong> { PunteroJoystick, 10, 11 };
+        for (var i = 0; i < (_perfil?.Botones.Count ?? 0); i++) todos.Add(PunteroBoton + (ulong)i);
+        _canal.Soltar(todos);
         Win32.LiberarCursor(IntPtr.Zero);
         Win32.MostrarCursor();
         Cambio?.Invoke();
@@ -151,15 +222,23 @@ public sealed class MotorMapeo : IDisposable
     {
         var c = _perfil?.Camara;
         if (c is not { Activo: true } || !_camAbajo) return;
-        var k = FactorCamara * Sensibilidad;
-        var nx = _camPos.x + dx * c.SensX * k * (c.InvertirX ? -1 : 1);
-        var ny = _camPos.y + dy * c.SensY * k * Aspecto * (c.InvertirY ? -1 : 1);
+        var k = FactorCamara * Sensibilidad * (_mira ? Math.Clamp(c.SensMira, 0.05, 3) : 1);
+        var mx = dx * c.SensX * k * (c.InvertirX ? -1 : 1);
+        var my = dy * c.SensY * k * Aspecto * (c.InvertirY ? -1 : 1);
+        var nx = _camPos.x + mx;
+        var ny = _camPos.y + my;
         var lejos = Math.Sqrt(Math.Pow(nx - c.Cx, 2) + Math.Pow((ny - c.Cy) / Aspecto, 2)) > Math.Max(0.03, c.Zona / 2);
         if (lejos || nx is < 0.01 or > 0.99 || ny is < 0.01 or > 0.99)
         {
-            // Se acabó el recorrido: se levanta el dedo y se vuelve a apoyar en el centro de la zona
+            // Se acabó el recorrido: se levanta el dedo, se vuelve a apoyar en el centro de la zona
+            // y el movimiento de este evento no se pierde (se aplica desde el centro), así no hay tirón.
             SubirCamara();
             BajarCamara();
+            if (!_camAbajo) return;
+            var rx = Math.Clamp(c.Cx + mx, 0.01, 0.99);
+            var ry = Math.Clamp(c.Cy + my, 0.01, 0.99);
+            _camPos = (rx, ry);
+            _ = MoverLuego(_punteroCam, _camPos, 8);
             return;
         }
         _camPos = (nx, ny);
@@ -173,8 +252,22 @@ public sealed class MotorMapeo : IDisposable
         var j = _perfil?.Joystick;
         if (j is not { Activo: true }) return;
         double dx = 0, dy = 0;
-        foreach (var t in _teclasJoy)
-            if (j.Teclas.TryGetValue(t, out var v) && v.Length >= 2) { dx += v[0]; dy += v[1]; }
+        if (j.UltimaGana)
+        {
+            // SOCD "última tecla gana": en cada eje manda la tecla pulsada más recientemente
+            bool hayX = false, hayY = false;
+            for (var i = _teclasJoy.Count - 1; i >= 0 && !(hayX && hayY); i--)
+            {
+                if (!j.Teclas.TryGetValue(_teclasJoy[i], out var v) || v.Length < 2) continue;
+                if (!hayX && Math.Abs(v[0]) > 0.001) { dx = v[0]; hayX = true; }
+                if (!hayY && Math.Abs(v[1]) > 0.001) { dy = v[1]; hayY = true; }
+            }
+        }
+        else
+        {
+            foreach (var t in _teclasJoy)
+                if (j.Teclas.TryGetValue(t, out var v) && v.Length >= 2) { dx += v[0]; dy += v[1]; }
+        }
         var largo = Math.Sqrt(dx * dx + dy * dy);
         if (largo < 0.01)
         {
@@ -182,7 +275,8 @@ public sealed class MotorMapeo : IDisposable
             return;
         }
         dx /= largo; dy /= largo;
-        var destino = (j.Cx + dx * j.Radio, j.Cy + dy * j.Radio * Aspecto);
+        var radio = j.Radio * (_caminando ? Math.Clamp(j.FactorCaminar, 0.1, 1) : 1);
+        var destino = (j.Cx + dx * radio, j.Cy + dy * radio * Aspecto);
         if (!_joyAbajo)
         {
             _canal.Tocar(PunteroJoystick, 0, j.Cx, j.Cy);
@@ -199,6 +293,11 @@ public sealed class MotorMapeo : IDisposable
     {
         await Task.Delay(ms);
         if (puntero == PunteroJoystick && !_joyAbajo) return;
+        if (puntero is 10 or 11)
+        {
+            if (!_camAbajo || puntero != _punteroCam) return;
+            p = _camPos;   // la posición más nueva
+        }
         _canal.Tocar(puntero, 2, p.x, p.y);
     }
 
@@ -282,6 +381,8 @@ public sealed class MotorMapeo : IDisposable
             case Key.CapsLock: yield return "CapsLock"; break;
             case Key.Escape: yield return "Esc"; break;
             case Key.Return: yield return "Enter"; break;
+            case Key.PageUp: yield return "PageUp"; yield return "Prior"; break;
+            case Key.PageDown: yield return "PageDown"; yield return "Next"; break;
             case >= Key.D0 and <= Key.D9: yield return ((int)(k - Key.D0)).ToString(); break;
             case >= Key.NumPad0 and <= Key.NumPad9: yield return "Num" + (int)(k - Key.NumPad0); break;
         }
@@ -305,19 +406,49 @@ public sealed class MotorMapeo : IDisposable
         }
         if (!Activo) return false;
         if (Es(p.TeclaSalir, nombres)) { if (abajo) Desactivar(); return true; }
-        if (p.Camara is { Activo: true } c && Es(c.TeclaMouseLibre, nombres))
+        if (p.Camara is { Activo: true } c)
         {
-            if (abajo && !Libre) { Libre = true; SubirCamara(); Win32.LiberarCursor(IntPtr.Zero); Win32.MostrarCursor(); Cambio?.Invoke(); }
-            else if (!abajo && Libre) { Libre = false; CapturarMouse(); Win32.OcultarCursor(); BajarCamara(); Cambio?.Invoke(); }
-            return true;
+            if (Es(c.TeclaMouseLibre, nombres))
+            {
+                var soltar = c.MouseLibreAlternar ? (abajo ? !Libre : Libre) : abajo;
+                if (soltar && !Libre) { Libre = true; SubirCamara(); Win32.LiberarCursor(IntPtr.Zero); Win32.MostrarCursor(); Cambio?.Invoke(); }
+                else if (!soltar && Libre) { Libre = false; CapturarMouse(); Win32.OcultarCursor(); BajarCamara(); Cambio?.Invoke(); }
+                return true;
+            }
+            if (Es(c.TeclaSensMas, nombres) || Es(c.TeclaSensMenos, nombres))
+            {
+                if (abajo)
+                {
+                    var paso = Es(c.TeclaSensMas, nombres) ? 0.05 : -0.05;
+                    Sensibilidad = Math.Round(Math.Clamp(Sensibilidad + paso, 0.1, 5), 2);
+                    SensibilidadCambiada?.Invoke(Sensibilidad);
+                    Notificacion?.Invoke($"Sensibilidad {Sensibilidad * 100:0}%");
+                }
+                return true;
+            }
+            if (Es(c.TeclaMira, nombres) && Math.Abs(c.SensMira - 1) > 0.001)
+            {
+                // No se consume: la misma tecla sigue tocando el botón de la mira en el juego
+                var antes = _mira;
+                if ((c.ModoMira ?? "toggle").Equals("hold", StringComparison.OrdinalIgnoreCase)) _mira = abajo;
+                else if (abajo && !_botonesMira) _mira = !_mira;
+                _botonesMira = abajo;
+                if (antes != _mira) Notificacion?.Invoke(_mira ? $"Mira · sensibilidad {c.SensMira * 100:0}%" : "Sin mira");
+            }
         }
         var usado = false;
         if (p.Joystick is { Activo: true } j)
         {
+            if (Es(j.TeclaCaminar, nombres))
+            {
+                if (_caminando != abajo) { _caminando = abajo; ActualizarJoystick(); }
+                usado = true;
+            }
             foreach (var t in j.Teclas.Keys)
                 if (Es(t, nombres))
                 {
-                    if (abajo) _teclasJoy.Add(t); else _teclasJoy.Remove(t);
+                    _teclasJoy.Remove(t);
+                    if (abajo) _teclasJoy.Add(t);
                     usado = true;
                 }
             if (usado) ActualizarJoystick();
@@ -361,8 +492,18 @@ public sealed class MotorMapeo : IDisposable
                     {
                         if (Activo && !Libre)
                         {
-                            MoverCamara(d.pt.X - _ancla.X, d.pt.Y - _ancla.Y);
+                            // Respaldo: si Raw Input no está llegando se usa el desplazamiento del gancho
+                            if (!_rawActivo) MoverCamara(d.pt.X - _ancla.X, d.pt.Y - _ancla.Y);
                             return 1;   // el cursor no se mueve: solo cuenta el desplazamiento
+                        }
+                    }
+                    else if (m == Win32.WM_MOUSEWHEEL)
+                    {
+                        if (Activo && !Libre)
+                        {
+                            var nombre = (short)(d.mouseData >> 16) > 0 ? "wheel_up" : "wheel_down";
+                            if (Entrada(new[] { nombre }, true)) _ = SoltarRueda(nombre);
+                            return 1;
                         }
                     }
                     else
@@ -386,6 +527,13 @@ public sealed class MotorMapeo : IDisposable
             catch (Exception ex) { Aviso?.Invoke("Mapeador: " + ex.Message); }
         }
         return Win32.CallNextHookEx(_ganchoMouse, code, w, l);
+    }
+
+    /// <summary>La rueda no tiene "soltar": se suelta sola tras un toque corto.</summary>
+    private async Task SoltarRueda(string nombre)
+    {
+        await Task.Delay(60);
+        try { Entrada(new[] { nombre }, false); } catch { }
     }
 
     public void Dispose() => Quitar();

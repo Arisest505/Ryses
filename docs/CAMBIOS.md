@@ -20,6 +20,17 @@ Formato: `fecha · tipo · descripción · archivo afectado`.
 | 19:52 | `docs` | Linaje, arquitectura, diseño y registro de cambios | `docs/*.md` |
 | 19:55 | `release` | Repositorio GitHub creado y primer push | — |
 
+## 2026-12-18 · V 0.0.7 (rama `feature/controls-improvements`)
+
+| Hora | Tipo | Cambio | Archivo |
+|---|---|---|---|
+| 12:50 | `feat` | Cámara con Raw Input (sin aceleración de Windows), respaldo al gancho LL | `Servicios/MotorMapeo.cs`, `Servicios/Win32.cs` |
+| 12:50 | `fix` | Cola del mapeador sin pérdidas: bajar/soltar nunca se descartan, movimientos fusionados, una escritura por lote | `Servicios/CanalMapeador.cs` |
+| 12:50 | `fix` | Recentrado de cámara sin perder el movimiento del evento | `Servicios/MotorMapeo.cs` |
+| 12:50 | `feat` | F1 suelta todos los dedos (tecla de pánico) | `Servicios/MotorMapeo.cs` |
+| 12:50 | `feat` | Última tecla gana (A+D), tecla de caminar, rueda del mouse | `Servicios/MotorMapeo.cs`, `Modelo/PerfilMapeo.cs` |
+| 12:50 | `feat` | Sensibilidad con mira (ADS), sensibilidad en vivo con RePág/AvPág y aviso sobre la imagen, liberar cursor con una pulsada | `Servicios/MotorMapeo.cs`, `Ventanas/CapaMapeo.cs`, `Ventanas/EditorMapeo.cs` |
+
 ## Convención para entradas futuras
 
 ```md
