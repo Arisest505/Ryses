@@ -99,6 +99,7 @@ public sealed partial class SesionJuego
         Video.Cerrar();
         _barra?.Hide();
         _capa?.Hide();
+        _panel?.Hide();
         Cambio?.Invoke();
     }
 
@@ -106,6 +107,8 @@ public sealed partial class SesionJuego
     {
         _barra ??= new BarraJuego(this);
         _capa ??= new CapaMapeo();
+        _panel ??= new PanelMapeo(this, _c);
+        _panel.Show();
         AplicarMarcas();
         _idHwnd = h;
         _idIntentos = 25;
@@ -119,6 +122,7 @@ public sealed partial class SesionJuego
         Mapeo.Instalar();
         if (_c.Perfil.SiempreEncima) _encima = true;
         _seguir.Start();
+        _panel.ColocarAlLado(h);
         _c.Anotar("Imagen del iPhone en pantalla", "ok");
         _c.MarcarImagen();
         RefrescarEstado();
@@ -141,6 +145,7 @@ public sealed partial class SesionJuego
         Canal.Cerrar();
         _barra?.Hide();
         _capa?.Hide();
+        _panel?.Hide();
         Cambio?.Invoke();
     }
 
@@ -157,7 +162,7 @@ public sealed partial class SesionJuego
     public PerfilMapeo? CargarPerfilMapeo()
     {
         var ruta = Rutas.ArchivoMapeo(_c.Config.MapeadorPerfilIphone)
-                   ?? (File.Exists(Rutas.MapeoActivoRyses) ? Rutas.MapeoActivoRyses : Rutas.MapeoActivoLyxel);
+                   ?? Rutas.MapeoActivoRyses;
         return PerfilMapeo.Cargar(ruta);
     }
 
@@ -206,9 +211,20 @@ public sealed partial class SesionJuego
         }
         Mapeo.Imagen = imagen;
         Mapeo.Vigilar();
-        if (_editor != null) { _editor.Seguir(imagen); _panel?.Seguir(h); }
-        else _capa?.Seguir(imagen, visible);
-        _barra?.Seguir(h, visible, _editor != null);   // al editar se mueve a la izquierda del video
+        if (_editor != null)
+        {
+            if (visible) { _editor.Seguir(imagen); _panel?.Seguir(h); }
+            else { _editor.Hide(); _panel?.Hide(); }
+        }
+        else
+        {
+            _capa?.Seguir(imagen, visible);
+            _panel?.Hide();
+        }
+        var offset = 0;
+        if (visible && _panel != null && _panel.IsVisible && Win32.GetWindowRect(_panel.Hwnd, out var pr))
+            offset = pr.Ancho + 4;
+        _barra?.Seguir(h, visible, offset);   // siempre a la derecha: video | panel | barra
         if (_encima) Win32.SetWindowPos(h, Win32.HWND_TOPMOST, 0, 0, 0, 0, Win32.SWP_NOMOVE | Win32.SWP_NOSIZE | Win32.SWP_NOACTIVATE);
     }
 

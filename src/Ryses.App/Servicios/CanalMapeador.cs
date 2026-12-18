@@ -6,7 +6,7 @@ using System.Net.Sockets;
 namespace Ryses.App;
 
 /// <summary>
-/// Canal "M" del puente: mismo camino de baja latencia que usaba el mapeador de LyXel.
+/// Canal "M" del puente: camino de baja latencia para los toques del mapeador.
 /// Cada toque es un mensaje de 32 bytes con el formato inject-touch de scrcpy.
 /// Se envía desde un hilo propio para no frenar los ganchos de teclado y mouse.
 /// </summary>

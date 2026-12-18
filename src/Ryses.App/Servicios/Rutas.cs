@@ -6,7 +6,6 @@ namespace Ryses.App;
 public static class Rutas
 {
     private static readonly string LocalAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-    private static readonly string InstalacionLyxel = Path.Combine(LocalAppData, "Programs", "LyXel");
 
     public static string Raiz { get; } = BuscarRaiz();
     public static string Motor => Path.Combine(Raiz, "engine", "puente_iphone.py");
@@ -14,21 +13,17 @@ public static class Rutas
     public static string? Scrcpy { get; } = BuscarScrcpy();
     public static string? Adb { get; } = BuscarAdb();
     public static string Img(string nombre) => Path.Combine(Raiz, "assets", "img", nombre);
-    // Datos propios de Ryses. Si alguna vez estuvo LyXel instalado, se importan desde ahí.
+    // Datos de Ryses en %LOCALAPPDATA%\Ryses.
     public static string DatosRyses { get; } = Path.Combine(LocalAppData, "Ryses");
-    public static string DatosLyxel { get; } = Path.Combine(LocalAppData, "LyXel");
     public static string CarpetaRegistrosIphone => Path.Combine(DatosRyses, "logs", "iphone");
     public static string CarpetaMapeadorIphone => Path.Combine(DatosRyses, "mapper_profiles_iphone");
     public static string MapeoActivoRyses => Path.Combine(DatosRyses, "mapper_profile_iphone.json");
-    public static string MapeoActivoLyxel => Path.Combine(DatosLyxel, "mapper_profile_iphone.json");
-    public static string CarpetaRegistrosLyxel => Path.Combine(DatosLyxel, "logs", "iphone");
-    public static string CarpetaMapeadorLyxel => Path.Combine(DatosLyxel, "mapper_profiles_iphone");
-    /// <summary>Mapeos guardados con el editor de Ryses (tienen prioridad sobre los de LyXel con el mismo nombre).</summary>
+    /// <summary>Mapeos guardados con el editor de Ryses (tienen prioridad sobre mapper_profiles_iphone).</summary>
     public static string CarpetaMapeosRyses => Path.Combine(LocalAppData, "Ryses", "mapeos");
     public static string? ArchivoMapeo(string nombre)
     {
         if (string.IsNullOrWhiteSpace(nombre)) return null;
-        foreach (var c in new[] { CarpetaMapeosRyses, CarpetaMapeadorIphone, CarpetaMapeadorLyxel })
+        foreach (var c in new[] { CarpetaMapeosRyses, CarpetaMapeadorIphone })
         {
             var f = Path.Combine(c, nombre + ".json");
             if (File.Exists(f)) return f;
@@ -36,7 +31,6 @@ public static class Rutas
         return null;
     }
     public static string CarpetaMapeadorAndroid => Path.Combine(DatosRyses, "mapper_profiles");
-    public static bool LyxelInstalado => Directory.Exists(InstalacionLyxel);
 
     private static string BuscarRaiz()
     {
@@ -57,7 +51,6 @@ public static class Rutas
         foreach (var c in new[]
                  {
                      Path.Combine(Raiz, "engine", "runtime", "python.exe"),
-                     Path.Combine(InstalacionLyxel, "bin", "iphone", "python", "python.exe"),
                  })
             if (File.Exists(c)) return c;
         return EnPath("python.exe") ?? "python";
@@ -68,7 +61,6 @@ public static class Rutas
         foreach (var c in new[]
                  {
                      Path.Combine(Raiz, "bin", "scrcpy", "scrcpy.exe"),
-                     Path.Combine(InstalacionLyxel, "bin", "scrcpy", Environment.Is64BitOperatingSystem ? "x86_64" : "x86", "scrcpy.exe"),
                  })
             if (File.Exists(c)) return c;
         return EnPath("scrcpy.exe");
@@ -81,8 +73,8 @@ public static class Rutas
             var junto = Path.Combine(Path.GetDirectoryName(Scrcpy)!, "adb.exe");
             if (File.Exists(junto)) return junto;
         }
-        var lyxel = Path.Combine(InstalacionLyxel, "bin", "adb", "adb.exe");
-        if (File.Exists(lyxel)) return lyxel;
+        var propio = Path.Combine(Raiz, "bin", "adb", "adb.exe");
+        if (File.Exists(propio)) return propio;
         return EnPath("adb.exe");
     }
 

@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace Ryses.App;
 
-/// <summary>Perfil del mapeador (mismo formato JSON v2 que guarda LyXel en mapper_profiles_iphone).</summary>
+/// <summary>Perfil del mapeador (formato JSON v2, ver docs/ANDROID.md).</summary>
 public sealed class PerfilMapeo
 {
     [JsonPropertyName("name")] public string Nombre { get; set; } = "Mapeo";
@@ -29,7 +29,7 @@ public sealed class PerfilMapeo
 
     [JsonIgnore] public bool Vacio => Joystick is not { Activo: true } && Camara is not { Activo: true } && Botones.Count == 0;
 
-    /// <summary>Campos de LyXel que Ryses no usa: se conservan tal cual al guardar.</summary>
+    /// <summary>Campos que esta versión de Ryses no usa: se conservan tal cual al guardar.</summary>
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; set; }
 
     private static readonly JsonSerializerOptions Opciones = new() { PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true, NumberHandling = JsonNumberHandling.AllowReadingFromString, WriteIndented = true };

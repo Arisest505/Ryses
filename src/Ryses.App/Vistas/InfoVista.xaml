@@ -17,7 +17,7 @@
                             <TextBlock Text="Muestra y controla tu teléfono desde la PC" Foreground="#B3FFFFFF" FontSize="12"/>
                         </StackPanel>
                     </StackPanel>
-                    <TextBlock Foreground="{StaticResource OroClaro}" FontSize="11" Margin="0,16,0,0" Text="Ryses · @Arisest505 · basado en el motor GPL-3.0 de LyXel"/>
+                    <TextBlock Foreground="{StaticResource OroClaro}" FontSize="11" Margin="0,16,0,0" Text="Ryses · @Arisest505 · software libre GPL-3.0"/>
                     <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
                         <Button Style="{StaticResource Boton.Oro}" Content="Repositorio" local:Ui.Ico="{StaticResource I.Flecha}" Tag="https://github.com/Arisest505/Ryses" Click="Link_Click"/>
                         <Button Style="{StaticResource Boton.Sec}" Content="Carpeta de datos" local:Ui.Ico="{StaticResource I.Carpeta}" Click="Datos_Click"/>
@@ -39,7 +39,7 @@
             <StackPanel>
                 <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Licencias y créditos" local:Ui.Ico="{StaticResource I.Archivo}"/>
                 <TextBlock Style="{StaticResource Txt.Sub}" FontSize="12" LineHeight="20" TextWrapping="Wrap">
-                    Ryses se distribuye bajo GPL-3.0 porque incluye el motor del iPhone de LyXel (GPL-3.0).<LineBreak/>
+                    Ryses se distribuye bajo GPL-3.0 porque su motor del iPhone es GPL-3.0 (ver NOTICE.md).<LineBreak/>
                     pymobiledevice3 · GPL-3.0<LineBreak/>
                     Protocolo QuickTime (qvh) · MIT · Daniel Paulus<LineBreak/>
                     scrcpy y adb · Apache-2.0 · Genymobile / Google<LineBreak/>

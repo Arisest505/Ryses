@@ -28,7 +28,7 @@ MODOS = ("nuevo", "legacy")
 
 
 def modo_pedido() -> str:
-    valor = os.environ.get("LYXEL_IPHONE_VIDEO", "").strip().lower()
+    valor = os.environ.get("RYSES_IPHONE_VIDEO", "").strip().lower()
     return valor if valor in MODOS else "nuevo"
 
 
@@ -190,7 +190,7 @@ class Legado:
             try:
                 interfaz, reenumerado = winusb_qt.activar(udid)
                 if self._cerrado:
-                    raise video_qt.ErrorQT("LyXel se cerró mientras se activaba el video", "qt_cerrado")
+                    raise video_qt.ErrorQT("Ryses se cerró mientras se activaba el video", "qt_cerrado")
                 sesion = winusb_qt.SesionWinUSB(interfaz, self._al_cuadro, self._al_audio)
                 sesion.abrir()
             except BaseException as exc:

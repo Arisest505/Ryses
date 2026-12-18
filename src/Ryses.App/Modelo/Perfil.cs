@@ -1,7 +1,7 @@
 namespace Ryses.App;
 
 /// <summary>
-/// Perfil de sesión (equivalente a una sección de perfiles.ini de LyXel).
+/// Perfil de sesión.
 /// Todo lo que afecta a la sesión de Android (scrcpy) vive aquí.
 /// </summary>
 public class Perfil : Observable

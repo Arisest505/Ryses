@@ -4,7 +4,7 @@ using System.Text.Json;
 namespace Ryses.App;
 
 /// <summary>
-/// Importa controles de teclado desde una configuración de BlueStacks (.cfg) o un perfil de LyXel/Ryses (.json).
+/// Importa controles de teclado desde una configuración de BlueStacks (.cfg) o un perfil de Ryses (.json).
 /// BlueStacks guarda las posiciones en % de la pantalla del juego: se pasan tal cual a 0–1.
 /// </summary>
 public static class ImportadorMapeo
@@ -19,10 +19,10 @@ public static class ImportadorMapeo
         var nombre = Path.GetFileNameWithoutExtension(ruta);
         if (raiz.TryGetProperty("ControlSchemes", out var esquemas)) return DesdeBluestacks(raiz, esquemas, nombre);
 
-        // Perfil de LyXel o de Ryses
+        // Perfil de Ryses (JSON v2)
         var p = PerfilMapeo.Cargar(ruta) ?? throw new InvalidDataException("El archivo no es un perfil de mapeo válido.");
         var n = p.Botones.Count + (p.Joystick is { Activo: true } ? 1 : 0) + (p.Camara is { Activo: true } ? 1 : 0);
-        return new Resultado(p, n, 0, "Perfil de LyXel/Ryses");
+        return new Resultado(p, n, 0, "Perfil de Ryses");
     }
 
     private static Resultado DesdeBluestacks(JsonElement raiz, JsonElement esquemas, string nombre)

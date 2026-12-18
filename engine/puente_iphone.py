@@ -130,7 +130,7 @@ def oculto(udid: str) -> str:
     return f"...{udid[-4:]}" if udid else "?"
 
 
-CARPETA_REGISTROS = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "LyXel" / "logs" / "iphone"
+CARPETA_REGISTROS = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Ryses" / "logs" / "iphone"
 
 
 _archivo_registro: Optional[logging.Handler] = None
@@ -144,7 +144,7 @@ def preparar_registro() -> None:
     raiz = logging.getLogger()
     raiz.addHandler(errores)
     raiz.setLevel(logging.WARNING)
-    poner_registro(os.environ.get("LYXEL_REGISTROS", "0") == "1")
+    poner_registro(os.environ.get("RYSES_REGISTROS", "0") == "1")
 
 
 def poner_registro(activo: bool) -> None:

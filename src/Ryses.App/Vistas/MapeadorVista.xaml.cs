@@ -16,7 +16,7 @@ public partial class MapeadorVista : UserControl
     private void Recargar_Click(object sender, RoutedEventArgs e) => _c.CargarMapeador();
     private void Carpeta_Click(object sender, RoutedEventArgs e)
     {
-        var c = Directory.Exists(Rutas.CarpetaMapeadorIphone) ? Rutas.CarpetaMapeadorIphone : Almacen.CarpetaDatosLyxel;
+        var c = Directory.Exists(Rutas.CarpetaMapeosRyses) ? Rutas.CarpetaMapeosRyses : Rutas.CarpetaMapeadorIphone;
         if (Directory.Exists(c)) Controlador.Abrir(c); else _c.Anotar("Aún no hay carpeta de mapeos", "aviso");
     }
 
@@ -25,7 +25,7 @@ public partial class MapeadorVista : UserControl
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
             Title = "Importar controles",
-            Filter = "Configuraciones de controles (*.cfg;*.json)|*.cfg;*.json|BlueStacks (*.cfg)|*.cfg|LyXel / Ryses (*.json)|*.json",
+            Filter = "Configuraciones de controles (*.cfg;*.json)|*.cfg;*.json|BlueStacks (*.cfg)|*.cfg|Ryses (*.json)|*.json",
         };
         if (dlg.ShowDialog(Window.GetWindow(this)) != true) return;
         var nombre = _c.ImportarMapeo(dlg.FileName);

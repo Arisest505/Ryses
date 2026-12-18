@@ -53,7 +53,9 @@ public sealed class EditorMapeo : Window
         AllowsTransparency = true;
         Background = Brushes.Transparent;
         ShowInTaskbar = false;
-        Topmost = true;
+        Topmost = false;
+        ShowActivated = true;
+        Focusable = true;
         ResizeMode = ResizeMode.NoResize;
         Width = 10; Height = 10;
         FontFamily = (FontFamily)Application.Current.FindResource("Fuente");
@@ -89,7 +91,7 @@ public sealed class EditorMapeo : Window
         SourceInitialized += (_, _) =>
         {
             _hwnd = new WindowInteropHelper(this).Handle;
-            Win32.EstiloExtendido(_hwnd, Win32.WS_EX_TOOLWINDOW, Win32.WS_EX_NOACTIVATE);
+            Win32.EstiloExtendido(_hwnd, Win32.WS_EX_TOOLWINDOW, 0);
         };
         Loaded += (_, _) =>
         {

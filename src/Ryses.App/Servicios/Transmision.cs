@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 namespace Ryses.App;
 
 /// <summary>
-/// Ventana con la imagen del iPhone. Usa el motor de video de LyXel (scrcpy 5.1 modificado,
+/// Ventana con la imagen del iPhone. Usa el motor de video incluido en bin\scrcpy (scrcpy 5.1 modificado,
 /// decodifica por GPU con D3D11VA) conectado al puerto que abre el puente: la imagen aparece
 /// en cuanto el puente avisa "video", sin pasar por adb.
 /// </summary>
@@ -48,7 +48,7 @@ public sealed partial class Transmision
 
     public bool Abrir(int puerto, Perfil perfil)
     {
-        if (Rutas.Scrcpy == null) { Salida?.Invoke("No se encontró el motor de video (instala LyXel o copia scrcpy en Ryses\\bin\\scrcpy)."); return false; }
+        if (Rutas.Scrcpy == null) { Salida?.Invoke("No se encontró el motor de video (falta Ryses\\bin\\scrcpy\\scrcpy.exe)."); return false; }
         Cerrar();
         var psi = new ProcessStartInfo(Rutas.Scrcpy)
         {
@@ -60,6 +60,9 @@ public sealed partial class Transmision
         };
         foreach (var x in Argumentos(puerto, perfil)) psi.ArgumentList.Add(x);
         if (Rutas.Adb != null) psi.Environment["ADB"] = Rutas.Adb;
+        // SDL pone el icono al crear la ventana: le damos nuestro zorro desde el inicio.
+        var iconos = Path.Combine(Rutas.Raiz, "bin", "scrcpy", "iconos");
+        if (Directory.Exists(iconos)) psi.Environment["SCRCPY_ICON_DIR"] = iconos;
         psi.Environment["SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS"] = "0";
 
         var proc = new Process { StartInfo = psi, EnableRaisingEvents = true };

@@ -194,7 +194,7 @@ public sealed partial class Android
 
     public bool IniciarScrcpy(Perfil p, Config c)
     {
-        if (Rutas.Scrcpy == null) { Salida?.Invoke("scrcpy no encontrado. Instala LyXel o copia scrcpy en Ryses\\bin\\scrcpy."); return false; }
+        if (Rutas.Scrcpy == null) { Salida?.Invoke("scrcpy no encontrado: falta Ryses\\bin\\scrcpy\\scrcpy.exe."); return false; }
         DetenerScrcpy();
         var psi = new ProcessStartInfo(Rutas.Scrcpy)
         {
