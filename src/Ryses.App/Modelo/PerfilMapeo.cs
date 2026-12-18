@@ -93,6 +93,10 @@ public sealed class CamaraMapeo
     [JsonPropertyName("zone_size")] public double Zona { get; set; } = 0.18;
     [JsonPropertyName("oculto")] public bool Oculto { get; set; }
     /// <summary>Liberar cursor: false = mientras se mantiene la tecla, true = una pulsada lo suelta y otra lo vuelve a tomar.</summary>
+    /// <summary>Clic izquierdo dispara Y apunta: el dedo de la cámara se apoya en el botón de disparo y se arrastra desde ahí.</summary>
+    [JsonPropertyName("aim_from_fire")] public bool ApuntarDesdeDisparo { get; set; } = true;
+    /// <summary>DPI del mouse: la sensibilidad se calcula para 800 DPI y se ajusta sola a tu mouse.</summary>
+    [JsonPropertyName("mouse_dpi")] public int Dpi { get; set; } = 800;
     [JsonPropertyName("free_mouse_toggle")] public bool MouseLibreAlternar { get; set; }
     /// <summary>Tecla de la mira (ADS). La tecla sigue tocando su botón; además cambia la sensibilidad.</summary>
     [JsonPropertyName("ads_key")] public string TeclaMira { get; set; } = "mouse_right";

@@ -49,14 +49,44 @@ public static class Win32
     [DllImport("user32.dll")] private static extern int ShowCursor(bool bShow);
 
     private static int _nivelCursor;
-    /// <summary>Oculta el cursor del sistema mientras el mapeador está activo (ShowCursor es acumulativo).</summary>
+    private static bool _cursorSistemaOculto;
+
+    [DllImport("user32.dll")] private static extern IntPtr CreateCursor(IntPtr hInst, int x, int y, int w, int h, byte[] and, byte[] xor);
+    [DllImport("user32.dll")] private static extern bool SetSystemCursor(IntPtr hcur, uint id);
+    [DllImport("user32.dll")] private static extern bool SystemParametersInfo(uint action, uint param, IntPtr pv, uint winIni);
+    private static readonly uint[] CursoresSistema = { 32512, 32513, 32514, 32515, 32516, 32642, 32643, 32644, 32645, 32646, 32648, 32649, 32650, 32651 };
+
+    /// <summary>
+    /// Oculta el cursor mientras el mapeador está activo. ShowCursor solo vale sobre ventanas propias
+    /// (y la del iPhone es de otro proceso), así que además se cambian los cursores del sistema por uno
+    /// transparente; MostrarCursor los restaura. Se llama seguido: solo actúa la primera vez.
+    /// </summary>
     public static void OcultarCursor()
     {
         while (_nivelCursor >= 0) _nivelCursor = ShowCursor(false);
+        if (_cursorSistemaOculto) return;
+        _cursorSistemaOculto = true;
+        var and = Enumerable.Repeat((byte)0xFF, 32 * 32 / 8).ToArray();
+        var xor = new byte[32 * 32 / 8];
+        foreach (var id in CursoresSistema)
+        {
+            var vacio = CreateCursor(IntPtr.Zero, 0, 0, 32, 32, and, xor);
+            if (vacio != IntPtr.Zero) SetSystemCursor(vacio, id);   // SetSystemCursor se queda con el handle
+        }
     }
+
     public static void MostrarCursor()
     {
         while (_nivelCursor < 0) _nivelCursor = ShowCursor(true);
+        if (!_cursorSistemaOculto) return;
+        _cursorSistemaOculto = false;
+        RestaurarCursoresSistema();
+    }
+
+    /// <summary>Vuelve a cargar los cursores del usuario (también al abrir Ryses, por si se cerró a la fuerza con el cursor oculto).</summary>
+    public static void RestaurarCursoresSistema()
+    {
+        try { SystemParametersInfo(0x57 /* SPI_SETCURSORS */, 0, IntPtr.Zero, 0); } catch { }
     }
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr w, IntPtr l);

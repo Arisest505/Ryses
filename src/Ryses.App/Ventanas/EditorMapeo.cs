@@ -314,7 +314,7 @@ public sealed class EditorMapeo : Window
                 Seccion("Teclas");
                 Fila("Iniciar / detener", Ranura(_perfil.TeclaActivar, t => _perfil.TeclaActivar = t, "Haz clic y pulsa la tecla que activa el mapeador"));
                 Fila("Liberar cursor", Ranura(c.TeclaMouseLibre, t => c.TeclaMouseLibre = t, "Haz clic y pulsa la tecla que suelta el mouse"));
-                Interruptor("Liberar con una pulsada (sin mantener)", c.MouseLibreAlternar, v => c.MouseLibreAlternar = v);
+                Interruptor("Liberar con 1 pulsada", c.MouseLibreAlternar, v => c.MouseLibreAlternar = v);
                 Fila("Subir sensib.", Ranura(string.IsNullOrEmpty(c.TeclaSensMas) ? "—" : Corto(c.TeclaSensMas), t => c.TeclaSensMas = t, "Sube la sensibilidad un 5% en plena partida"));
                 Fila("Bajar sensib.", Ranura(string.IsNullOrEmpty(c.TeclaSensMenos) ? "—" : Corto(c.TeclaSensMenos), t => c.TeclaSensMenos = t, "Baja la sensibilidad un 5% en plena partida"));
                 Seccion("Mira (ADS)");
@@ -331,6 +331,7 @@ public sealed class EditorMapeo : Window
                 Fila("Y", Numero(c.Cy * 100, v => c.Cy = Math.Clamp(v / 100, 0, 1)));
                 Fila("Sensibilidad X", Numero(c.SensX, v => c.SensX = Math.Clamp(v, 0.05, 5)));
                 Fila("Sensibilidad Y", Numero(c.SensY, v => c.SensY = Math.Clamp(v, 0.05, 5)));
+                Fila("DPI del mouse", Numero(c.Dpi, v => c.Dpi = (int)Math.Clamp(v, 100, 32000), "0"));
                 Deslizador("Zona", 0.05, 0.6, c.Zona, v => c.Zona = v);
                 Seccion("Disparo");
                 var disparo = _perfil.Botones.FirstOrDefault(x => x.Tecla == "mouse_left");
@@ -343,6 +344,7 @@ public sealed class EditorMapeo : Window
                 });
                 if (disparo != null)
                 {
+                    Interruptor("Apuntar mientras disparas", c.ApuntarDesdeDisparo, v => c.ApuntarDesdeDisparo = v);
                     Fila("Disparo X", Numero(disparo.X * 100, v => disparo.X = Math.Clamp(v / 100, 0, 1)));
                     Fila("Disparo Y", Numero(disparo.Y * 100, v => disparo.Y = Math.Clamp(v / 100, 0, 1)));
                 }

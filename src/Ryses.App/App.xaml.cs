@@ -11,8 +11,11 @@ public partial class App : Application
     /// <summary>Errores no controlados: se escriben en registros\ryses-error.log del proyecto para poder diagnosticarlos.</summary>
     public App()
     {
+        Win32.RestaurarCursoresSistema();
+        Exit += (_, _) => Win32.MostrarCursor();
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => Win32.MostrarCursor();
         DispatcherUnhandledException += (_, e) => { Registrar(e.Exception); e.Handled = true; };
-        AppDomain.CurrentDomain.UnhandledException += (_, e) => Registrar(e.ExceptionObject as Exception);
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => { Win32.MostrarCursor(); Registrar(e.ExceptionObject as Exception); };
         TaskScheduler.UnobservedTaskException += (_, e) => { Registrar(e.Exception); e.SetObserved(); };
     }
 
