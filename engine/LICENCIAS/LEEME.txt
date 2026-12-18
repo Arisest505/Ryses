@@ -1,0 +1,10 @@
+Puente del iPhone de LyXel
+==========================
+
+puente_iphone.py, video_iphone.py, video_legado.py, video_qt.py y winusb_qt.py son software libre
+bajo la licencia GPL-3.0 (GPL-3.0.txt).
+Su código fuente completo son esos mismos archivos de esta carpeta.
+Usa pymobiledevice3 (GPL-3.0); su código fuente va completo en
+python\Lib\site-packages\pymobiledevice3 y en https://github.com/doronz88/pymobiledevice3.
+video_qt.py sigue el protocolo de quicktime_video_hack (MIT); ver QuickTime-qvh-MIT.txt.
+LyXel abre el puente como un programa aparte y se comunica con él por su entrada y salida.

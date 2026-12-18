@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ryses · Consola de conexión</title>
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="assets/img/zorro-ryes.png" type="image/png">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    .con-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+    .estado-pill{display:flex;align-items:center;gap:9px;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.8);font-size:12px;font-weight:700}
+    .estado-pill i{width:9px;height:9px;border-radius:50%;background:var(--gris-claro);display:block}
+    .estado-pill.ok i{background:#2e9e6b;box-shadow:0 0 0 4px rgba(46,158,107,.16)}
+    .estado-pill.warn i{background:var(--oro);box-shadow:0 0 0 4px var(--oro-suave)}
+    .estado-pill.bad i{background:#c0392b}
+    .acciones{display:flex;gap:9px;flex-wrap:wrap}
+    .btn2{border:1px solid var(--borde);border-radius:999px;padding:10px 16px;background:rgba(255,255,255,.6);font-size:12px;font-weight:650;cursor:pointer;transition:.2s}
+    .btn2:hover{background:#fff;transform:translateY(-1px)}
+    .btn2:active{transform:translateY(1px)}
+    .btn2--negro{background:var(--negro);color:#fff;border-color:var(--negro)}
+    .btn2--negro:hover{background:#232329;color:#fff}
+    .btn2--oro{background:var(--oro);color:var(--negro);border-color:var(--oro)}
+    .btn2:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .datos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:16px}
+    .dato{padding:13px 15px;border-radius:var(--radio-chico);background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.75)}
+    .dato small{display:block;font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--gris)}
+    .dato strong{display:block;font-size:17px;margin-top:4px;letter-spacing:-.5px;overflow:hidden;text-overflow:ellipsis}
+    .log{height:320px;overflow:auto;margin:0;padding:14px;list-style:none;background:var(--negro);border-radius:var(--radio-chico);font:11px/1.55 "Cascadia Code",Consolas,monospace;color:#d8d8de}
+    .log li{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06);word-break:break-word}
+    .log time{color:var(--oro-claro);margin-right:8px}
+    .log .ok{color:#7fd6a8}.log .warn{color:var(--oro-claro)}.log .bad{color:#ff8f80}.log .info{color:#9fc7ff}
+    .pad{position:relative;height:230px;border-radius:var(--radio-chico);border:1px solid var(--borde-oro);background:radial-gradient(circle at 50% 50%,rgba(200,162,75,.1),rgba(255,255,255,.35));touch-action:none;overflow:hidden}
+    .pad::before,.pad::after{content:"";position:absolute;background:rgba(13,13,15,.08)}
+    .pad::before{left:50%;top:0;bottom:0;width:1px}.pad::after{top:50%;left:0;right:0;height:1px}
+    .dedo{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--oro);border:2px solid #fff;transform:translate(-50%,-50%);box-shadow:0 4px 12px rgba(0,0,0,.2);pointer-events:none}
+    .modo{display:flex;gap:3px;padding:4px;border-radius:999px;background:rgba(255,255,255,.5)}
+    .modo button{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-size:11.5px;font-weight:650;color:var(--gris)}
+    .modo button.activo{background:var(--negro);color:#fff}
+    .nota{font-size:10.5px;color:var(--gris);margin:8px 0 0}
+    @media(max-width:960px){.app{grid-template-columns:1fr}.barra{flex-direction:row;padding:10px 14px}.menu{display:none}.perfil{margin:0;padding:0;border:0}.perfil-datos{display:none}}
+  </style>
+</head>
+<body>
+  <div class="lienzo" aria-hidden="true"><span class="mancha mancha--uno"></span><span class="mancha mancha--dos"></span><span class="mancha mancha--tres"></span></div>
+
+  <div class="app">
+    <aside class="barra" aria-label="Navegación">
+      <a class="marca" href="index.html"><img src="assets/img/zorro-ryes.png" width="38" height="38" alt="Zorro Ryses"><span>Ryses</span></a>
+      <nav class="menu">
+        <a class="menu-item" href="index.html"><span>Panel</span></a>
+        <a class="menu-item activo" href="consola.html" aria-current="page"><span>Conexión</span></a>
+        <a class="menu-item" href="docs/ARQUITECTURA.md"><span>Arquitectura</span></a>
+        <a class="menu-item" href="AUDIT.md"><span>Auditoría</span></a>
+      </nav>
+      <div class="perfil"><span class="perfil-avatar"><img src="assets/img/perfil-ryes.png" width="52" height="52" alt="Perfil"></span><span class="perfil-datos"><strong>Ann Kowalski</strong><small>Creadora · Plan Oro</small></span></div>
+    </aside>
+
+    <div class="cuerpo">
+      <header class="cabecera">
+        <span class="chip"><strong>Ryses Engine</strong></span>
+        <span class="chip" id="chip-python">Python: detectando…</span>
+        <label class="buscar"><span id="estado-servidor">Puente: conectando…</span></label>
+      </header>
+
+      <main class="principal">
+        <div class="con-hero">
+          <div><h1>Conexión</h1><p class="bajada">Motor real del iPhone, controlado desde la web.</p></div>
+          <div class="estado-pill" id="pill"><i></i><span id="pill-texto">Detenido</span></div>
+        </div>
+
+        <section class="tarjeta tarjeta--clara">
+          <div class="acciones">
+            <button class="btn2 btn2--negro" id="btn-iniciar" type="button">Iniciar motor</button>
+            <button class="btn2" id="btn-detener" type="button">Detener</button>
+            <button class="btn2" id="btn-reconectar" type="button">Reconectar</button>
+            <button class="btn2" id="btn-ping" type="button">Ping</button>
+            <button class="btn2" id="btn-soltar" type="button">Soltar dedos</button>
+            <div class="modo" role="group" aria-label="Modo de video">
+              <button type="button" id="modo-nuevo" class="activo">New</button>
+              <button type="button" id="modo-legacy">Legacy</button>
+            </div>
+          </div>
+          <p class="nota" id="nota-circuit">Circuit breaker activo: tras 2 desconexiones en 90 s, Ryses fuerza el modo New y aplica backoff (1→2→4→8→16→30 s).</p>
+          <div class="datos-grid">
+            <div class="dato"><small>Modelo</small><strong id="d-modelo">—</strong></div>
+            <div class="dato"><small>iOS</small><strong id="d-ios">—</strong></div>
+            <div class="dato"><small>Resolución</small><strong id="d-res">—</strong></div>
+            <div class="dato"><small>Puerto video</small><strong id="d-puerto">—</strong></div>
+            <div class="dato"><small>Reinicios</small><strong id="d-reinicios">0</strong></div>
+            <div class="dato"><small>Circuito</small><strong id="d-circuito">Cerrado</strong></div>
+          </div>
+        </section>
+
+        <section class="grid grid--abajo">
+          <article class="tarjeta tarjeta--clara">
+            <div class="tarjeta-cab"><h2>Eventos en vivo</h2><span class="chip" style="height:26px;font-size:10px">SSE</span></div>
+            <ul class="log" id="log" aria-live="polite"></ul>
+          </article>
+          <article class="tarjeta tarjeta--clara">
+            <div class="tarjeta-cab"><h2>Panel táctil</h2><span class="chip" style="height:26px;font-size:10px">Hasta 5 dedos</span></div>
+            <div class="pad" id="pad" aria-label="Enviar toques al iPhone"></div>
+            <p class="nota">Arrastra sobre el panel para enviar toques normalizados al dispositivo.</p>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    "use strict";
+    var base = location.protocol + "//" + location.host;
+    var log = document.getElementById("log");
+    var dedos = {};
+    var seq = 0;
+
+    function post(ruta, cuerpo){
+      return fetch(base + ruta, {method:"POST", headers:{"Content-Type":"text/plain"}, body:cuerpo||""});
+    }
+    function escribir(texto, clase){
+      var li=document.createElement("li");
+      var t=document.createElement("time"); t.textContent=new Date().toLocaleTimeString("es-ES",{hour12:false});
+      li.appendChild(t);
+      var s=document.createElement("span"); s.className=clase||"info"; s.textContent=texto;
+      li.appendChild(s); log.appendChild(li);
+      while(log.children.length>150) log.removeChild(log.firstChild);
+      log.scrollTop=log.scrollHeight;
+    }
+    function clase(e){
+      if(e==="listo"||e==="hola"||e==="engine-start") return "ok";
+      if(e==="error"||e==="desconectado"||e==="ios") return "bad";
+      if(e==="paso"||e==="backoff"||e==="circuit-breaker") return "warn";
+      return "info";
+    }
+    function estado(d){
+      var fase=d.fase||"detenido";
+      var pill=document.getElementById("pill");
+      pill.className="estado-pill "+(fase==="conectado"?"ok":fase==="reconectando"||fase==="esperando"?"warn":fase==="error"?"bad":"");
+      document.getElementById("pill-texto").textContent=fase;
+      document.getElementById("d-modelo").textContent=d.modelo||"—";
+      document.getElementById("d-ios").textContent=d.ios||"—";
+      document.getElementById("d-res").textContent=d.ancho?d.ancho+"×"+d.alto:"—";
+      document.getElementById("d-puerto").textContent=d.puerto_video||"—";
+      document.getElementById("d-reinicios").textContent=d.reinicios||0;
+      document.getElementById("d-circuito").textContent=d.circuito_abierto?"Abierto":"Cerrado";
+      document.querySelectorAll(".modo button").forEach(function(b){b.classList.toggle("activo", b.textContent.toLowerCase()===(d.modo||"nuevo"));});
+      if(d.python) document.getElementById("chip-python").textContent="Python: "+d.python.split(/[\\/]/).pop();
+    }
+
+    function conectar(){
+      var fuente=new EventSource(base+"/eventos");
+      fuente.onopen=function(){document.getElementById("estado-servidor").textContent="Puente: conectado";};
+      fuente.onerror=function(){document.getElementById("estado-servidor").textContent="Puente: desconectado · reintentando";};
+      fuente.addEventListener("estado",function(e){estado(JSON.parse(e.data));});
+      fuente.onmessage=function(e){
+        var d; try{d=JSON.parse(e.data);}catch(err){return;}
+        if(d.e==="estado"){estado(d);return;}
+        var texto=d.e+(d.codigo?" · "+d.codigo:"")+(d.detalle?" · "+d.detalle:"")+(d.segundos?" · "+d.segundos+"s":"");
+        escribir(texto,clase(d.e));
+        if(d.e==="video"||d.e==="mando"||d.e==="modo"||d.e==="engine-start"||d.e==="engine-stop") estado(d);
+      };
+    }
+
+    document.getElementById("btn-iniciar").onclick=function(){post("/iniciar");};
+    document.getElementById("btn-detener").onclick=function(){post("/detener");};
+    document.getElementById("btn-reconectar").onclick=function(){post("/comando","r");escribir("comando: r","info");};
+    document.getElementById("btn-ping").onclick=function(){post("/comando","p");escribir("comando: p","info");};
+    document.getElementById("btn-soltar").onclick=function(){post("/comando","s");Object.keys(dedos).forEach(function(k){var n=document.querySelector('[data-dedo="'+k+'"]');if(n)n.remove();});dedos={};};
+    document.getElementById("modo-nuevo").onclick=function(){post("/modo","nuevo");};
+    document.getElementById("modo-legacy").onclick=function(){post("/modo","legacy");};
+
+    var pad=document.getElementById("pad");
+    function normalizar(ev){var r=pad.getBoundingClientRect();return [(ev.clientX-r.left)/r.width,(ev.clientY-r.top)/r.height];}
+    pad.addEventListener("pointerdown",function(ev){
+      if(Object.keys(dedos).length>=5) return;
+      pad.setPointerCapture(ev.pointerId);
+      var id=++seq, xy=normalizar(ev); dedos[id]=ev.pointerId;
+      var n=document.createElement("span");n.className="dedo";n.dataset.dedo=id;
+      n.style.left=(xy[0]*100)+"%";n.style.top=(xy[1]*100)+"%";pad.appendChild(n);
+      post("/comando","t "+id+" 1 "+xy[0].toFixed(3)+" "+xy[1].toFixed(3));
+    });
+    pad.addEventListener("pointermove",function(ev){
+      Object.keys(dedos).forEach(function(id){
+        if(dedos[id]!==ev.pointerId) return;
+        var xy=normalizar(ev), n=document.querySelector('[data-dedo="'+id+'"]');
+        if(n){n.style.left=(xy[0]*100)+"%";n.style.top=(xy[1]*100)+"%";}
+        post("/comando","t "+id+" 1 "+xy[0].toFixed(3)+" "+xy[1].toFixed(3));
+      });
+    });
+    function soltar(ev){
+      Object.keys(dedos).forEach(function(id){
+        if(dedos[id]!==ev.pointerId) return;
+        var xy=normalizar(ev);
+        post("/comando","t "+id+" 0 "+xy[0].toFixed(3)+" "+xy[1].toFixed(3));
+        var n=document.querySelector('[data-dedo="'+id+'"]');if(n)n.remove();
+        delete dedos[id];
+      });
+    }
+    pad.addEventListener("pointerup",soltar);
+    pad.addEventListener("pointercancel",soltar);
+
+    fetch(base+"/estado").then(function(r){return r.json();}).then(estado).catch(function(){});
+    conectar();
+  })();
+  </script>
+</body>
+</html>

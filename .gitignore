@@ -1,0 +1,23 @@
+# Sistema operativo
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Node (por si se añade toolchain en el futuro)
+node_modules/
+dist/
+build/
+
+# Logs locales
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+

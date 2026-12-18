@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="Kenyy Jesus Ruiz Daza, desarrollador full stack">
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07060c"/>
+      <stop offset="0.55" stop-color="#140b1f"/>
+      <stop offset="1" stop-color="#22060d"/>
+    </linearGradient>
+    <radialGradient id="brasa" cx="0.82" cy="0.45" r="0.45">
+      <stop offset="0" stop-color="#c0142f" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#c0142f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="niebla" cx="0.15" cy="0.6" r="0.5">
+      <stop offset="0" stop-color="#6d3bd6" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#6d3bd6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="texto" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f4f1ff"/>
+      <stop offset="0.6" stop-color="#d9cbff"/>
+      <stop offset="1" stop-color="#ff8fa3"/>
+    </linearGradient>
+    <filter id="brillo" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .t { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
+      .chispa { animation: titila 3.2s ease-in-out infinite; }
+      .chispa:nth-child(2n) { animation-delay: 1.1s; }
+      .chispa:nth-child(3n) { animation-delay: 2.2s; }
+      .ojo { animation: late 2.6s ease-in-out infinite; transform-origin: 1010px 150px; }
+      .linea { stroke-dasharray: 420; stroke-dashoffset: 420; animation: traza 2.4s ease-out forwards; }
+      @keyframes titila { 0%,100% { opacity: .15 } 50% { opacity: .9 } }
+      @keyframes late { 0%,100% { opacity: .55 } 50% { opacity: 1 } }
+      @keyframes traza { to { stroke-dashoffset: 0 } }
+      @media (prefers-reduced-motion: reduce) { .chispa, .ojo, .linea { animation: none; opacity: 1; stroke-dashoffset: 0 } }
+    </style>
+  </defs>
+
+  <rect width="1200" height="300" rx="22" fill="url(#fondo)"/>
+  <rect width="1200" height="300" rx="22" fill="url(#brasa)"/>
+  <rect width="1200" height="300" rx="22" fill="url(#niebla)"/>
+
+  <g fill="#e9e2ff">
+    <circle class="chispa" cx="80" cy="50" r="1.6"/>
+    <circle class="chispa" cx="210" cy="250" r="1.2"/>
+    <circle class="chispa" cx="420" cy="40" r="1.4"/>
+    <circle class="chispa" cx="640" cy="265" r="1.6"/>
+    <circle class="chispa" cx="760" cy="30" r="1.1"/>
+    <circle class="chispa" cx="1130" cy="60" r="1.5"/>
+    <circle class="chispa" cx="1150" cy="250" r="1.2"/>
+    <circle class="chispa" cx="880" cy="270" r="1.3"/>
+  </g>
+
+  <!-- sello: emblema de Gears en rojo -->
+  <g transform="translate(950 125) scale(0.48)" filter="url(#brillo)">
+    <path fill="#e01420" d="M 0 0 C 48 30 82 52 112 66 L 120 52 L 125 60 L 130 52 L 138 66 C 168 52 202 30 251 0 C 216 40 176 70 154 84 L 125 112 L 96 84 C 74 70 34 40 0 0 Z"/>
+  </g>
+
+  <text class="t" x="70" y="128" font-size="58" font-weight="800" fill="url(#texto)" letter-spacing="1">Kenyy Jesus Ruiz Daza</text>
+  <line class="linea" x1="72" y1="150" x2="492" y2="150" stroke="#ff5c7a" stroke-width="3" stroke-linecap="round"/>
+  <text class="t" x="72" y="194" font-size="24" fill="#cfc6e8">Desarrollador Full Stack · Web, APIs y bases de datos</text>
+  <text class="t" x="72" y="232" font-size="18" fill="#9b90b8" letter-spacing="2">ANGULAR · VUE · NEXT.JS · NODE.JS · SQL SERVER</text>
+</svg>
