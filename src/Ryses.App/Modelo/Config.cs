@@ -42,7 +42,7 @@ public class Config : Observable
     /// <summary>Las marcas de las teclas se ven siempre sobre la imagen (no solo con el mapeador activo).</summary>
     public bool VerMarcas { get => _verMarcas; set => Set(ref _verMarcas, value); }
     /// <summary>Qué tan visibles son las marcas: 10 = casi invisibles, 100 = totalmente opacas.</summary>
-    public int OpacidadMarcas { get => _opacidadMarcas; set => Set(ref _opacidadMarcas, Math.Clamp(value, 10, 100)); }
+    public int OpacidadMarcas { get => _opacidadMarcas; set => Set(ref _opacidadMarcas, Math.Clamp(value, 0, 100)); }
     /// <summary>Fondo detrás de la app: acrilico (blur) o claro (transparente sin blur).</summary>
     public string Fondo { get => _fondo; set => Set(ref _fondo, value == "claro" ? "claro" : "acrilico"); }
     /// <summary>Opacidad del velo claro sobre el blur: 0 = totalmente transparente (solo blur), 100 = blanco sólido.</summary>

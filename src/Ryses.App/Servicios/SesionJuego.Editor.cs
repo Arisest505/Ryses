@@ -26,11 +26,10 @@ public sealed partial class SesionJuego
         _panel = new PanelMapeo(this, _c) { Owner = _editor };
         _editor.Cambio += () => _panel?.Refrescar();
         _capa?.Hide();
-        _barra?.Hide();
         _editor.Show();
-        _editor.Seguir(ZonaImagen(Video.Hwnd));
         _panel.Show();
-        _panel.Seguir(Video.Hwnd);
+        _panel.ColocarAlLado(Video.Hwnd);
+        _editor.Seguir(ZonaImagen(Video.Hwnd));
         _editor.Activate();
         RefrescarBarra();
     }

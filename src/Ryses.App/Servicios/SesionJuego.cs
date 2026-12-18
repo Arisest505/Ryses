@@ -19,6 +19,8 @@ public sealed partial class SesionJuego
     private PerfilMapeo? _base;      // perfil completo (horizontal + vertical)
     private bool _vertical;          // orientación actual de la imagen
     private bool _encima;
+    private IntPtr _idHwnd;
+    private int _idIntentos;
 
     public Transmision Video { get; } = new();
     public CanalMapeador Canal { get; } = new();
@@ -105,7 +107,9 @@ public sealed partial class SesionJuego
         _barra ??= new BarraJuego(this);
         _capa ??= new CapaMapeo();
         AplicarMarcas();
-        Win32.Identidad(h, File.Exists(Rutas.Img("ryses-app.ico")) ? Rutas.Img("ryses-app.ico") : Rutas.Img("ryes.ico"), "Ryses  ·  " + _c.Dispositivo);
+        _idHwnd = h;
+        _idIntentos = 25;
+        AplicarIdentidad(h);
         Mapeo.Ventana = h;
         Mapeo.Sensibilidad = _c.Config.SensibilidadMapeo;
         var zona = ZonaImagen(h);
@@ -119,6 +123,14 @@ public sealed partial class SesionJuego
         _c.MarcarImagen();
         RefrescarEstado();
         if (await Canal.ConectarAsync(Video.Puerto)) RefrescarEstado();
+    }
+
+    /// <summary>Reaplica el zorro y el título: SDL puede sobrescribir el icono al crearse.</summary>
+    private void AplicarIdentidad(IntPtr h)
+    {
+        var ico = File.Exists(Rutas.Img("ryses-app.ico")) ? Rutas.Img("ryses-app.ico") : Rutas.Img("ryes.ico");
+        Win32.Identidad(h, ico, "Ryses  ·  " + _c.Dispositivo);
+        if (_idIntentos > 0) _idIntentos--;
     }
 
     private void AlCerrarse()
@@ -177,6 +189,8 @@ public sealed partial class SesionJuego
     {
         var h = Video.Hwnd;
         if (h == IntPtr.Zero || !Win32.IsWindow(h)) return;
+        if (h != _idHwnd) { _idHwnd = h; _idIntentos = 25; }
+        if (_idIntentos > 0) AplicarIdentidad(h);
         var fg = Win32.GetForegroundWindow();
         var visible = !Win32.IsIconic(h) && (fg == h || fg == _barra?.Hwnd || (_editor != null && (fg == _editor.Hwnd || fg == _panel?.Hwnd)));
         // Sin foco: se revisa 4 veces por segundo en vez de ~33 (menos CPU mientras usas otra app)
@@ -194,7 +208,7 @@ public sealed partial class SesionJuego
         Mapeo.Vigilar();
         if (_editor != null) { _editor.Seguir(imagen); _panel?.Seguir(h); }
         else _capa?.Seguir(imagen, visible);
-        _barra?.Seguir(h, visible && _editor == null);   // mientras se edita, el panel ocupa su lugar
+        _barra?.Seguir(h, visible, _editor != null);   // al editar se mueve a la izquierda del video
         if (_encima) Win32.SetWindowPos(h, Win32.HWND_TOPMOST, 0, 0, 0, 0, Win32.SWP_NOMOVE | Win32.SWP_NOSIZE | Win32.SWP_NOACTIVATE);
     }
 
@@ -204,7 +218,7 @@ public sealed partial class SesionJuego
         RefrescarBarra();
     }
 
-    public void RefrescarBarra() => _barra?.Estado(_c.Latencia, _c.Fps, Mapeo.Activo, _c.Config.VerMarcas, _encima, Canal.Conectado, Editando);
+    public void RefrescarBarra() => _barra?.Estado(_c.Latencia, _c.Fps, Mapeo.Activo, _c.Config.VerMarcas, _encima, Canal.Conectado, Editando, _c.Config.OpacidadMarcas);
 
     // ------------------------------------------------------------------ Acciones de la barra
 
@@ -226,12 +240,17 @@ public sealed partial class SesionJuego
     }
 
     /// <summary>Rueda del mouse sobre el botón de marcas: más o menos visibles.</summary>
-    public void CambiarVisibilidad(int pasos)
+    public void CambiarVisibilidad(int pasos) => CambiarVisibilidadAbs(_c.Config.OpacidadMarcas + pasos * 10);
+
+    /// <summary>Barra de visibilidad: 0 = controles completamente invisibles, 100 = opacos.</summary>
+    public void CambiarVisibilidadAbs(int valor)
     {
-        _c.Config.OpacidadMarcas += pasos * 10;
-        if (!_c.Config.VerMarcas) _c.Config.VerMarcas = true;
-        _c.Anotar($"Visibilidad de las marcas: {_c.Config.OpacidadMarcas} %", "info");
+        _c.Config.OpacidadMarcas = valor;
+        if (valor > 0 && !_c.Config.VerMarcas) _c.Config.VerMarcas = true;
+        _c.Anotar(valor == 0 ? "Controles ocultos" : $"Visibilidad de las marcas: {_c.Config.OpacidadMarcas} %", "info");
         _c.Guardar();
+        AplicarMarcas();
+        RefrescarBarra();
     }
 
     public void AlternarEncima()

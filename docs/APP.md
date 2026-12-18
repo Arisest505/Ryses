@@ -51,6 +51,15 @@ dotnet publish -c Release -o ..\..\publicar
 
 Requiere .NET 10 SDK y paquete NuGet `Microsoft.Web.WebView2`.
 
+## Mapeador y controles (mejoras recientes)
+
+- **Editar** ya no oculta la barra flotante: se mueve a la izquierda del video.
+- Al abrir el editor, `PanelMapeo.ColocarAlLado` acomoda video y panel lado a lado; si la ventana del video es pequeña o no cabe, se reubica en el monitor.
+- Las marcas escalan con la imagen (mínimo 0.4) y sus posiciones se limitan al lienzo: **no se desbordan** al achicar la ventana.
+- El botón de marcas revela una **barra de visibilidad 0–100 %**. En 0 los controles quedan completamente invisibles (antes el mínimo era 10 %). La rueda del mouse sigue ajustando de 5 en 5.
+- **F1** activa el mapeador y oculta el cursor del sistema con `ShowCursor` (que es acumulativo y se reaplica en cada ciclo para que los clics no lo vuelvan a mostrar). **Alt** lo libera temporalmente y lo restaura al soltarlo.
+- El icono del zorro se reaplica a la ventana del video durante el arranque, porque SDL3 puede sobrescribirlo al crear la ventana.
+
 ## Limitaciones
 
 - La consola muestra video/audio como **stream TCP**; el decode en pantalla requiere un reproductor nativo (trabajo futuro).

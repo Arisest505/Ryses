@@ -24,6 +24,9 @@
                           ToolTip="Editar controles sobre la imagen (mover, tamaño, teclas)"/>
             <ToggleButton x:Name="BtnMarcas" Style="{StaticResource Alterna.Juego}" local:Ui.Ico="{StaticResource I.Rejilla}" Click="Marcas_Click" MouseWheel="Marcas_Rueda"
                           ToolTip="Mostrar las teclas sobre la imagen · rueda del mouse: más o menos visibles"/>
+            <Slider x:Name="Deslizador" Width="120" Margin="0,6,0,2" Minimum="0" Maximum="100" SmallChange="5"
+                    Visibility="Collapsed" ValueChanged="Deslizador_Valor"
+                    ToolTip="Visibilidad de los controles: 0 = invisibles, 100 = opacos"/>
             <Rectangle Height="1" Fill="#33C8A24B" Margin="4,6"/>
             <Button Style="{StaticResource Boton.Juego}" local:Ui.Ico="{StaticResource I.Boton}" Click="Inicio_Click" ToolTip="Botón de inicio"/>
             <Button Style="{StaticResource Boton.Juego}" local:Ui.Ico="{StaticResource I.VolMas}" Click="VolMas_Click" ToolTip="Subir volumen"/>
