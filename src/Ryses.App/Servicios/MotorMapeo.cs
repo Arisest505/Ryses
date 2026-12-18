@@ -202,8 +202,8 @@ public sealed class MotorMapeo : IDisposable
 
     // ------------------------------------------------------------------ Cámara (mouse)
 
-    /// <summary>Recorrido mínimo del dedo de la cámara antes de recentrar (fracción del ancho de la imagen).</summary>
-    private const double RecorridoMinimo = 0.12;
+    /// <summary>Margen del borde de la imagen donde el dedo de la cámara deja de deslizarse.</summary>
+    private const double BordeCam = 0.03;
     /// <summary>Tiempo mínimo entre dos recentrados: evita ráfagas de toques sobre los botones de alrededor.</summary>
     private const long RecentradoMinimoMs = 90;
     private readonly System.Diagnostics.Stopwatch _reloj = System.Diagnostics.Stopwatch.StartNew();
@@ -242,31 +242,28 @@ public sealed class MotorMapeo : IDisposable
         var my = dy * c.SensY * k * Aspecto * (c.InvertirY ? -1 : 1);
         var nx = _camPos.x + mx;
         var ny = _camPos.y + my;
-        // Recorrido amplio aunque la zona dibujada sea chica: así casi nunca hay que levantar el dedo
-        var radio = Math.Max(RecorridoMinimo, c.Zona / 2);
-        var ex = nx - _centroCam.x;
-        var ey = (ny - _centroCam.y) / Aspecto;
-        var fuera = Math.Sqrt(ex * ex + ey * ey) > radio || nx is < 0.02 or > 0.98 || ny is < 0.02 or > 0.98;
+        // El dedo de la cámara se queda apoyado y solo se desliza: puede recorrer toda la pantalla
+        // (un dedo que ya arrastra no pulsa los botones por los que pasa). Solo cuando llega al borde
+        // de la imagen hay que levantarlo y volver a apoyarlo en el centro: no queda otra, la pantalla se acaba.
+        var fuera = nx is < BordeCam or > 1 - BordeCam || ny is < BordeCam or > 1 - BordeCam;
         if (fuera)
         {
             if (_reloj.ElapsedMilliseconds - _ultimoRecentrado < RecentradoMinimoMs)
             {
-                // Recentrado muy seguido: el dedo se queda en el borde (nada de toques en ráfaga)
-                var largo = Math.Sqrt(ex * ex + ey * ey);
-                if (largo > radio) { ex *= radio / largo; ey *= radio / largo; }
-                nx = Math.Clamp(_centroCam.x + ex, 0.02, 0.98);
-                ny = Math.Clamp(_centroCam.y + ey * Aspecto, 0.02, 0.98);
+                // Recentrado muy seguido: el dedo se queda pegado al borde (nada de toques en ráfaga)
+                nx = Math.Clamp(nx, BordeCam, 1 - BordeCam);
+                ny = Math.Clamp(ny, BordeCam, 1 - BordeCam);
                 if (Math.Abs(nx - _camPos.x) + Math.Abs(ny - _camPos.y) < 1e-5) return;
                 _camPos = (nx, ny);
                 _canal.Tocar(_punteroCam, 2, nx, ny);
                 return;
             }
-            // Se acabó el recorrido: se levanta el dedo, se vuelve a apoyar en el centro
-            // y el movimiento de este evento se aplica desde ahí (sin tirón).
+            // Se levanta el dedo, se vuelve a apoyar en el centro y el movimiento de este evento
+            // se aplica desde ahí al instante (sin tirón).
             SubirCamara();
             BajarCamara();
             if (!_camAbajo) return;
-            _camPos = (Math.Clamp(_centroCam.x + mx, 0.02, 0.98), Math.Clamp(_centroCam.y + my, 0.02, 0.98));
+            _camPos = (Math.Clamp(_centroCam.x + mx, BordeCam, 1 - BordeCam), Math.Clamp(_centroCam.y + my, BordeCam, 1 - BordeCam));
             _ = MoverLuego(_punteroCam, _camPos, 8);
             return;
         }

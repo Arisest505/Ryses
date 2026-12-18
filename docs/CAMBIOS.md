@@ -40,6 +40,13 @@ Formato: `fecha · tipo · descripción · archivo afectado`.
 | 17:10 | `feat` | Apuntar mientras disparas: con clic izquierdo el dedo de la cámara se apoya en el disparo y se arrastra desde ahí | `Servicios/MotorMapeo.cs` |
 | 17:10 | `feat` | DPI del mouse en la cámara (base 800) | `Modelo/PerfilMapeo.cs`, `Ventanas/EditorMapeo.cs` |
 
+## 2026-12-18 · V 0.0.9 (rama `feature/controls-improvements`)
+
+| Hora | Tipo | Cambio | Archivo |
+|---|---|---|---|
+| 17:25 | `fix` | Cámara como deslizamiento continuo: el dedo recorre toda la imagen y solo se reapoya al llegar al borde (antes un círculo chico lo obligaba a levantarse seguido) | `Servicios/MotorMapeo.cs` |
+| 17:25 | `fix` | La tarjeta de propiedades del editor se desplaza con la rueda cuando no cabe | `Ventanas/EditorMapeo.cs` |
+
 ## Convención para entradas futuras
 
 ```md
