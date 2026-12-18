@@ -1,0 +1,39 @@
+<Window x:Class="Ryses.App.Ventanas.BarraJuego"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Ryses.App"
+        Title="Ryses · controles" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ShowActivated="False" Topmost="True" ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight" FontFamily="{StaticResource Fuente}" UseLayoutRounding="True">
+    <Border x:Name="Marco" Background="#E60D0D0F" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" CornerRadius="22" Padding="8,12" Margin="8"
+            RenderTransformOrigin="0,0.5">
+        <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
+        <Border.Effect><DropShadowEffect BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.35" Color="#000000"/></Border.Effect>
+        <StackPanel HorizontalAlignment="Center">
+            <!-- Estado -->
+            <Grid Width="42" Height="34" ToolTip="Latencia del control">
+                <Ellipse x:Name="Led" Width="7" Height="7" Fill="{StaticResource Ok}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+                <TextBlock x:Name="TxLatencia" Text="—" Foreground="{StaticResource OroClaro}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+            </Grid>
+            <TextBlock x:Name="TxFps" Text="" Foreground="#99FFFFFF" FontSize="10" HorizontalAlignment="Center" Margin="0,0,0,6" ToolTip="Cuadros por segundo"/>
+            <Rectangle Height="1" Fill="#33C8A24B" Margin="4,2,4,6"/>
+
+            <ToggleButton x:Name="BtnMapeo" Style="{StaticResource Alterna.Juego}" local:Ui.Ico="{StaticResource I.Teclado}" Click="Mapeo_Click"
+                          ToolTip="Mapeador de teclas (F1)"/>
+            <ToggleButton x:Name="BtnEditar" Style="{StaticResource Alterna.Juego}" local:Ui.Ico="{StaticResource I.Lapiz}" Click="Editar_Click"
+                          ToolTip="Editar controles sobre la imagen (mover, tamaño, teclas)"/>
+            <ToggleButton x:Name="BtnMarcas" Style="{StaticResource Alterna.Juego}" local:Ui.Ico="{StaticResource I.Rejilla}" Click="Marcas_Click" MouseWheel="Marcas_Rueda"
+                          ToolTip="Mostrar las teclas sobre la imagen · rueda del mouse: más o menos visibles"/>
+            <Rectangle Height="1" Fill="#33C8A24B" Margin="4,6"/>
+            <Button Style="{StaticResource Boton.Juego}" local:Ui.Ico="{StaticResource I.Boton}" Click="Inicio_Click" ToolTip="Botón de inicio"/>
+            <Button Style="{StaticResource Boton.Juego}" local:Ui.Ico="{StaticResource I.VolMas}" Click="VolMas_Click" ToolTip="Subir volumen"/>
+            <Button Style="{StaticResource Boton.Juego}" local:Ui.Ico="{StaticResource I.VolMenos}" Click="VolMenos_Click" ToolTip="Bajar volumen"/>
+            <Button Style="{StaticResource Boton.Juego}" local:Ui.Ico="{StaticResource I.Captura}" Click="Captura_Click" ToolTip="Captura de pantalla"/>
+            <Rectangle Height="1" Fill="#33C8A24B" Margin="4,6"/>
+            <ToggleButton x:Name="BtnEncima" Style="{StaticResource Alterna.Juego}" local:Ui.Ico="{StaticResource I.Capas}" Click="Encima_Click" ToolTip="Siempre encima"/>
+            <Button Style="{StaticResource Boton.Juego}" local:Ui.Ico="{StaticResource I.Maximizar}" Click="Completa_Click" ToolTip="Pantalla completa (Alt+F)"/>
+            <Button Style="{StaticResource Boton.Juego}" local:Ui.Ico="{StaticResource I.Recargar}" Click="Reabrir_Click" ToolTip="Reabrir la imagen"/>
+            <Button Style="{StaticResource Boton.Juego}" local:Ui.Ico="{StaticResource I.Cerrar}" Click="Cerrar_Click" ToolTip="Cerrar la transmisión"/>
+        </StackPanel>
+    </Border>
+</Window>

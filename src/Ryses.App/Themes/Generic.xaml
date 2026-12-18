@@ -1,0 +1,20 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:Ryses.App">
+    <Style TargetType="local:Icono">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="local:Icono">
+                    <Viewbox Width="{TemplateBinding Tamano}" Height="{TemplateBinding Tamano}">
+                        <Canvas Width="24" Height="24">
+                            <Path Data="{TemplateBinding Datos}" Stroke="{TemplateBinding Trazo}" StrokeThickness="{TemplateBinding Grosor}"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                        </Canvas>
+                    </Viewbox>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

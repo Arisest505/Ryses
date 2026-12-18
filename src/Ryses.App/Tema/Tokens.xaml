@@ -1,0 +1,66 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+                    xmlns:local="clr-namespace:Ryses.App">
+    <local:Igual x:Key="Igual"/>
+    <local:Visible x:Key="Vis"/>
+    <local:Visible x:Key="NoVis" Invertir="True"/>
+    <local:Porcentaje x:Key="Pct"/>
+    <local:Escalon x:Key="Escalon"/>
+
+    <!-- Paleta Ryses: un solo acento (oro) sobre negro y blanco -->
+    <Color x:Key="C.Oro">#C8A24B</Color>
+    <Color x:Key="C.OroClaro">#E7C978</Color>
+    <Color x:Key="C.Negro">#0D0D0F</Color>
+    <Color x:Key="C.Negro2">#17171B</Color>
+    <Color x:Key="C.Tinta">#1A1A1F</Color>
+    <Color x:Key="C.Gris">#6D6D76</Color>
+    <Color x:Key="C.GrisClaro">#9A9AA3</Color>
+    <Color x:Key="C.Blanco">#FBFBFC</Color>
+    <Color x:Key="C.Ok">#2E9E6B</Color>
+    <Color x:Key="C.Error">#C0392B</Color>
+
+    <SolidColorBrush x:Key="Oro" Color="{StaticResource C.Oro}"/>
+    <SolidColorBrush x:Key="OroClaro" Color="{StaticResource C.OroClaro}"/>
+    <SolidColorBrush x:Key="OroSuave" Color="#29C8A24B"/>
+    <SolidColorBrush x:Key="Negro" Color="{StaticResource C.Negro}"/>
+    <SolidColorBrush x:Key="Negro2" Color="{StaticResource C.Negro2}"/>
+    <SolidColorBrush x:Key="Tinta" Color="{StaticResource C.Tinta}"/>
+    <SolidColorBrush x:Key="Gris" Color="{StaticResource C.Gris}"/>
+    <SolidColorBrush x:Key="GrisClaro" Color="{StaticResource C.GrisClaro}"/>
+    <SolidColorBrush x:Key="Blanco" Color="{StaticResource C.Blanco}"/>
+    <SolidColorBrush x:Key="Ok" Color="{StaticResource C.Ok}"/>
+    <SolidColorBrush x:Key="Error" Color="{StaticResource C.Error}"/>
+
+    <!-- Superficies translúcidas (el fondo difuminado se ve a través) -->
+    <SolidColorBrush x:Key="Sup.App" Color="#59FFFFFF"/>
+    <SolidColorBrush x:Key="Sup.Barra" Color="#73FFFFFF"/>
+    <SolidColorBrush x:Key="Sup.Tarjeta" Color="#80FFFFFF"/>
+    <SolidColorBrush x:Key="Sup.Control" Color="#A6FFFFFF"/>
+    <SolidColorBrush x:Key="Sup.Oscura" Color="#EB0D0D0F"/>
+    <SolidColorBrush x:Key="Borde.Claro" Color="#CCFFFFFF"/>
+    <SolidColorBrush x:Key="Borde.Oro" Color="#8CC8A24B"/>
+    <SolidColorBrush x:Key="Linea" Color="#1A0D0D0F"/>
+
+    <!-- Forma -->
+    <CornerRadius x:Key="R.Tarjeta">22</CornerRadius>
+    <CornerRadius x:Key="R.Pildora">12</CornerRadius>
+    <CornerRadius x:Key="R.App">28</CornerRadius>
+
+    <!-- Tipografía -->
+    <FontFamily x:Key="Fuente">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <sys:Double x:Key="T.Display">44</sys:Double>
+    <sys:Double x:Key="T.Titulo">16</sys:Double>
+    <sys:Double x:Key="T.Cuerpo">13</sys:Double>
+    <sys:Double x:Key="T.Pequeno">11</sys:Double>
+
+    <!-- Movimiento: duraciones y curvas -->
+    <Duration x:Key="D.Rapida">0:0:0.09</Duration>
+    <Duration x:Key="D.Normal">0:0:0.15</Duration>
+    <Duration x:Key="D.Lenta">0:0:0.22</Duration>
+    <CubicEase x:Key="E.Salida" EasingMode="EaseOut"/>
+    <CubicEase x:Key="E.Suave" EasingMode="EaseInOut"/>
+
+    <DropShadowEffect x:Key="Sombra" BlurRadius="34" ShadowDepth="10" Direction="270" Opacity="0.10" Color="#55565E"/>
+    <DropShadowEffect x:Key="SombraOro" BlurRadius="18" ShadowDepth="0" Opacity="0.55" Color="#C8A24B"/>
+</ResourceDictionary>

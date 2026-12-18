@@ -1,0 +1,131 @@
+using System.Runtime.InteropServices;
+
+namespace Ryses.App;
+
+/// <summary>Llamadas nativas usadas por la ventana de transmisión y el mapeador.</summary>
+public static class Win32
+{
+    [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; public int Ancho => Right - Left; public int Alto => Bottom - Top; }
+    [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct KBDLLHOOKSTRUCT { public uint vkCode, scanCode, flags, time; public IntPtr dwExtraInfo; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct MSLLHOOKSTRUCT { public POINT pt; public uint mouseData, flags, time; public IntPtr dwExtraInfo; }
+
+    public delegate IntPtr HookProc(int nCode, IntPtr wParam, IntPtr lParam);
+
+    public const int WH_KEYBOARD_LL = 13, WH_MOUSE_LL = 14;
+    public const int WM_KEYDOWN = 0x100, WM_KEYUP = 0x101, WM_SYSKEYDOWN = 0x104, WM_SYSKEYUP = 0x105;
+    public const int WM_MOUSEMOVE = 0x200, WM_LBUTTONDOWN = 0x201, WM_LBUTTONUP = 0x202, WM_RBUTTONDOWN = 0x204, WM_RBUTTONUP = 0x205,
+                     WM_MBUTTONDOWN = 0x207, WM_MBUTTONUP = 0x208, WM_XBUTTONDOWN = 0x20B, WM_XBUTTONUP = 0x20C;
+    public const uint LLKHF_INJECTED = 0x10, LLMHF_INJECTED = 0x01;
+
+    public const int GWL_EXSTYLE = -20;
+    public const long WS_EX_TRANSPARENT = 0x20, WS_EX_TOOLWINDOW = 0x80, WS_EX_LAYERED = 0x80000, WS_EX_NOACTIVATE = 0x08000000;
+    public static readonly IntPtr HWND_TOPMOST = new(-1), HWND_NOTOPMOST = new(-2);
+    public const uint SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10, SWP_SHOWWINDOW = 0x40;
+
+    [DllImport("user32.dll", SetLastError = true)] public static extern IntPtr SetWindowsHookEx(int idHook, HookProc fn, IntPtr hMod, uint threadId);
+    [DllImport("user32.dll")] public static extern bool UnhookWindowsHookEx(IntPtr hhk);
+    [DllImport("user32.dll")] public static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr GetModuleHandle(string? name);
+
+    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr hWnd, out RECT r);
+    [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT r);
+    [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr hWnd, ref POINT p);
+    [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
+    [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] public static extern bool ClipCursor(ref RECT r);
+    [DllImport("user32.dll", EntryPoint = "ClipCursor")] public static extern bool LiberarCursor(IntPtr nada);
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+    [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr w, IntPtr l);
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] public static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int index);
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] public static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int index, IntPtr value);
+    [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+    [DllImport("user32.dll")] public static extern IntPtr MonitorFromWindow(IntPtr hWnd, uint flags);
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct MONITORINFO { public int cbSize; public RECT rcMonitor, rcWork; public uint dwFlags; }
+    [DllImport("user32.dll")] public static extern bool GetMonitorInfo(IntPtr hMon, ref MONITORINFO mi);
+
+    public static RECT Monitor(IntPtr hwnd, bool trabajo = true)
+    {
+        var mi = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+        GetMonitorInfo(MonitorFromWindow(hwnd, 2), ref mi);
+        return trabajo ? mi.rcWork : mi.rcMonitor;
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr LoadImage(IntPtr hInst, string name, uint type, int cx, int cy, uint load);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr SendMessage(IntPtr hWnd, uint msg, IntPtr w, IntPtr l);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "SendMessageW")] public static extern IntPtr SendMessageTexto(IntPtr hWnd, uint msg, IntPtr w, string l);
+
+    /// <summary>Pone el icono y el título de Ryses en una ventana (también de otro proceso).</summary>
+    [DllImport("user32.dll", EntryPoint = "SetClassLongPtrW")] private static extern IntPtr SetClassLongPtr(IntPtr hWnd, int index, IntPtr value);
+    [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+
+    /// <summary>Marca de Ryses en una ventana ajena (la del iPhone): icono, título y barra negra con detalles dorados.</summary>
+    public static void Identidad(IntPtr hwnd, string? rutaIco, string titulo)
+    {
+        if (hwnd == IntPtr.Zero) return;
+        if (rutaIco != null && System.IO.File.Exists(rutaIco))
+        {
+            var chico = LoadImage(IntPtr.Zero, rutaIco, 1, 16, 16, 0x10);
+            var grande = LoadImage(IntPtr.Zero, rutaIco, 1, 32, 32, 0x10);
+            var enorme = LoadImage(IntPtr.Zero, rutaIco, 1, 256, 256, 0x10);
+            if (chico != IntPtr.Zero) { SendMessage(hwnd, 0x80, IntPtr.Zero, chico); SetClassLongPtr(hwnd, -34, chico); }
+            if (grande != IntPtr.Zero) SendMessage(hwnd, 0x80, new IntPtr(1), enorme != IntPtr.Zero ? enorme : grande);
+            if (enorme != IntPtr.Zero) SetClassLongPtr(hwnd, -14, enorme);
+        }
+        SendMessageTexto(hwnd, 0x0C, IntPtr.Zero, titulo);
+        try
+        {
+            int oscuro = 1; DwmSetWindowAttribute(hwnd, 20, ref oscuro, 4);              // modo oscuro
+            int barra = 0x000F0D0D; DwmSetWindowAttribute(hwnd, 35, ref barra, 4);       // barra negra
+            int texto = 0x0078C9E7; DwmSetWindowAttribute(hwnd, 36, ref texto, 4);       // título dorado claro
+            int borde = 0x004BA2C8; DwmSetWindowAttribute(hwnd, 34, ref borde, 4);       // borde dorado
+            int esquinas = 2; DwmSetWindowAttribute(hwnd, 33, ref esquinas, 4);
+        }
+        catch { }
+    }
+
+    public delegate bool EnumProc(IntPtr hWnd, IntPtr l);
+    [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc fn, IntPtr l);
+
+    /// <summary>Rectángulo del área cliente en coordenadas de pantalla (píxeles físicos).</summary>
+    public static RECT? AreaCliente(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero || !IsWindow(hwnd) || IsIconic(hwnd)) return null;
+        if (!GetClientRect(hwnd, out var r)) return null;
+        var p = new POINT();
+        if (!ClientToScreen(hwnd, ref p)) return null;
+        return new RECT { Left = p.X, Top = p.Y, Right = p.X + r.Ancho, Bottom = p.Y + r.Alto };
+    }
+
+    /// <summary>Primera ventana visible con título del proceso indicado.</summary>
+    public static IntPtr VentanaDeProceso(int pid)
+    {
+        var hallada = IntPtr.Zero;
+        EnumWindows((h, _) =>
+        {
+            GetWindowThreadProcessId(h, out var p);
+            if (p == pid && IsWindowVisible(h)) { hallada = h; return false; }
+            return true;
+        }, IntPtr.Zero);
+        return hallada;
+    }
+
+    public static void EstiloExtendido(IntPtr hwnd, long agregar, long quitar)
+    {
+        var actual = GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt64();
+        SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr((actual | agregar) & ~quitar));
+    }
+}

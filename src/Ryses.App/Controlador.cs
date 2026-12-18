@@ -1,0 +1,711 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using System.Windows.Threading;
+
+namespace Ryses.App;
+
+public class PasoVM : Observable
+{
+    private string _estado = "pendiente";
+    private string _detalle = "";
+    public PasoVM(string codigo, string nombre) { Codigo = codigo; Nombre = nombre; }
+    public string Codigo { get; }
+    public string Nombre { get; }
+    public string Estado { get => _estado; set { if (Set(ref _estado, value)) Avisar(nameof(Etiqueta)); } }
+    public string Detalle { get => _detalle; set => Set(ref _detalle, value); }
+    public string Etiqueta => Estado switch { "ok" => "listo", "esperando" => "en curso", "falta" => "revisar", _ => "pendiente" };
+}
+
+public record Registro(string Hora, string Texto, string Tipo);
+
+/// <summary>Estado de toda la app; las vistas se enlazan a este objeto (DataContext).</summary>
+public sealed class Controlador : Observable
+{
+    private readonly Dispatcher _ui = Application.Current?.Dispatcher ?? Dispatcher.CurrentDispatcher;
+
+    public Config Config { get; }
+    public ObservableCollection<Perfil> Perfiles { get; }
+    public MotorIphone Iphone { get; } = new();
+    public Android Android { get; } = new();
+
+    public ObservableCollection<PasoVM> Pasos { get; } = new()
+    {
+        new("IOS-AMDS", "Servicio de Apple"),
+        new("IOS-USB", "iPhone conectado"),
+        new("IOS-LOCK", "Desbloqueado"),
+        new("IOS-TRUST", "Confiar en esta PC"),
+        new("IOS-VERSION", "iOS 17.4 o más nuevo"),
+        new("IOS-DEVMODE", "Modo desarrollador"),
+        new("IOS-DDI", "Imagen de desarrollador"),
+        new("IOS-BRIDGE", "Túnel del control"),
+        new("IOS-TOUCH", "Control táctil"),
+    };
+    public ObservableCollection<Registro> Registros { get; } = new();
+    public ObservableCollection<DispositivoAndroid> Dispositivos { get; } = new();
+    public ObservableCollection<string> Codificadores { get; } = new();
+    public ObservableCollection<string> PerfilesMapeador { get; } = new();
+
+    private Perfil _perfil;
+    private string _estado = "Listo para conectar";
+    private string _fase = "detenido";   // detenido | conectando | conectado | transmitiendo | error
+    private string _dispositivo = "Sin dispositivo";
+    private string _resolucion = "";
+    private string _latencia = "—";
+    private double _latenciaMs;
+    private string _fps = "—";
+    private string _bateria = "";
+    private int _noLeidos;
+    private int _progreso;
+    private string _resolucionAndroid = "Sin detectar";
+    private string _dpiAndroid = "Sin detectar";
+    private string _avisoMapeador = "";
+    private readonly List<double> _serie = new();
+    private bool _abrirPendiente;
+    private int _puertoVideo;
+    private SesionJuego? _juego;
+    private DateTime _ultimoCuadro = DateTime.MinValue;
+    private DateTime _ultimaRecuperacion = DateTime.MinValue;
+    private DispatcherTimer? _vigia;
+    private readonly List<DateTime> _recuperaciones = new();
+    private bool _pausado;
+    private readonly List<double> _muestras = new();
+    private DateTime _inicioConexion = DateTime.Now;
+    private DateTime _ultimoPaso = DateTime.Now;
+
+    public Controlador()
+    {
+        Config = Almacen.CargarConfig();
+        var perfiles = Almacen.CargarPerfiles();
+        if (!Config.ImportadoLyxel)
+        {
+            var lyxel = Almacen.ImportarDeLyxel();
+            if (lyxel is { } imp)
+            {
+                perfiles = imp.perfiles.Count > 0 ? imp.perfiles : perfiles;
+                imp.aplicar(Config);
+                Anotar("Perfiles y ajustes importados de LyXel", "info");
+            }
+            Config.ImportadoLyxel = true;
+        }
+        Config.Plataforma = "iphone";   // por ahora Ryses trabaja solo con iPhone
+        Perfiles = new ObservableCollection<Perfil>(perfiles);
+        _perfil = Perfiles.FirstOrDefault(p => p.Nombre == Config.PerfilActivo) ?? Perfiles[0];
+
+        Iphone.Registros = Config.RegistrosDetallados;
+        Iphone.Evento += ev => _ui.BeginInvoke(() => AlEvento(ev));
+        Iphone.Aviso += t => _ui.BeginInvoke(() => Anotar(t, "motor"));
+        Iphone.Latencia += ms => _ui.BeginInvoke(() => AlLatencia(ms));
+        Iphone.Agotado += () => _ui.BeginInvoke(() =>
+        {
+            _pausado = true; _abrirPendiente = false;
+            Fase = "pausado";
+            Estado = "En pausa · revisa el cable y pulsa Reanudar";
+            Avisar(nameof(Pausado)); Avisar(nameof(TextoPausa)); Avisar(nameof(EnSesion)); Avisar(nameof(TextoBotonInicio));
+        });
+        Android.Salida += t => _ui.BeginInvoke(() => Anotar(t, "android"));
+        Android.Fps += f => _ui.BeginInvoke(() => { Fps = f + " fps"; if (!EsIphone) Agregar(f); });
+        Android.SesionTerminada += () => _ui.BeginInvoke(() => { Fase = "detenido"; Estado = "Sesión de Android cerrada"; Fps = "—"; });
+        CargarMapeador();
+    }
+
+    // ------------------------------------------------------------------ Propiedades enlazables
+    public Perfil Perfil { get => _perfil; set { if (value != null && Set(ref _perfil, value)) { Config.PerfilActivo = value.Nombre; Avisar(nameof(Comando)); } } }
+    public string Estado { get => _estado; set => Set(ref _estado, value); }
+    public string Fase { get => _fase; set { if (Set(ref _fase, value)) { Avisar(nameof(EnSesion)); Avisar(nameof(TextoBotonInicio)); } } }
+    /// <summary>Hay imagen en pantalla o se está esperando para mostrarla.</summary>
+    public bool EnSesion => (_juego?.Abierta ?? false) || _abrirPendiente;
+    public string TextoBotonInicio => EnSesion ? "CERRAR IMAGEN" : "VER MI IPHONE";
+    public SesionJuego Juego => _juego ??= CrearJuego();
+    public bool Pausado => _pausado;
+    public string TextoPausa => _pausado ? "Reanudar" : "Pausar";
+    public int PuertoVideo => _puertoVideo;
+    public string ComandoIphone => Transmision.Comando(_puertoVideo, Perfil);
+    public string Dispositivo { get => _dispositivo; set => Set(ref _dispositivo, value); }
+    public string Resolucion { get => _resolucion; set => Set(ref _resolucion, value); }
+    public string Latencia { get => _latencia; set => Set(ref _latencia, value); }
+    public double LatenciaMs { get => _latenciaMs; set => Set(ref _latenciaMs, value); }
+    public string Fps { get => _fps; set => Set(ref _fps, value); }
+    public string Bateria { get => _bateria; set => Set(ref _bateria, value); }
+    public int NoLeidos { get => _noLeidos; set => Set(ref _noLeidos, value); }
+    public int Progreso { get => _progreso; set => Set(ref _progreso, value); }
+    public string ResolucionAndroid { get => _resolucionAndroid; set => Set(ref _resolucionAndroid, value); }
+    public string DpiAndroid { get => _dpiAndroid; set => Set(ref _dpiAndroid, value); }
+    public string AvisoMapeador { get => _avisoMapeador; set => Set(ref _avisoMapeador, value); }
+    public IReadOnlyList<double> Serie => _serie;
+    public string Comando => Android.Comando(Perfil, Config);
+    public bool EsIphone => Config.Plataforma == "iphone";
+
+    public string RutaPython => Rutas.Python;
+    public string RutaScrcpy => Rutas.Scrcpy ?? "No encontrado";
+    public string RutaAdb => Rutas.Adb ?? "No encontrado";
+    public string RutaRaiz => Rutas.Raiz;
+    public string RutaDatos => Almacen.Carpeta;
+    public string VersionCorta => "V " + (typeof(Controlador).Assembly.GetName().Version?.ToString(3) ?? "0.0.3");
+    public string Version => "Ryses " + VersionCorta;
+
+    public event Action? SerieCambio;
+
+    public void CambiarPlataforma(string p)
+    {
+        Config.Plataforma = p;
+        _serie.Clear();
+        SerieCambio?.Invoke();
+        Avisar(nameof(EsIphone)); Avisar(nameof(Metrica)); Avisar(nameof(MetricaUnidad)); Avisar(nameof(MetricaTitulo));
+        Guardar();
+    }
+
+    public void RefrescarComando() => Avisar(nameof(Comando));
+
+    // ------------------------------------------------------------------ Sesión
+    public void Alternar()
+    {
+        if (EnSesion) _ = Detener(); else Iniciar();
+    }
+
+    private SesionJuego CrearJuego()
+    {
+        var j = new SesionJuego(this);
+        j.Cambio += () =>
+        {
+            Avisar(nameof(EnSesion)); Avisar(nameof(TextoBotonInicio));
+            if (j.Abierta) Fase = "transmitiendo";
+            else if (Fase == "transmitiendo") { Fase = Iphone.Conectado ? "conectado" : "detenido"; Fps = "—"; Estado = Iphone.Conectado ? "Conectado · listo para ver" : "Detenido"; }
+        };
+        return j;
+    }
+
+    /// <summary>
+    /// Arranca el puente apenas se abre Ryses (el iPhone queda siempre enchufado): así, al pulsar
+    /// INICIAR la imagen aparece al instante, igual que en LyXel.
+    /// </summary>
+    public void Precalentar()
+    {
+        if (Config.ConectarAlAbrir && !Iphone.EnMarcha && !_pausado) ConectarMotor();
+    }
+
+    /// <summary>
+    /// PAUSA: cierra la imagen y apaga el puente por completo, sin reintentos en segundo plano.
+    /// Nada vuelve a conectarse hasta pulsar Reanudar (o "Ver mi iPhone").
+    /// </summary>
+    public async Task AlternarPausa()
+    {
+        if (_pausado)
+        {
+            _pausado = false;
+            Avisar(nameof(Pausado)); Avisar(nameof(TextoPausa));
+            Anotar("Reanudado", "info");
+            ConectarMotor();
+            return;
+        }
+        _pausado = true;
+        _abrirPendiente = false;
+        _juego?.Cerrar();
+        await Iphone.DetenerAsync();
+        _puertoVideo = 0;
+        Fase = "pausado";
+        Estado = "En pausa · no se está usando el iPhone";
+        Latencia = "—"; Fps = "—";
+        Anotar("En pausa: Ryses dejó de conectarse al iPhone", "info");
+        Avisar(nameof(Pausado)); Avisar(nameof(TextoPausa)); Avisar(nameof(EnSesion)); Avisar(nameof(TextoBotonInicio));
+    }
+
+    private void ConectarMotor()
+    {
+        foreach (var p in Pasos) { p.Estado = "pendiente"; p.Detalle = ""; }
+        Progreso = 0;
+        _puertoVideo = 0;
+        _inicioConexion = _ultimoPaso = DateTime.Now;
+        _muestras.Clear();
+        RegistrarTiempo("INICIO conexión (modo " + Config.VideoIphone + ")");
+        Fase = "conectando";
+        Estado = "Preparando el iPhone…";
+        Iphone.Registros = Config.RegistrosDetallados;
+        Iphone.Iniciar(Config.VideoIphone);
+    }
+
+    public void Iniciar()
+    {
+        Guardar();
+        if (_pausado) { _pausado = false; Avisar(nameof(Pausado)); Avisar(nameof(TextoPausa)); }
+        if (Juego.Abierta) return;
+        if (_puertoVideo > 0 && Iphone.EnMarcha)
+        {
+            AbrirImagen();
+            return;
+        }
+        _abrirPendiente = true;
+        Avisar(nameof(EnSesion)); Avisar(nameof(TextoBotonInicio));
+        if (!Iphone.EnMarcha) ConectarMotor();
+        else Estado = "Esperando la imagen del iPhone…";
+    }
+
+    private void AbrirImagen()
+    {
+        _abrirPendiente = false;
+        RegistrarTiempo("ABRIR imagen");
+        _ultimoCuadro = DateTime.Now;   // margen para que lleguen los primeros cuadros
+        IniciarVigia();
+        if (!Juego.Abrir(_puertoVideo)) { Fase = "error"; Estado = "No se pudo abrir la imagen"; }
+        else Estado = "Transmitiendo";
+        Avisar(nameof(EnSesion)); Avisar(nameof(TextoBotonInicio));
+    }
+
+    /// <summary>Cierra la imagen. El puente sigue listo para volver a abrirla al instante.</summary>
+    public Task Detener()
+    {
+        _abrirPendiente = false;
+        if (_juego?.Abierta == true) _juego.Cerrar();
+        Fase = Iphone.Conectado ? "conectado" : (Iphone.EnMarcha ? "conectando" : "detenido");
+        Estado = Iphone.Conectado ? "Conectado · listo para ver" : "Detenido";
+        Fps = "—";
+        Avisar(nameof(EnSesion)); Avisar(nameof(TextoBotonInicio));
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Si la imagen está abierta pero el iPhone deja de mandar cuadros (otra conexión se quedó con
+    /// el video, el iPhone se bloqueó…), se pide al puente que reconecte y la imagen se reabre sola.
+    /// </summary>
+    private void IniciarVigia()
+    {
+        if (_vigia != null) return;
+        _vigia = new DispatcherTimer(DispatcherPriority.Background, _ui) { Interval = TimeSpan.FromSeconds(2) };
+        _vigia.Tick += (_, _) =>
+        {
+            if (_juego?.Abierta != true || _pausado) return;
+            var ahora = DateTime.Now;
+            // Un iPhone con la pantalla quieta manda pocos cuadros: solo se actúa tras 15 s sin ninguno
+            if (ahora - _ultimoCuadro < TimeSpan.FromSeconds(15) || ahora - _ultimaRecuperacion < TimeSpan.FromSeconds(30)) return;
+            _recuperaciones.RemoveAll(t => ahora - t > TimeSpan.FromMinutes(5));
+            if (_recuperaciones.Count >= 2)
+            {
+                _ultimaRecuperacion = ahora;
+                Anotar("La imagen sigue sin llegar. Usa Reconectar o Pausar si no estás usando el iPhone.", "aviso");
+                return;
+            }
+            _recuperaciones.Add(ahora);
+            _ultimaRecuperacion = ahora;
+            Anotar("El iPhone dejó de mandar imagen; reconectando…", "aviso");
+            Fps = "—";
+            _juego.Cerrar();
+            _abrirPendiente = true;
+            _puertoVideo = 0;
+            Estado = "Reconectando la imagen…";
+            if (Iphone.EnMarcha) _ = Iphone.ReiniciarAsync(); else ConectarMotor();
+            Avisar(nameof(EnSesion)); Avisar(nameof(TextoBotonInicio));
+        };
+        _vigia.Start();
+    }
+
+    /// <summary>Apaga todo (al cerrar Ryses).</summary>
+    public void Apagar()
+    {
+        _abrirPendiente = false;
+        _juego?.Cerrar();
+        Iphone.DetenerYa();
+    }
+
+    public async Task ReiniciarMotor()
+    {
+        if (_pausado) { _pausado = false; Avisar(nameof(Pausado)); Avisar(nameof(TextoPausa)); }
+        _juego?.Cerrar();
+        await Iphone.DetenerAsync();
+        _abrirPendiente = true;
+        ConectarMotor();
+    }
+
+    public void Reintentar()
+    {
+        if (Iphone.EnMarcha) { Iphone.Enviar("r"); Anotar("Reintento solicitado", "motor"); }
+        else Iniciar();
+    }
+
+    /// <summary>Tiempos de cada paso de conexión en %LOCALAPPDATA%\Ryses\registros\conexion_AAAAMMDD.log.</summary>
+    private void RegistrarTiempo(string que)
+    {
+        try
+        {
+            var ahora = DateTime.Now;
+            var dir = Path.Combine(Almacen.Carpeta, "registros");
+            Directory.CreateDirectory(dir);
+            File.AppendAllText(Path.Combine(dir, $"conexion_{ahora:yyyyMMdd}.log"),
+                $"{ahora:HH:mm:ss.fff}  +{(ahora - _ultimoPaso).TotalMilliseconds,6:F0} ms  (total {(ahora - _inicioConexion).TotalSeconds,5:F1} s)  {que}{Environment.NewLine}");
+            _ultimoPaso = ahora;
+        }
+        catch { }
+    }
+
+    public void MarcarImagen() => RegistrarTiempo("IMAGEN en pantalla");
+
+    public void AlFps(int f)
+    {
+        if (f > 0) _ultimoCuadro = DateTime.Now;
+        Fps = f + " fps";
+        _juego?.RefrescarBarra();
+    }
+
+    public void CambiarModoIphone(string modo)
+    {
+        Config.VideoIphone = modo;
+        Iphone.CambiarModo(modo);
+        Guardar();
+    }
+
+    public void BotonTelefono(string nombre)
+    {
+        if (EsIphone)
+        {
+            if (!Iphone.Enviar("b " + nombre)) Anotar("Conecta el iPhone para usar los botones", "aviso");
+            return;
+        }
+        var codigo = nombre switch { "inicio" => 3, "vol_mas" => 24, "vol_menos" => 25, _ => 0 };
+        if (codigo == 0) return;
+        var s = string.IsNullOrEmpty(Config.Serial) ? "" : $"-s {Config.Serial} ";
+        _ = Android.AdbAsync(s + $"shell input keyevent {codigo}", 5000);
+    }
+
+    public void Captura()
+    {
+        Directory.CreateDirectory(Almacen.CarpetaCapturas);
+        var ruta = Path.Combine(Almacen.CarpetaCapturas, $"ryses_{DateTime.Now:yyyyMMdd_HHmmss}.png");
+        if (EsIphone)
+        {
+            if (Iphone.Enviar("g " + ruta)) Anotar("Captura guardada en " + ruta, "info");
+            else Anotar("Conecta el iPhone para hacer capturas", "aviso");
+        }
+        else _ = CapturaAndroid(ruta);
+    }
+
+    private async Task CapturaAndroid(string ruta)
+    {
+        var tmp = "/sdcard/ryses_captura.png";
+        var s = string.IsNullOrEmpty(Config.Serial) ? "" : $"-s {Config.Serial} ";
+        await Android.AdbAsync(s + $"shell screencap -p {tmp}");
+        var (c, _) = await Android.AdbAsync(s + $"pull {tmp} \"{ruta}\"");
+        Anotar(c == 0 ? "Captura guardada en " + ruta : "No se pudo hacer la captura", c == 0 ? "info" : "aviso");
+    }
+
+    public void Toque(int dedo, bool abajo, double x, double y) =>
+        Iphone.Enviar(FormattableString.Invariant($"t {dedo} {(abajo ? 1 : 0)} {x:F4} {y:F4}"));
+
+    // ------------------------------------------------------------------ Eventos del motor
+    private void AlEvento(EventoMotor ev)
+    {
+        switch (ev.Tipo)
+        {
+            case "hola":
+                Anotar("Motor en línea", "motor");
+                break;
+            case "paso":
+                RegistrarTiempo($"{ev["codigo"]} {ev["estado"]}");
+                var paso = Pasos.FirstOrDefault(p => p.Codigo == ev["codigo"]);
+                if (paso != null)
+                {
+                    paso.Estado = ev["estado"] ?? "esperando";
+                    paso.Detalle = ev["detalle"] ?? "";
+                }
+                Progreso = (int)Math.Round(100.0 * Pasos.Count(p => p.Estado == "ok") / Pasos.Count);
+                if (paso != null && paso.Estado != "ok")
+                    Estado = string.IsNullOrEmpty(paso.Detalle) ? paso.Nombre + "…" : paso.Detalle;
+                break;
+            case "listo":
+                RegistrarTiempo("LISTO " + ev["modelo"]);
+                foreach (var p in Pasos) p.Estado = "ok";
+                Progreso = 100;
+                if (Fase != "transmitiendo") Fase = "conectado";
+                if (int.TryParse(ev["ancho"], out var anc) && anc > 0) Juego.Ancho = anc;
+                if (int.TryParse(ev["alto"], out var alt) && alt > 0) Juego.Alto = alt;
+                if (int.TryParse(ev["grados"], out var gr)) Juego.Grados = gr;
+                if (ev["modelo"] is { } m) Dispositivo = $"{m} · iOS {ev["ios"]}";
+                if (ev["ancho"] is { } an && an != "0") Resolucion = $"{an}×{ev["alto"]}";
+                Estado = "Conectado";
+                Anotar($"Listo · {Dispositivo} {Resolucion}", "ok");
+                break;
+            case "video":
+                if (int.TryParse(ev["puerto"], out var puerto) && puerto > 0)
+                {
+                    var cambio = puerto != _puertoVideo;
+                    _puertoVideo = puerto;
+                    RegistrarTiempo("VIDEO puerto " + puerto);
+                    Avisar(nameof(ComandoIphone));
+                    Anotar("Imagen lista en el puerto " + puerto, "motor");
+                    if (Juego.Abierta && cambio) { Juego.Cerrar(); AbrirImagen(); }
+                    else if (_abrirPendiente || (Config.AbrirImagenAlConectar && !Juego.Abierta)) AbrirImagen();
+                    else Estado = "Conectado · pulsa «Ver mi iPhone»";
+                }
+                break;
+            case "video_estado":
+            case "video_aviso":
+                Anotar(ev["detalle"] ?? "Aviso de video", "aviso");
+                break;
+            case "orientacion":
+                if (int.TryParse(ev["grados"], out var g2)) Juego.Grados = g2;
+                Anotar("Orientación: " + ev["grados"] + "°", "info");
+                break;
+            case "desconectado":
+            case "error":
+                if (_pausado) break;
+                _puertoVideo = 0;
+                if (_juego?.Abierta == true) { _juego.Cerrar(); _abrirPendiente = true; }
+                Fase = "conectando";
+                Estado = "Reconectando…";
+                Anotar((ev["detalle"] ?? ev.Tipo), "aviso");
+                break;
+            case "fin":
+                if (_pausado) break;
+                Fase = "detenido";
+                Estado = "Motor detenido";
+                break;
+        }
+    }
+
+    private void AlLatencia(double ms)
+    {
+        // Mediana de las últimas 5 medidas: un pico suelto (Python ocupado un instante) no ensucia el número
+        if (Fase is "conectando" or "pausado") return;
+        _muestras.Add(ms);
+        if (_muestras.Count > 5) _muestras.RemoveAt(0);
+        ms = _muestras.OrderBy(x => x).ElementAt(_muestras.Count / 2);
+        LatenciaMs = ms;
+        Latencia = ms < 1 ? "<1 ms" : $"{ms:F0} ms";
+        Agregar(ms);
+        _juego?.RefrescarBarra();
+    }
+
+    private void Agregar(double v)
+    {
+        _serie.Add(v);
+        if (_serie.Count > 40) _serie.RemoveAt(0);
+        Avisar(nameof(Metrica));
+        SerieCambio?.Invoke();
+    }
+
+    /// <summary>Número grande de Inicio: latencia del control (iPhone) o FPS (Android).</summary>
+    public string Metrica => _serie.Count == 0 ? "—" : (EsIphone ? _serie[^1].ToString("F0") : _serie[^1].ToString("F0"));
+    public string MetricaUnidad => EsIphone ? "ms" : "fps";
+    public string MetricaTitulo => EsIphone ? "Latencia del control" : "Cuadros por segundo";
+
+    public void Anotar(string texto, string tipo)
+    {
+        if (string.IsNullOrWhiteSpace(texto)) return;
+        Registros.Insert(0, new Registro(DateTime.Now.ToString("HH:mm:ss"), texto.Length > 160 ? texto[..160] + "…" : texto, tipo));
+        while (Registros.Count > 200) Registros.RemoveAt(Registros.Count - 1);
+        if (tipo is "aviso" or "ok") NoLeidos++;
+    }
+
+    // ------------------------------------------------------------------ Android
+    public async Task DetectarDispositivos()
+    {
+        Dispositivos.Clear();
+        foreach (var d in await Android.DispositivosAsync()) Dispositivos.Add(d);
+        Anotar(Dispositivos.Count == 0 ? "No hay dispositivos Android conectados" : $"{Dispositivos.Count} dispositivo(s) detectado(s)", "info");
+        if (Dispositivos.Count > 0 && string.IsNullOrEmpty(Config.Serial)) Config.Serial = Dispositivos[0].Serial;
+        if (Dispositivos.FirstOrDefault(d => d.Serial == Config.Serial) is { } sel) Dispositivo = sel.Titulo;
+    }
+
+    public async Task ActualizarBateria()
+    {
+        var b = await Android.BateriaAsync(Config.Serial);
+        Bateria = b is { } n ? n + " %" : "";
+    }
+
+    public async Task DetectarIp()
+    {
+        var ip = await Android.DetectarIpAsync(Config.Serial);
+        if (ip != null) { Config.WifiIp = ip; Anotar("IP del teléfono: " + ip, "info"); }
+        else Anotar("No se pudo detectar la IP; activa el Wi-Fi del teléfono", "aviso");
+    }
+
+    public async Task ConectarWifi()
+    {
+        if (string.IsNullOrEmpty(Config.WifiIp)) await DetectarIp();
+        if (string.IsNullOrEmpty(Config.WifiIp)) return;
+        await Android.HabilitarPuertoAsync(Config.Serial, Config.WifiPuerto);
+        await Task.Delay(1200);
+        if (await Android.ConectarWifiAsync(Config.WifiIp, Config.WifiPuerto))
+        {
+            Config.Serial = $"{Config.WifiIp}:{Config.WifiPuerto}";
+            Anotar($"Conectado por Wi-Fi a {Config.Serial}. Ya puedes quitar el cable.", "ok");
+            await DetectarDispositivos();
+        }
+        else Anotar("No se pudo alcanzar el teléfono por Wi-Fi", "aviso");
+        Guardar();
+    }
+
+    public async Task LeerPantallaAndroid()
+    {
+        ResolucionAndroid = Limpio(await Android.ResolucionAsync(Config.Serial));
+        DpiAndroid = Limpio(await Android.DpiAsync(Config.Serial));
+    }
+
+    private static string Limpio(string t) => string.Join(" · ", t.Split('\n').Select(x => x.Trim()).Where(x => x.Length > 0));
+
+    public async Task DetectarCodificadores()
+    {
+        Codificadores.Clear();
+        foreach (var c in await Android.CodificadoresAsync(Config.Serial)) Codificadores.Add(c);
+        Anotar(Codificadores.Count == 0 ? "Codificadores no detectados" : $"{Codificadores.Count} codificadores detectados", "info");
+    }
+
+    // ------------------------------------------------------------------ Perfiles
+    public void NuevoPerfil(string nombre, bool desdeCero)
+    {
+        nombre = NombreLibre(nombre);
+        var p = desdeCero ? new Perfil { Nombre = nombre, Modificado = DateTime.Now.ToString("yyyy-MM-dd HH:mm") } : Perfil.Clonar(nombre);
+        Perfiles.Add(p);
+        Perfil = p;
+        Guardar();
+        Anotar("Perfil creado: " + nombre, "ok");
+    }
+
+    public void EliminarPerfil(Perfil p)
+    {
+        if (Perfiles.Count <= 1) return;
+        var i = Perfiles.IndexOf(p);
+        Perfiles.Remove(p);
+        if (ReferenceEquals(Perfil, p)) Perfil = Perfiles[Math.Clamp(i - 1, 0, Perfiles.Count - 1)];
+        Guardar();
+    }
+
+    public void RestaurarOficiales()
+    {
+        foreach (var o in Almacen.PerfilesOficiales())
+        {
+            var actual = Perfiles.FirstOrDefault(p => p.Nombre == o.Nombre);
+            if (actual != null) Perfiles[Perfiles.IndexOf(actual)] = o; else Perfiles.Insert(0, o);
+        }
+        Perfil = Perfiles.FirstOrDefault(p => p.Nombre == Config.PerfilActivo) ?? Perfiles[0];
+        Guardar();
+        Anotar("Perfiles oficiales restaurados", "ok");
+    }
+
+    public void Importar(string ruta)
+    {
+        try
+        {
+            var p = Almacen.ImportarPerfil(ruta);
+            if (p == null) return;
+            p.Nombre = NombreLibre(p.Nombre);
+            p.Oficial = false;
+            Perfiles.Add(p);
+            Perfil = p;
+            Guardar();
+            Anotar("Perfil importado: " + p.Nombre, "ok");
+        }
+        catch (Exception ex) { Anotar("Error al importar: " + ex.Message, "aviso"); }
+    }
+
+    public string NombreLibre(string nombre)
+    {
+        nombre = string.IsNullOrWhiteSpace(nombre) ? "Perfil" : nombre.Trim();
+        var final = nombre; var n = 2;
+        while (Perfiles.Any(p => p.Nombre.Equals(final, StringComparison.OrdinalIgnoreCase))) final = $"{nombre} ({n++})";
+        return final;
+    }
+
+    public void Guardar()
+    {
+        Perfil.Modificado = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+        try { Almacen.Guardar(Config, Perfiles); } catch (Exception ex) { Anotar("No se pudo guardar: " + ex.Message, "aviso"); }
+        RefrescarComando();
+    }
+
+    // ------------------------------------------------------------------ Mapeador
+    public void CargarMapeador()
+    {
+        PerfilesMapeador.Clear();
+        foreach (var carpeta in new[] { Rutas.CarpetaMapeosRyses, Rutas.CarpetaMapeadorIphone })
+            if (Directory.Exists(carpeta))
+                foreach (var f in Directory.GetFiles(carpeta, "*.json"))
+                {
+                    var n = Path.GetFileNameWithoutExtension(f);
+                    if (!PerfilesMapeador.Contains(n)) PerfilesMapeador.Add(n);
+                }
+        AvisoMapeador = PerfilesMapeador.Count == 0
+            ? "No hay perfiles de mapeo todavía."
+            : $"{PerfilesMapeador.Count} perfiles de mapeo encontrados (compatibles con LyXel).";
+    }
+
+    /// <summary>Importa una configuración de BlueStacks (.cfg) o un perfil de LyXel/Ryses (.json) y lo deja elegido.</summary>
+    public string? ImportarMapeo(string ruta)
+    {
+        try
+        {
+            var r = ImportadorMapeo.Importar(ruta);
+            var nombre = NombreMapeoLibre(Path.GetFileNameWithoutExtension(ruta));
+            r.Perfil.Nombre = nombre;
+            r.Perfil.Guardar(Path.Combine(Rutas.CarpetaMapeosRyses, nombre + ".json"));
+            Config.MapeadorPerfilIphone = nombre;
+            Guardar();
+            CargarMapeador();
+            Anotar($"Importado «{nombre}»: {r.Controles} controles" + (r.Omitidos > 0 ? $" ({r.Omitidos} sin equivalente)" : "") + " · " + r.Detalle, "ok");
+            if (_juego?.Abierta == true && !_juego.Editando) _juego.RecargarPerfil();
+            return nombre;
+        }
+        catch (Exception ex)
+        {
+            Anotar("No se pudo importar: " + ex.Message, "error");
+            return null;
+        }
+    }
+
+    /// <summary>Nombre válido para archivo.</summary>
+    public static string NombreArchivo(string nombre)
+    {
+        var n = string.Concat((nombre ?? "").Split(Path.GetInvalidFileNameChars())).Trim();
+        return n.Length == 0 ? "Mi mapeo" : n;
+    }
+
+    /// <summary>Nombre de perfil que no existe todavía (ni en Ryses ni en LyXel).</summary>
+    public static string NombreMapeoLibre(string nombre)
+    {
+        var b = NombreArchivo(nombre);
+        var n = b;
+        for (var i = 2; Rutas.ArchivoMapeo(n) != null; i++) n = $"{b} {i}";
+        return n;
+    }
+
+    // ------------------------------------------------------------------ Utilidades
+    public static void Abrir(string ruta)
+    {
+        try { Process.Start(new ProcessStartInfo(ruta) { UseShellExecute = true }); } catch { }
+    }
+
+    public void AbrirRegistros()
+    {
+        var c = Directory.Exists(Rutas.CarpetaRegistrosIphone) ? Rutas.CarpetaRegistrosIphone : Almacen.Carpeta;
+        Directory.CreateDirectory(c);
+        Abrir(c);
+    }
+
+    public void LimpiarRegistros()
+    {
+        Registros.Clear();
+        NoLeidos = 0;
+        try
+        {
+            if (Directory.Exists(Rutas.CarpetaRegistrosIphone))
+                foreach (var f in Directory.GetFiles(Rutas.CarpetaRegistrosIphone, "*.log").OrderByDescending(f => f).Skip(3)) File.Delete(f);
+        }
+        catch { }
+        Anotar("Registros limpiados (se conservan los 3 más recientes)", "info");
+    }
+
+    public string PrepararRegistrosParaEnviar()
+    {
+        var destino = Path.Combine(Almacen.Carpeta, $"registros_{DateTime.Now:yyyyMMdd_HHmmss}.zip");
+        Directory.CreateDirectory(Almacen.Carpeta);
+        var tmp = Path.Combine(Path.GetTempPath(), "ryses_registros_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tmp);
+        File.WriteAllLines(Path.Combine(tmp, "ryses_eventos.txt"), Registros.Reverse().Select(r => $"{r.Hora} [{r.Tipo}] {r.Texto}"));
+        if (Directory.Exists(Rutas.CarpetaRegistrosIphone))
+            foreach (var f in Directory.GetFiles(Rutas.CarpetaRegistrosIphone, "*.log").OrderByDescending(f => f).Take(3))
+                File.Copy(f, Path.Combine(tmp, Path.GetFileName(f)), true);
+        System.IO.Compression.ZipFile.CreateFromDirectory(tmp, destino);
+        try { Directory.Delete(tmp, true); } catch { }
+        Anotar("Registros listos para enviar: " + destino, "ok");
+        return destino;
+    }
+}

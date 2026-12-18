@@ -1,0 +1,74 @@
+<UserControl x:Class="Ryses.App.Vistas.PerfilesVista"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Ryses.App">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="5*"/>
+            <ColumnDefinition Width="4*"/>
+        </Grid.ColumnDefinitions>
+        <Border Style="{StaticResource Tarjeta}" Tag="tarjeta" VerticalAlignment="Top">
+            <StackPanel>
+                <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Perfiles guardados" local:Ui.Ico="{StaticResource I.Capas}" local:Ui.Desc="Toca un perfil para usarlo · los cambios se guardan solos"/>
+                <ListBox x:Name="Lista" Style="{StaticResource Lista}" ItemContainerStyle="{StaticResource Fila}" ItemsSource="{Binding Perfiles}"
+                         SelectedItem="{Binding Perfil}" MaxHeight="420">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="Ins" Width="34" Height="24" CornerRadius="7" Background="{StaticResource Negro}" Margin="0,0,10,0">
+                                    <TextBlock x:Name="Abrev" Text="MIO" FontSize="8.5" FontWeight="Bold" Foreground="{StaticResource OroClaro}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Resumen}" FontSize="11" Opacity="0.7"/>
+                                </StackPanel>
+                            </Grid>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Oficial}" Value="True">
+                                    <Setter TargetName="Abrev" Property="Text" Value="OFI"/>
+                                    <Setter TargetName="Ins" Property="Background" Value="{StaticResource Oro}"/>
+                                    <Setter TargetName="Abrev" Property="Foreground" Value="{StaticResource Negro}"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+        </Border>
+        <StackPanel Grid.Column="1">
+            <Border Style="{StaticResource Tarjeta.Oscura}" Tag="tarjeta">
+                <StackPanel>
+                    <TextBlock Text="{Binding Perfil.Nombre}" Foreground="White" FontSize="18" FontWeight="Bold"/>
+                    <TextBlock Foreground="#B3FFFFFF" FontSize="11" Margin="0,3,0,14"><Run Text="Última modificación: "/><Run Text="{Binding Perfil.Modificado, Mode=OneWay}"/></TextBlock>
+                    <UniformGrid Columns="2">
+                        <TextBlock Foreground="#99FFFFFF" FontSize="11" Margin="0,3"><Run Text="FPS  "/><Run Text="{Binding Perfil.Fps, Mode=OneWay}" Foreground="White"/></TextBlock>
+                        <TextBlock Foreground="#99FFFFFF" FontSize="11" Margin="0,3"><Run Text="Bitrate  "/><Run Text="{Binding Perfil.Bitrate, Mode=OneWay}" Foreground="White"/><Run Text=" Mb" Foreground="White"/></TextBlock>
+                        <TextBlock Foreground="#99FFFFFF" FontSize="11" Margin="0,3"><Run Text="Códec  "/><Run Text="{Binding Perfil.VideoCodec, Mode=OneWay}" Foreground="White"/></TextBlock>
+                        <TextBlock Foreground="#99FFFFFF" FontSize="11" Margin="0,3"><Run Text="Max size  "/><Run Text="{Binding Perfil.MaxSize, Mode=OneWay}" Foreground="White"/></TextBlock>
+                        <TextBlock Foreground="#99FFFFFF" FontSize="11" Margin="0,3"><Run Text="Teclado  "/><Run Text="{Binding Perfil.Teclado, Mode=OneWay}" Foreground="White"/></TextBlock>
+                        <TextBlock Foreground="#99FFFFFF" FontSize="11" Margin="0,3"><Run Text="Mouse  "/><Run Text="{Binding Perfil.Mouse, Mode=OneWay}" Foreground="White"/></TextBlock>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
+                <StackPanel>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Acciones" local:Ui.Ico="{StaticResource I.Ajuste}"/>
+                    <TextBox x:Name="Nombre" Style="{StaticResource Caja}" Text="Mi perfil" Margin="0,0,0,10"/>
+                    <WrapPanel>
+                        <Button Style="{StaticResource Boton}" Content="Nuevo desde actual" local:Ui.Ico="{StaticResource I.Mas}" Margin="0,0,8,8" Click="Nuevo_Click"/>
+                        <Button Style="{StaticResource Boton.Sec}" Content="Desde cero" Margin="0,0,8,8" Click="Cero_Click"/>
+                        <Button Style="{StaticResource Boton.Sec}" Content="Duplicar" local:Ui.Ico="{StaticResource I.Copiar}" Margin="0,0,8,8" Click="Duplicar_Click"/>
+                        <Button Style="{StaticResource Boton.Sec}" Content="Importar" local:Ui.Ico="{StaticResource I.Subir}" Margin="0,0,8,8" Click="Importar_Click"/>
+                        <Button Style="{StaticResource Boton.Sec}" Content="Exportar" local:Ui.Ico="{StaticResource I.Descarga}" Margin="0,0,8,8" Click="Exportar_Click"/>
+                        <Button Style="{StaticResource Boton.Sec}" Content="Restaurar oficiales" local:Ui.Ico="{StaticResource I.Recargar}" Margin="0,0,8,8" Click="Restaurar_Click"/>
+                        <Button Style="{StaticResource Boton.Oscuro}" Content="Eliminar" local:Ui.Ico="{StaticResource I.Basura}" Margin="0,0,8,8" Click="Eliminar_Click"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+</UserControl>
