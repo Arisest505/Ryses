@@ -21,6 +21,7 @@ public class Config : Observable
     private double _sensibilidadMapeo = 1.0;
     private string _fondo = "acrilico";
     private int _opacidadFondo = 30;
+    private bool _barraExpandida;
 
     public string Plataforma { get => _plataforma; set => Set(ref _plataforma, value); }
     public string VideoIphone { get => _videoIphone; set => Set(ref _videoIphone, value); }
@@ -45,5 +46,7 @@ public class Config : Observable
     public string Fondo { get => _fondo; set => Set(ref _fondo, value == "claro" ? "claro" : "acrilico"); }
     /// <summary>Opacidad del velo claro sobre el blur: 0 = totalmente transparente (solo blur), 100 = blanco sólido.</summary>
     public int OpacidadFondo { get => _opacidadFondo; set => Set(ref _opacidadFondo, Math.Clamp(value, 0, 100)); }
+    /// <summary>Barra lateral de la transmisión: expandida (iconos + nombres) o compacta (solo iconos).</summary>
+    public bool BarraExpandida { get => _barraExpandida; set => Set(ref _barraExpandida, value); }
     public double SensibilidadMapeo { get => _sensibilidadMapeo; set => Set(ref _sensibilidadMapeo, Math.Clamp(value, 0.1, 5)); }
 }

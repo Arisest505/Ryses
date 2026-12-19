@@ -125,7 +125,7 @@ public sealed partial class SesionJuego
         Mapeo.Instalar();
         if (_c.Perfil.SiempreEncima) _encima = true;
         _seguir.Start();
-        _panel.ColocarAlLado(h);
+        _panel.ColocarAlLado(h, _barra.AnchoActualPx);
         _c.Anotar("Imagen del iPhone en pantalla", "ok");
         _c.MarcarImagen();
         RefrescarEstado();
@@ -214,9 +214,14 @@ public sealed partial class SesionJuego
         }
         Mapeo.Imagen = imagen;
         Mapeo.Vigilar();
+        // La barra lateral es parte de la ventana: se ve mientras la imagen esté en pantalla (con o sin foco)
+        // y va pegada a su derecha. Orden: video | barra | panel del editor.
+        var enPantalla = !Win32.IsIconic(h) && Win32.IsWindowVisible(h);
+        _barra?.Seguir(h, enPantalla, visible);
+        var offset = _barra?.AnchoVisiblePx ?? 0;
         if (_editor != null)
         {
-            if (visible) { _editor.Seguir(imagen); _panel?.Seguir(h); }
+            if (visible) { _editor.Seguir(imagen); _panel?.Seguir(h, offset); }
             else { _editor.Hide(); _panel?.Hide(); }
         }
         else
@@ -224,10 +229,6 @@ public sealed partial class SesionJuego
             _capa?.Seguir(imagen, visible);
             _panel?.Hide();
         }
-        var offset = 0;
-        if (visible && _panel != null && _panel.IsVisible && Win32.GetWindowRect(_panel.Hwnd, out var pr))
-            offset = pr.Ancho + 4;
-        _barra?.Seguir(h, visible, offset);   // siempre a la derecha: video | panel | barra
         if (_encima) Win32.SetWindowPos(h, Win32.HWND_TOPMOST, 0, 0, 0, 0, Win32.SWP_NOMOVE | Win32.SWP_NOSIZE | Win32.SWP_NOACTIVATE);
     }
 
@@ -237,7 +238,14 @@ public sealed partial class SesionJuego
         RefrescarBarra();
     }
 
-    public void RefrescarBarra() => _barra?.Estado(_c.Latencia, _c.Fps, Mapeo.Activo, _c.Config.VerMarcas, _encima, Canal.Conectado, Editando, _c.Config.OpacidadMarcas);
+    public void RefrescarBarra() => _barra?.Estado(_c.Latencia, _c.Fps, Mapeo.Activo, _c.Config.VerMarcas, _encima, Canal.Conectado, Editando, _c.Config.OpacidadMarcas, _c.Dispositivo);
+
+    /// <summary>La barra lateral se recuerda expandida (iconos + nombres) o compacta (solo iconos).</summary>
+    public bool BarraExpandida
+    {
+        get => _c.Config.BarraExpandida;
+        set { if (_c.Config.BarraExpandida == value) return; _c.Config.BarraExpandida = value; _c.Guardar(); }
+    }
 
     // ------------------------------------------------------------------ Acciones de la barra
 

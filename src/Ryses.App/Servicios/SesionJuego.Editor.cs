@@ -28,7 +28,7 @@ public sealed partial class SesionJuego
         _capa?.Hide();
         _editor.Show();
         _panel.Show();
-        _panel.ColocarAlLado(Video.Hwnd);
+        _panel.ColocarAlLado(Video.Hwnd, _barra?.AnchoActualPx ?? 0);
         _editor.Seguir(ZonaImagen(Video.Hwnd));
         _editor.Activate();
         _panel.Refrescar();

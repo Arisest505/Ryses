@@ -2,41 +2,297 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:Ryses.App"
+        xmlns:v="clr-namespace:Ryses.App.Ventanas"
+        x:Name="Yo"
         Title="Ryses · controles" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" ShowActivated="False" Topmost="False" ResizeMode="NoResize"
-        SizeToContent="WidthAndHeight" FontFamily="{StaticResource Fuente}" UseLayoutRounding="True">
-    <Border x:Name="Marco" Background="#E60D0D0F" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" CornerRadius="22" Padding="8,12" Margin="8"
-            RenderTransformOrigin="0,0.5">
-        <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
-        <Border.Effect><DropShadowEffect BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.35" Color="#000000"/></Border.Effect>
-        <StackPanel HorizontalAlignment="Center">
-            <!-- Estado -->
-            <Grid Width="42" Height="34" ToolTip="Latencia del control">
-                <Ellipse x:Name="Led" Width="7" Height="7" Fill="{StaticResource Ok}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
-                <TextBlock x:Name="TxLatencia" Text="—" Foreground="{StaticResource OroClaro}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+        Width="224" Height="600" FontFamily="{StaticResource Fuente}" UseLayoutRounding="True">
+    <Window.Resources>
+        <!-- Fila de la barra lateral: cuadrito negro con icono dorado + nombre + atajo.
+             Seleccionada = rectángulo transparente con borde dorado y texto dorado. -->
+        <ControlTemplate x:Key="Plantilla.Fila" TargetType="ButtonBase">
+            <Grid x:Name="Raiz" Height="40" Background="Transparent" RenderTransformOrigin="0,0.5">
+                <Grid.RenderTransform><TranslateTransform/></Grid.RenderTransform>
+                <Border x:Name="Hover" CornerRadius="8" Background="#17C8A24B" Opacity="0"/>
+                <Border x:Name="Sel" CornerRadius="8" BorderBrush="{StaticResource Oro}" BorderThickness="1.3" Opacity="0"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid x:Name="Cuadro" Width="30" Height="30" Margin="9,0,11,0" RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
+                        <Border CornerRadius="8" Background="#000000" BorderBrush="#59C8A24B" BorderThickness="1"/>
+                        <Border x:Name="Aro" CornerRadius="8" BorderBrush="{StaticResource Oro}" BorderThickness="1.2" Opacity="0"/>
+                        <local:Icono x:Name="Ic" Datos="{TemplateBinding local:Ui.Ico}" Trazo="{StaticResource OroClaro}" Tamano="16"/>
+                    </Grid>
+                    <TextBlock x:Name="Txt" Grid.Column="1" VerticalAlignment="Center" FontSize="12.5"
+                               Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
+                               Foreground="#D9FFFFFF" TextTrimming="CharacterEllipsis"
+                               Opacity="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}"/>
+                    <TextBlock x:Name="Atajo" Grid.Column="2" VerticalAlignment="Center" Margin="6,0,10,0" FontSize="10"
+                               Text="{TemplateBinding local:Ui.Desc}" Foreground="#80C8A24B"
+                               Opacity="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}"/>
+                </Grid>
             </Grid>
-            <TextBlock x:Name="TxFps" Text="" Foreground="#99FFFFFF" FontSize="10" HorizontalAlignment="Center" Margin="0,0,0,6" ToolTip="Cuadros por segundo"/>
-            <Rectangle Height="1" Fill="#33C8A24B" Margin="4,2,4,6"/>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Trigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Normal}"/>
+                                <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.X" To="2" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                                <DoubleAnimation Storyboard.TargetName="Aro" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Normal}"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.EnterActions>
+                    <Trigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                                <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.X" To="0" Duration="{StaticResource D.Normal}"/>
+                                <DoubleAnimation Storyboard.TargetName="Aro" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.ExitActions>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Trigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Cuadro" Storyboard.TargetProperty="RenderTransform.ScaleX" To="0.9" Duration="{StaticResource D.Rapida}"/>
+                                <DoubleAnimation Storyboard.TargetName="Cuadro" Storyboard.TargetProperty="RenderTransform.ScaleY" To="0.9" Duration="{StaticResource D.Rapida}"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.EnterActions>
+                    <Trigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Cuadro" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                                <DoubleAnimation Storyboard.TargetName="Cuadro" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.ExitActions>
+                </Trigger>
+                <Trigger Property="ToggleButton.IsChecked" Value="True">
+                    <Trigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Sel" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Lenta}"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.EnterActions>
+                    <Trigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Sel" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Lenta}"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.ExitActions>
+                    <Setter TargetName="Txt" Property="Foreground" Value="{StaticResource OroClaro}"/>
+                    <Setter TargetName="Txt" Property="FontWeight" Value="SemiBold"/>
+                    <Setter TargetName="Atajo" Property="Foreground" Value="{StaticResource OroClaro}"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+        <Style TargetType="Button" x:Key="Fila">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Margin" Value="0,1"/>
+            <Setter Property="Template" Value="{StaticResource Plantilla.Fila}"/>
+        </Style>
+        <Style TargetType="ToggleButton" x:Key="FilaAlterna">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Margin" Value="0,1"/>
+            <Setter Property="Template" Value="{StaticResource Plantilla.Fila}"/>
+        </Style>
 
-            <ToggleButton x:Name="BtnMapeo" Style="{StaticResource Alterna.Juego}" local:Ui.Ico="{StaticResource I.Teclado}" Click="Mapeo_Click"
-                          ToolTip="Mapeador de teclas (F1)"/>
-            <ToggleButton x:Name="BtnEditar" Style="{StaticResource Alterna.Juego}" local:Ui.Ico="{StaticResource I.Lapiz}" Click="Editar_Click"
-                          ToolTip="Editar controles sobre la imagen (mover, tamaño, teclas)"/>
-            <ToggleButton x:Name="BtnMarcas" Style="{StaticResource Alterna.Juego}" local:Ui.Ico="{StaticResource I.Rejilla}" Click="Marcas_Click" MouseWheel="Marcas_Rueda"
-                          ToolTip="Mostrar las teclas sobre la imagen · rueda del mouse: más o menos visibles"/>
-            <Slider x:Name="Deslizador" Width="120" Margin="0,6,0,2" Minimum="0" Maximum="100" SmallChange="5"
-                    Visibility="Collapsed" ValueChanged="Deslizador_Valor"
-                    ToolTip="Visibilidad de los controles: 0 = invisibles, 100 = opacos"/>
-            <Rectangle Height="1" Fill="#33C8A24B" Margin="4,6"/>
-            <Button Style="{StaticResource Boton.Juego}" local:Ui.Ico="{StaticResource I.Boton}" Click="Inicio_Click" ToolTip="Botón de inicio"/>
-            <Button Style="{StaticResource Boton.Juego}" local:Ui.Ico="{StaticResource I.VolMas}" Click="VolMas_Click" ToolTip="Subir volumen"/>
-            <Button Style="{StaticResource Boton.Juego}" local:Ui.Ico="{StaticResource I.VolMenos}" Click="VolMenos_Click" ToolTip="Bajar volumen"/>
-            <Button Style="{StaticResource Boton.Juego}" local:Ui.Ico="{StaticResource I.Captura}" Click="Captura_Click" ToolTip="Captura de pantalla"/>
-            <Rectangle Height="1" Fill="#33C8A24B" Margin="4,6"/>
-            <ToggleButton x:Name="BtnEncima" Style="{StaticResource Alterna.Juego}" local:Ui.Ico="{StaticResource I.Capas}" Click="Encima_Click" ToolTip="Siempre encima"/>
-            <Button Style="{StaticResource Boton.Juego}" local:Ui.Ico="{StaticResource I.Maximizar}" Click="Completa_Click" ToolTip="Pantalla completa (Alt+F)"/>
-            <Button Style="{StaticResource Boton.Juego}" local:Ui.Ico="{StaticResource I.Recargar}" Click="Reabrir_Click" ToolTip="Reabrir la imagen"/>
-            <Button Style="{StaticResource Boton.Juego}" local:Ui.Ico="{StaticResource I.Cerrar}" Click="Cerrar_Click" ToolTip="Cerrar la transmisión"/>
-        </StackPanel>
+        <!-- Título de sección: texto en expandido, línea dorada en compacto -->
+        <Style TargetType="TextBlock" x:Key="Seccion">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#8CC8A24B"/>
+            <Setter Property="Margin" Value="12,12,0,4"/>
+            <Setter Property="Opacity" Value="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}"/>
+        </Style>
+
+        <!-- Deslizador oscuro (pista clara, perilla negra con borde dorado) -->
+        <Style TargetType="Slider" x:Key="DeslizadorOscuro">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="IsMoveToPointEnabled" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid Height="22" Background="Transparent">
+                            <Border Height="3" CornerRadius="1.5" Background="#33FFFFFF" VerticalAlignment="Center"/>
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Height="3" CornerRadius="1.5" Background="{StaticResource Oro}" VerticalAlignment="Center"/>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Grid Width="14" Height="14" Background="Transparent" RenderTransformOrigin="0.5,0.5">
+                                                    <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
+                                                    <Rectangle RadiusX="4" RadiusY="4" Fill="#000000" Stroke="{StaticResource Oro}" StrokeThickness="1.6"/>
+                                                </Grid>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" To="1.25" Duration="{StaticResource D.Normal}"/>
+                                                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" To="1.25" Duration="{StaticResource D.Normal}"/>
+                                                        </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                                                        <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="{StaticResource D.Normal}"/>
+                                                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="{StaticResource D.Normal}"/>
+                                                        </Storyboard></BeginStoryboard></Trigger.ExitActions>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- La barra se pega al borde de la imagen sin separación y tiene su misma altura:
+         lado unido recto, lado libre con esquinas suaves y borde dorado que continúa el marco. -->
+    <Border x:Name="Marco" Width="64" HorizontalAlignment="Left" Background="#F20D0D0F"
+            BorderBrush="{StaticResource Oro}" BorderThickness="0,1,1,1" CornerRadius="0,10,10,0" ClipToBounds="True">
+        <DockPanel x:Name="Cuerpo" Width="224" HorizontalAlignment="Left" LastChildFill="True">
+
+            <!-- Cabecera: marca Ryses + dispositivo; clic = expandir / contraer -->
+            <Button DockPanel.Dock="Top" x:Name="BtnExpandir" Click="Expandir_Click" Cursor="Hand" Focusable="False" Margin="8,8,8,2"
+                    ToolTip="Expandir o contraer la barra">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Raiz" Height="44" Background="Transparent">
+                            <Border x:Name="Hover" CornerRadius="8" Background="#17C8A24B" Opacity="0"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="Logo" Width="32" Height="32" Margin="8,0,10,0" CornerRadius="8" Background="#000000"
+                                        BorderBrush="{StaticResource Oro}" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
+                                    <Border.RenderTransform><RotateTransform/></Border.RenderTransform>
+                                    <Image x:Name="ImgLogo" Source="{Binding Logo, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}" Width="24" Height="24" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Opacity="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}">
+                                    <TextBlock Text="RYSES" FontSize="13" FontWeight="Bold" Foreground="{StaticResource OroClaro}"/>
+                                    <TextBlock Text="{Binding Dispositivo, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}" FontSize="10" Foreground="#99FFFFFF" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                                <local:Icono x:Name="Chevron" Grid.Column="2" Margin="0,0,8,0" Datos="{StaticResource I.Flecha}" Trazo="{StaticResource Oro}" Tamano="14"
+                                             RenderTransformOrigin="0.5,0.5" Opacity="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}">
+                                    <local:Icono.RenderTransform><RotateTransform Angle="180"/></local:Icono.RenderTransform>
+                                </local:Icono>
+                            </Grid>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Normal}"/>
+                                            <DoubleAnimation Storyboard.TargetName="Logo" Storyboard.TargetProperty="RenderTransform.Angle" To="-6" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                                            <DoubleAnimation Storyboard.TargetName="Logo" Storyboard.TargetProperty="RenderTransform.Angle" To="0" Duration="{StaticResource D.Normal}"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+
+            <!-- Estado de la conexión: led + latencia + FPS -->
+            <Grid DockPanel.Dock="Top" Height="44" Margin="8,2,8,4" ToolTip="Latencia del control y cuadros por segundo">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="48"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Width="40" Height="38" HorizontalAlignment="Left" Margin="4,0,0,0" CornerRadius="8" Background="#0AFFFFFF" BorderBrush="#26C8A24B" BorderThickness="1">
+                    <Grid>
+                        <Ellipse x:Name="Led" Width="7" Height="7" Fill="{StaticResource Ok}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,7,0,0">
+                            <Ellipse.Effect><DropShadowEffect x:Name="LedBrillo" BlurRadius="8" ShadowDepth="0" Opacity="0.8" Color="#2E9E6B"/></Ellipse.Effect>
+                        </Ellipse>
+                        <TextBlock x:Name="TxLatencia" Text="—" Foreground="{StaticResource OroClaro}" FontSize="10.5" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,5"/>
+                    </Grid>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="6,0,0,0" Opacity="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}">
+                    <TextBlock x:Name="TxEstado" Text="Control conectado" FontSize="11.5" Foreground="#E6FFFFFF"/>
+                    <TextBlock x:Name="TxFps" Text="" FontSize="10" Foreground="#99FFFFFF"/>
+                </StackPanel>
+            </Grid>
+            <Rectangle DockPanel.Dock="Top" Height="1" Fill="#33C8A24B" Margin="14,2,14,0"/>
+
+            <!-- Acciones: si la ventana es baja se desplaza con la rueda -->
+            <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="0,0,0,8">
+                <StackPanel Margin="8,0">
+                    <TextBlock Text="CONTROLES" Style="{StaticResource Seccion}"/>
+                    <ToggleButton x:Name="BtnMapeo" Style="{StaticResource FilaAlterna}" local:Ui.Ico="{StaticResource I.Teclado}" local:Ui.Desc="F1"
+                                  Content="Mapeador de teclas" Click="Mapeo_Click" ToolTip="Mapeador de teclas (F1)"/>
+                    <ToggleButton x:Name="BtnEditar" Style="{StaticResource FilaAlterna}" local:Ui.Ico="{StaticResource I.Lapiz}"
+                                  Content="Editar controles" Click="Editar_Click" ToolTip="Editar controles sobre la imagen (mover, tamaño, teclas)"/>
+                    <ToggleButton x:Name="BtnMarcas" Style="{StaticResource FilaAlterna}" local:Ui.Ico="{StaticResource I.Rejilla}"
+                                  Content="Marcas en pantalla" Click="Marcas_Click" MouseWheel="Marcas_Rueda"
+                                  ToolTip="Mostrar las teclas sobre la imagen · rueda del mouse: más o menos visibles"/>
+                    <Grid x:Name="ZonaVisibilidad" Margin="12,2,10,4" Opacity="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="36"/>
+                        </Grid.ColumnDefinitions>
+                        <Slider x:Name="Deslizador" Style="{StaticResource DeslizadorOscuro}" Minimum="0" Maximum="100" SmallChange="5" LargeChange="10"
+                                ValueChanged="Deslizador_Valor" ToolTip="Visibilidad de los controles: 0 = invisibles, 100 = opacos"/>
+                        <TextBlock x:Name="TxVisibilidad" Grid.Column="1" Text="60 %" FontSize="10" Foreground="#B3FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <TextBlock Text="IPHONE" Style="{StaticResource Seccion}"/>
+                    <Button Style="{StaticResource Fila}" local:Ui.Ico="{StaticResource I.Boton}" Content="Inicio" Click="Inicio_Click" ToolTip="Botón de inicio"/>
+                    <Button Style="{StaticResource Fila}" local:Ui.Ico="{StaticResource I.VolMas}" Content="Subir volumen" Click="VolMas_Click" ToolTip="Subir volumen"/>
+                    <Button Style="{StaticResource Fila}" local:Ui.Ico="{StaticResource I.VolMenos}" Content="Bajar volumen" Click="VolMenos_Click" ToolTip="Bajar volumen"/>
+                    <Button Style="{StaticResource Fila}" local:Ui.Ico="{StaticResource I.Captura}" Content="Captura" Click="Captura_Click" ToolTip="Captura de pantalla"/>
+
+                    <TextBlock Text="VENTANA" Style="{StaticResource Seccion}"/>
+                    <ToggleButton x:Name="BtnEncima" Style="{StaticResource FilaAlterna}" local:Ui.Ico="{StaticResource I.Capas}"
+                                  Content="Siempre encima" Click="Encima_Click" ToolTip="Siempre encima"/>
+                    <Button Style="{StaticResource Fila}" local:Ui.Ico="{StaticResource I.Maximizar}" local:Ui.Desc="Alt+F"
+                            Content="Pantalla completa" Click="Completa_Click" ToolTip="Pantalla completa (Alt+F)"/>
+                    <Button Style="{StaticResource Fila}" local:Ui.Ico="{StaticResource I.Recargar}" Content="Reabrir imagen" Click="Reabrir_Click" ToolTip="Reabrir la imagen"/>
+                    <Button Style="{StaticResource Fila}" local:Ui.Ico="{StaticResource I.Cerrar}" Content="Cerrar transmisión" Click="Cerrar_Click" ToolTip="Cerrar la transmisión"/>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
     </Border>
 </Window>

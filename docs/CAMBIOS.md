@@ -47,6 +47,15 @@ Formato: `fecha · tipo · descripción · archivo afectado`.
 | 17:25 | `fix` | Cámara como deslizamiento continuo: el dedo recorre toda la imagen y solo se reapoya al llegar al borde (antes un círculo chico lo obligaba a levantarse seguido) | `Servicios/MotorMapeo.cs` |
 | 17:25 | `fix` | La tarjeta de propiedades del editor se desplaza con la rueda cuando no cabe | `Ventanas/EditorMapeo.cs` |
 
+## 2026-12-19 · V 0.0.10 (rama `feature/controls-improvements`)
+
+| Hora | Tipo | Cambio | Archivo |
+|---|---|---|---|
+| 00:10 | `feat` | La barra flotante pasa a ser una barra lateral integrada: pegada al borde derecho de la imagen sin separación, de arriba abajo, y la sigue al instante al moverla | `Ventanas/BarraJuego.xaml`, `Ventanas/BarraJuego.xaml.cs` |
+| 00:10 | `feat` | Barra compacta (solo iconos) o expandida (iconos + nombres + atajos, secciones Controles / iPhone / Ventana); se recuerda en `BarraExpandida` | `Ventanas/BarraJuego.*`, `Modelo/Config.cs` |
+| 00:10 | `fix` | La barra nunca tapa la imagen: maximizada, la imagen ocupa todo menos la franja de la barra; al soltarla junto al borde derecho se corre; en pantalla completa la barra se aparta | `Ventanas/BarraJuego.xaml.cs` |
+| 00:10 | `style` | Sin foco la barra queda justo encima de la imagen (no flota sobre otras apps); esquinas rectas en la ventana del iPhone para unirse sin hueco; panel del editor a continuación de la barra | `Servicios/SesionJuego.cs`, `Servicios/Win32.cs`, `Ventanas/PanelMapeo.cs` |
+
 ## Convención para entradas futuras
 
 ```md
