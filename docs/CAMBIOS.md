@@ -126,3 +126,9 @@ Toda entrada nueva se añade al final de esta tabla.
 | `feat` | Perfiles: nuevo diseño, (i) por perfil con cuándo usarlo y tarjeta «¿Qué es un perfil?» | `Vistas/PerfilesVista.xaml`, `Modelo/Perfil.cs` |
 | `feat` | Opciones extras: notificaciones (activar/desactivar avisos), comportamiento y diagnóstico | `Vistas/ExtrasVista.xaml` |
 | `release` | Paso a **V 0.1.0** y tarjeta «Novedades» en Información | `Ryses.App.csproj`, `Vistas/InfoVista.xaml` |
+
+## 2026-12-19 · V 0.1.1 (PR #2)
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `fix` | El tema elegido ahora llega a todos los botones, buscador, selectores, campos, menú y títulos (los estilos se cargan después de aplicar los colores) | `App.xaml(.cs)`, `Tema/Controles.xaml`, `Servicios/Tema.cs` |

@@ -229,7 +229,7 @@
                                         <Setter TargetName="Circulo" Property="Fill" Value="{StaticResource Negro}"/>
                                         <Setter TargetName="Circulo" Property="Stroke" Value="{StaticResource Oro}"/>
                                         <Setter TargetName="Ic" Property="Trazo" Value="{StaticResource OroClaro}"/>
-                                        <Setter TargetName="Nombre" Property="Foreground" Value="{StaticResource Negro}"/>
+                                        <Setter TargetName="Nombre" Property="Foreground" Value="{StaticResource Tinta}"/>
                                         <Setter TargetName="Nombre" Property="FontWeight" Value="SemiBold"/>
                                         <Setter TargetName="Etq" Property="Foreground" Value="{StaticResource Oro}"/>
                                     </DataTrigger>
@@ -238,7 +238,7 @@
                                         <Setter TargetName="Circulo" Property="Stroke" Value="{StaticResource Oro}"/>
                                         <Setter TargetName="Ic" Property="Datos" Value="{StaticResource I.Recargar}"/>
                                         <Setter TargetName="Ic" Property="Trazo" Value="{StaticResource OroClaro}"/>
-                                        <Setter TargetName="Nombre" Property="Foreground" Value="{StaticResource Negro}"/>
+                                        <Setter TargetName="Nombre" Property="Foreground" Value="{StaticResource Tinta}"/>
                                         <Setter TargetName="Etq" Property="Foreground" Value="{StaticResource Oro}"/>
                                         <DataTrigger.EnterActions>
                                             <BeginStoryboard x:Name="Late">

@@ -95,6 +95,11 @@ public static class Tema
             Poner("C.Vidrio", ConAlfa(vidrio, 0xB3));
             Poner("C.Vidrio.D9", ConAlfa(vidrio, 0xD9));
             Poner("Tinta", Color.FromRgb(0xF4, 0xF4, 0xF6));
+            Poner("C.Tinta", Color.FromRgb(0xF4, 0xF4, 0xF6));
+            Poner("C.Gris", Color.FromRgb(0xA6, 0xA6, 0xAF));
+            Poner("C.GrisClaro", Color.FromRgb(0x7A, 0x7A, 0x84));
+            Poner("Sup.Barra", ConAlfa(vidrio, 0x73));
+            Poner("Sup.Tarjeta", ConAlfa(vidrio, 0x80));
             Poner("Gris", Color.FromRgb(0xA6, 0xA6, 0xAF));
             Poner("GrisClaro", Color.FromRgb(0x7A, 0x7A, 0x84));
             Poner("Sup.App", ConAlfa(vidrio, 0x59));

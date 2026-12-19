@@ -22,9 +22,18 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         // Colores del tema elegido en Apariencia, antes de que se cree cualquier ventana
+        // Orden importante: los estilos (Controles.xaml) toman los colores al cargarse, así que
+        // primero se cargan los colores, se cambian por los del tema y recién después los estilos.
+        var md = Resources.MergedDictionaries;
+        md.Add(Cargar("Tema/Tokens.xaml"));
         try { Tema.Aplicar(Ctl.Config); } catch (Exception ex) { Registrar(ex); }
+        md.Add(Cargar("Tema/Iconos.xaml"));
+        md.Add(Cargar("Tema/Controles.xaml"));
         base.OnStartup(e);
     }
+
+    private static ResourceDictionary Cargar(string ruta) =>
+        new() { Source = new Uri("pack://application:,,,/Ryses;component/" + ruta, UriKind.Absolute) };
 
     /// <summary>Reinicia Ryses para aplicar un tema nuevo (los estilos toman los colores al abrir).</summary>
     public static void Reiniciar()
