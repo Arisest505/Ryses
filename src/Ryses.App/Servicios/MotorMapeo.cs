@@ -35,7 +35,13 @@ public sealed class MotorMapeo : IDisposable
     private (double x, double y) _joyPos;
     private bool _camAbajo;
     private ulong _punteroCam = 10;
-    private (double x, double y) _camPos;
+    private (double x, double y) _camPos;      // a dónde quiere ir el dedo de la cámara (lo mueve el mouse)
+    private (double x, double y) _camEnviado;  // dónde está de verdad el dedo (lo mueve el ritmo fijo)
+    private readonly object _camCerrojo = new();
+    private Thread? _ritmo;
+    private volatile bool _ritmoVivo;
+    /// <summary>Cada cuánto se manda la posición de la cámara: 4 ms = 250 por segundo, parejo y más rápido que los 120 Hz del iPhone.</summary>
+    private const int RitmoMs = 4;
     private Win32.POINT _ancla;
 
     public IntPtr Ventana { get; set; }
@@ -77,6 +83,48 @@ public sealed class MotorMapeo : IDisposable
         _ganchoMouse = Win32.SetWindowsHookEx(Win32.WH_MOUSE_LL, _procMouse, mod, 0);
         if (_ganchoTeclado == IntPtr.Zero || _ganchoMouse == IntPtr.Zero) Aviso?.Invoke("No se pudieron instalar los ganchos del mapeador");
         InstalarRaw();
+        if (_ritmo == null)
+        {
+            _ritmoVivo = true;
+            _ritmo = new Thread(BucleRitmo) { IsBackground = true, Name = "ryses-camara", Priority = ThreadPriority.Highest };
+            _ritmo.Start();
+        }
+    }
+
+    /// <summary>
+    /// Ritmo fijo de la cámara: el mouse llega a saltos (125–1000 Hz, con huecos) y el juego lee el toque a 60/120 Hz.
+    /// Si cada movimiento se manda tal cual, hay cuadros que reciben dos y otros ninguno: eso se siente a tirones.
+    /// Aquí la posición se manda a un ritmo parejo (cada 4 ms) y con un suavizado ligero de subpíxeles.
+    /// </summary>
+    private void BucleRitmo()
+    {
+        var temporizador = Win32.CrearTemporizadorPreciso();
+        try
+        {
+            while (_ritmoVivo)
+            {
+                if (!Activo || Libre) { Thread.Sleep(30); continue; }
+                Win32.Esperar(temporizador, RitmoMs);
+                lock (_camCerrojo)
+                {
+                    if (!_camAbajo) continue;
+                    // Recién apoyado: se espera un poco antes de deslizar, para que el juego vea el dedo quieto primero
+                    if (_reloj.ElapsedMilliseconds - _ultimoRecentrado < 6) continue;
+                    var c = _perfil?.Camara;
+                    var suave = Math.Clamp(c?.Suavizado ?? 0, 0, 100);
+                    var alfa = 1 - 0.9 * suave / 100.0;
+                    var ex = _camPos.x - _camEnviado.x;
+                    var ey = _camPos.y - _camEnviado.y;
+                    if (Math.Abs(ex) < 1e-6 && Math.Abs(ey) < 1e-6) continue;
+                    _camEnviado = Math.Abs(ex) + Math.Abs(ey) < 2e-5
+                        ? _camPos
+                        : (_camEnviado.x + ex * alfa, _camEnviado.y + ey * alfa);
+                    _canal.Tocar(_punteroCam, 2, _camEnviado.x, _camEnviado.y);
+                }
+            }
+        }
+        catch { }
+        finally { Win32.CerrarTemporizador(temporizador); }
     }
 
     /// <summary>Ventana invisible que recibe WM_INPUT del mouse aunque el foco esté en la imagen del iPhone.</summary>
@@ -133,6 +181,8 @@ public sealed class MotorMapeo : IDisposable
         if (_ganchoMouse != IntPtr.Zero) Win32.UnhookWindowsHookEx(_ganchoMouse);
         _ganchoTeclado = _ganchoMouse = IntPtr.Zero;
         QuitarRaw();
+        _ritmoVivo = false;
+        _ritmo = null;
     }
 
     private bool EnFoco => Ventana != IntPtr.Zero && Win32.GetForegroundWindow() == Ventana;
@@ -219,20 +269,32 @@ public sealed class MotorMapeo : IDisposable
         _centroCam = _disparoIdx >= 0 && _disparoIdx < _perfil!.Botones.Count
             ? (_perfil.Botones[_disparoIdx].X, _perfil.Botones[_disparoIdx].Y)
             : (c.Cx, c.Cy);
-        _camPos = _centroCam;
-        _canal.Tocar(_punteroCam, 0, _camPos.x, _camPos.y);
-        _camAbajo = true;
+        lock (_camCerrojo)
+        {
+            _camPos = _camEnviado = _centroCam;
+            _canal.Tocar(_punteroCam, 0, _camPos.x, _camPos.y);
+            _camAbajo = true;
+        }
         _ultimoRecentrado = _reloj.ElapsedMilliseconds;
     }
 
     private void SubirCamara()
     {
-        if (!_camAbajo) return;
-        _canal.Tocar(_punteroCam, 1, _camPos.x, _camPos.y);
-        _camAbajo = false;
+        lock (_camCerrojo)
+        {
+            if (!_camAbajo) return;
+            _canal.Tocar(_punteroCam, 1, _camEnviado.x, _camEnviado.y);
+            _camAbajo = false;
+        }
     }
 
     private void MoverCamara(int dx, int dy)
+    {
+        lock (_camCerrojo) MoverCamaraBloqueado(dx, dy);
+    }
+
+    /// <summary>Solo cambia a dónde va el dedo; el envío lo hace el ritmo fijo (BucleRitmo).</summary>
+    private void MoverCamaraBloqueado(int dx, int dy)
     {
         var c = _perfil?.Camara;
         if (c is not { Activo: true } || !_camAbajo) return;
@@ -253,9 +315,7 @@ public sealed class MotorMapeo : IDisposable
                 // Recentrado muy seguido: el dedo se queda pegado al borde (nada de toques en ráfaga)
                 nx = Math.Clamp(nx, BordeCam, 1 - BordeCam);
                 ny = Math.Clamp(ny, BordeCam, 1 - BordeCam);
-                if (Math.Abs(nx - _camPos.x) + Math.Abs(ny - _camPos.y) < 1e-5) return;
                 _camPos = (nx, ny);
-                _canal.Tocar(_punteroCam, 2, nx, ny);
                 return;
             }
             // Se levanta el dedo, se vuelve a apoyar en el centro y el movimiento de este evento
@@ -264,11 +324,9 @@ public sealed class MotorMapeo : IDisposable
             BajarCamara();
             if (!_camAbajo) return;
             _camPos = (Math.Clamp(_centroCam.x + mx, BordeCam, 1 - BordeCam), Math.Clamp(_centroCam.y + my, BordeCam, 1 - BordeCam));
-            _ = MoverLuego(_punteroCam, _camPos, 8);
-            return;
+            return;   // el ritmo fijo lo mueve en el siguiente paso (≥ 4 ms después de apoyarlo)
         }
         _camPos = (nx, ny);
-        _canal.Tocar(_punteroCam, 2, nx, ny);
     }
 
     /// <summary>Clic izquierdo con "apuntar desde el disparo": el dedo de la cámara pasa al botón de disparo.</summary>

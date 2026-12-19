@@ -97,6 +97,8 @@ public sealed class CamaraMapeo
     [JsonPropertyName("aim_from_fire")] public bool ApuntarDesdeDisparo { get; set; } = true;
     /// <summary>DPI del mouse: la sensibilidad se calcula para 800 DPI y se ajusta sola a tu mouse.</summary>
     [JsonPropertyName("mouse_dpi")] public int Dpi { get; set; } = 800;
+    /// <summary>Suavizado de la cámara 0–100 (0 = crudo). Reparte los saltos del mouse entre cuadros sin cambiar la sensibilidad.</summary>
+    [JsonPropertyName("smoothing")] public int Suavizado { get; set; } = 30;
     [JsonPropertyName("free_mouse_toggle")] public bool MouseLibreAlternar { get; set; }
     /// <summary>Tecla de la mira (ADS). La tecla sigue tocando su botón; además cambia la sensibilidad.</summary>
     [JsonPropertyName("ads_key")] public string TeclaMira { get; set; } = "mouse_right";
