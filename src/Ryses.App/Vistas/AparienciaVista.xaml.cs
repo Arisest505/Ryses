@@ -31,6 +31,54 @@ public partial class AparienciaVista : UserControl
         HexOscuro.Text = cfg.ColorOscuro;
         _cargando = false;
         Refrescar();
+        MostrarImagen();
+    }
+
+    // ------------------------------------------------------------------ Fondo con imagen (Ryses Plus)
+
+    private void VerPlus_Click(object sender, RoutedEventArgs e) => (Window.GetWindow(this) as MainWindow)?.Ir("plus");
+
+    private void ElegirImagen_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_c.Plus.Activa) return;
+        var dlg = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Elige una imagen para el fondo de Ryses",
+            Filter = "Imágenes (PNG, WebP, JPG)|*.png;*.webp;*.jpg;*.jpeg|Todos los archivos|*.*",
+        };
+        if (dlg.ShowDialog() != true) return;
+        try
+        {
+            // Se guarda una copia: si el original se mueve o se borra, el fondo sigue
+            var carpeta = System.IO.Path.Combine(Almacen.Carpeta, "fondos");
+            System.IO.Directory.CreateDirectory(carpeta);
+            var destino = System.IO.Path.Combine(carpeta, "fondo-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + System.IO.Path.GetExtension(dlg.FileName).ToLowerInvariant());
+            System.IO.File.Copy(dlg.FileName, destino, true);
+            var anterior = _c.Config.ImagenFondo;
+            _c.Config.ImagenFondo = destino;
+            _c.Guardar();
+            if (!string.IsNullOrEmpty(anterior) && anterior.StartsWith(carpeta, StringComparison.OrdinalIgnoreCase))
+                try { System.IO.File.Delete(anterior); } catch { }
+            MostrarImagen();
+            _c.Anotar("Fondo con imagen aplicado", "ok");
+        }
+        catch (Exception ex) { _c.Anotar("No se pudo usar la imagen: " + ex.Message, "aviso"); }
+    }
+
+    private void QuitarImagen_Click(object sender, RoutedEventArgs e)
+    {
+        _c.Config.ImagenFondo = "";
+        _c.Guardar();
+        MostrarImagen();
+    }
+
+    private void MostrarImagen()
+    {
+        var ruta = _c.Config.ImagenFondo;
+        var img = MainWindow.CargarImagen(ruta, 200);
+        Miniatura.Source = img;
+        SinImagen.Visibility = img == null ? Visibility.Visible : Visibility.Collapsed;
+        NombreImagen.Text = img == null ? "Sin imagen" : "Imagen elegida";
     }
 
     private RadioButton Muestra(string nombre, string hex, string grupo)

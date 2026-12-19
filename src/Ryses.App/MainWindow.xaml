@@ -31,6 +31,10 @@
             <Ellipse Fill="{StaticResource OroClaro}" Opacity="0.18" Width="420" Height="420" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="200,0,0,0"/>
         </Grid>
 
+        <!-- Fondo con imagen (Ryses Plus): va encima del blur y de las manchas, sin efecto, así se ve nítida -->
+        <Image x:Name="ImagenFondo" IsHitTestVisible="False" Stretch="Uniform" Visibility="Collapsed"
+               RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
+
         <Grid x:Name="Lienzo">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="ColMenu" Width="236"/>
@@ -56,17 +60,19 @@
                     </StackPanel>
 
                     <!-- Navegación: el elemento activo se marca con borde dorado (ver estilo Nav) -->
-                    <Grid Grid.Row="1">
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                         <StackPanel x:Name="Menu">
                             <RadioButton Style="{StaticResource Nav}" Content="Inicio" Tag="inicio" local:Ui.Ico="{StaticResource I.Casa}" Checked="Nav_Checked" IsChecked="True"/>
-                            <RadioButton Style="{StaticResource Nav}" Content="Transmisión" Tag="video" local:Ui.Ico="{StaticResource I.Video}" Checked="Nav_Checked"/>
-                            <RadioButton Style="{StaticResource Nav}" Content="Mapeador" Tag="mapeador" local:Ui.Ico="{StaticResource I.Mando}" Checked="Nav_Checked"/>
-                            <RadioButton Style="{StaticResource Nav}" Content="Perfiles" Tag="perfiles" local:Ui.Ico="{StaticResource I.Capas}" Checked="Nav_Checked"/>
-                            <RadioButton Style="{StaticResource Nav}" Content="Apariencia" Tag="apariencia" local:Ui.Ico="{StaticResource I.Paleta}" Checked="Nav_Checked"/>
-                            <RadioButton Style="{StaticResource Nav}" Content="Opciones extras" Tag="extras" local:Ui.Ico="{StaticResource I.Ajuste}" Checked="Nav_Checked"/>
+                            <RadioButton Style="{StaticResource Nav}" Content="Conexión" Tag="conexion" local:Ui.Ico="{StaticResource I.Enlace}" Checked="Nav_Checked"/>
+                            <RadioButton Style="{StaticResource Nav}" Content="Video" Tag="video" local:Ui.Ico="{StaticResource I.Monitor}" Checked="Nav_Checked"/>
+                            <RadioButton Style="{StaticResource Nav}" Content="Mapeador" Tag="mapeador" local:Ui.Ico="{StaticResource I.TecladoMouse}" Checked="Nav_Checked"/>
+                            <RadioButton Style="{StaticResource Nav}" Content="Perfiles" Tag="perfiles" local:Ui.Ico="{StaticResource I.Deslizadores}" Checked="Nav_Checked"/>
+                            <RadioButton Style="{StaticResource Nav}" Content="Apariencia" Tag="apariencia" local:Ui.Ico="{StaticResource I.Pincel}" Checked="Nav_Checked"/>
+                            <RadioButton Style="{StaticResource Nav}" Content="Sistema" Tag="extras" local:Ui.Ico="{StaticResource I.Engranaje}" Checked="Nav_Checked"/>
+                            <RadioButton Style="{StaticResource Nav}" Content="Ryses Plus" Tag="plus" local:Ui.Ico="{StaticResource I.Corona}" Checked="Nav_Checked"/>
                             <RadioButton Style="{StaticResource Nav}" Content="Información" Tag="info" local:Ui.Ico="{StaticResource I.Info}" Checked="Nav_Checked"/>
                         </StackPanel>
-                    </Grid>
+                    </ScrollViewer>
 
                     <!-- Perfil -->
                     <Border Grid.Row="2" BorderBrush="{StaticResource Linea}" BorderThickness="0,1,0,0" Padding="4,16,0,0">
@@ -194,7 +200,7 @@
                                            Text="Todo lo que importa de Ryses, en una sola pantalla."/>
                                 <Button Style="{StaticResource Enlace}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="IrPerfiles" Foreground="{StaticResource Tinta}" FontSize="11">
                                     <StackPanel Orientation="Horizontal">
-                                        <local:Icono Datos="{StaticResource I.Capas}" Tamano="13" Margin="0,0,7,0"/>
+                                        <local:Icono Datos="{StaticResource I.Deslizadores}" Tamano="13" Margin="0,0,7,0"/>
                                         <TextBlock FontWeight="Bold" FontSize="11">
                                             <Run Text="PERFIL ACTIVO · "/><Run Text="{Binding Perfil.Nombre, Mode=OneWay}"/>
                                         </TextBlock>

@@ -1,0 +1,64 @@
+<UserControl x:Class="Ryses.App.Vistas.EnlaceVista"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Ryses.App">
+    <!-- Conexión: cómo llega el iPhone a la PC (modo, conexión instantánea, sonido y qué hacer si falla).
+         Todo lo que es imagen y ventana de juego vive en el módulo Video. -->
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel>
+            <Border Style="{StaticResource Tarjeta.Oscura}" Tag="tarjeta">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                        <local:Icono Datos="{StaticResource I.Apple}" Trazo="{StaticResource OroClaro}" Tamano="18" Margin="0,0,10,0"/>
+                        <TextBlock Text="Modo de conexión del iPhone" Foreground="{StaticResource Sobre.Oscuro}" FontSize="15" FontWeight="SemiBold"/>
+                    </StackPanel>
+                    <TextBlock Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,14"
+                               Text="New: iOS 27 o más nuevo, el más estable. Legacy: iOS 17 a 26 por cable. Si Legacy falla 2 veces en 90 s, Ryses cambia solo a New."/>
+                    <Border Style="{StaticResource Segmentos}" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource Segmento}" GroupName="modoVideo" Content="New (recomendado)" Tag="nuevo" Checked="Modo_Checked"
+                                         IsChecked="{Binding Config.VideoIphone, Mode=OneWay, Converter={StaticResource Igual}, ConverterParameter=nuevo}"/>
+                            <RadioButton Style="{StaticResource Segmento}" GroupName="modoVideo" Content="Legacy" Tag="legacy" Checked="Modo_Checked"
+                                         IsChecked="{Binding Config.VideoIphone, Mode=OneWay, Converter={StaticResource Igual}, ConverterParameter=legacy}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
+                <StackPanel>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Conexión instantánea" local:Ui.Ico="{StaticResource I.Rayo}" local:Ui.Desc="El iPhone queda preparado y la imagen sale al instante"/>
+                    <CheckBox Style="{StaticResource Interruptor}" Content="Preparar el iPhone al abrir Ryses" local:Ui.Desc="Al pulsar «Ver mi iPhone» la imagen aparece sin esperar" IsChecked="{Binding Config.ConectarAlAbrir}"/>
+                    <CheckBox Style="{StaticResource Interruptor}" Content="Abrir la imagen apenas esté listo" local:Ui.Desc="Sin pulsar «Ver mi iPhone»" IsChecked="{Binding Config.AbrirImagenAlConectar}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Column="1">
+            <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
+                <StackPanel>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Sonido" local:Ui.Ico="{StaticResource I.Sonido}" local:Ui.Desc="Viaja junto con la conexión · se guarda en el perfil activo"/>
+                    <CheckBox Style="{StaticResource Interruptor}" Content="Sonido del iPhone en la PC" local:Ui.Desc="Apágalo si solo quieres la imagen o usas audífonos en el iPhone" IsChecked="{Binding Perfil.Audio}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
+                <StackPanel>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Si algo falla" local:Ui.Ico="{StaticResource I.Recargar}" local:Ui.Desc="Estado actual y acciones para recuperar la conexión"/>
+                    <TextBlock Style="{StaticResource Txt}" Text="{Binding Estado}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,12"/>
+                    <WrapPanel>
+                        <Button Style="{StaticResource Boton.Sec}" Content="{Binding TextoPausa}" local:Ui.Ico="{StaticResource I.Pausa}" Margin="0,0,8,8" Click="Pausa_Click"
+                                ToolTip="Deja de intentar conectarse hasta que pulses Reanudar"/>
+                        <Button Style="{StaticResource Boton.Sec}" Content="Reiniciar conexión" local:Ui.Ico="{StaticResource I.Recargar}" Margin="0,0,8,8" Click="Reiniciar_Click"/>
+                    </WrapPanel>
+                    <TextBlock Style="{StaticResource Txt.Sub}" TextWrapping="Wrap" Margin="0,4,0,0"
+                               Text="Revisa que el iPhone esté desbloqueado, con el cable bien puesto y que hayas tocado «Confiar» en el iPhone."/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+</UserControl>

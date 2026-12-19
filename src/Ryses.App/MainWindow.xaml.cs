@@ -26,11 +26,13 @@ public partial class MainWindow : Window
     private static readonly (string tag, string titulo, string bajada)[] Secciones =
     {
         ("inicio", "Inicio", "Todo lo que importa de Ryses, en una sola pantalla."),
-        ("video", "Transmisión", "Modo de video, ventana de juego, audio y fluidez del iPhone."),
+        ("conexion", "Conexión", "Cómo llega tu iPhone a la PC: modo, conexión instantánea y sonido."),
+        ("video", "Video", "Fluidez, FPS, ventana de juego y motor de la imagen del iPhone."),
         ("mapeador", "Mapeador", "Teclas y mouse convertidos en toques sobre la pantalla."),
         ("perfiles", "Perfiles", "Guarda, cambia y comparte tus configuraciones."),
         ("apariencia", "Apariencia", "Fondo oscuro o claro, color de los bordes, negros y blur."),
-        ("extras", "Opciones extras", "Notificaciones, comportamiento y diagnóstico."),
+        ("extras", "Sistema", "Windows, notificaciones y diagnóstico."),
+        ("plus", "Ryses Plus", "Tu suscripción y las funciones extra para quienes apoyan Ryses."),
         ("info", "Información", "Versión, componentes, rutas y licencias."),
     };
 
@@ -38,11 +40,13 @@ public partial class MainWindow : Window
     private static readonly Dictionary<string, string> Claves = new()
     {
         ["inicio"] = "iniciar detener estado pasos registros botones captura volumen",
-        ["video"] = "transmision video imagen fps buffer audio legacy new pantalla completa ventana render siempre encima bordes",
+        ["conexion"] = "conexion conectar transmision legacy new modo instantanea preparar audio sonido pausa reiniciar cable confiar",
+        ["video"] = "video imagen fps latencia buffer fluidez retraso pantalla completa ventana render direct3d opengl siempre encima bordes comando motor posicion",
         ["mapeador"] = "mapeo teclas joystick free fire perfiles mapeador controles atajos f1 toque mantener deslizar camara",
         ["perfiles"] = "perfil importar exportar duplicar restaurar oficial",
-        ["apariencia"] = "tema apariencia color colores fondo oscuro claro blur transparente bordes rojo dorado negro acento opacidad",
-        ["extras"] = "notificaciones avisos suspension bloqueo apagar fps mod atajo cursor debug registros comando",
+        ["apariencia"] = "tema apariencia color colores fondo oscuro claro blur transparente bordes rojo dorado negro acento opacidad imagen personaje png",
+        ["extras"] = "sistema windows notificaciones avisos suspension apagar pantalla debug registros diagnostico",
+        ["plus"] = "plus suscripcion premium licencia clave pagar comprar fondo imagen",
         ["info"] = "version licencias rutas python scrcpy creditos",
     };
 
@@ -54,11 +58,13 @@ public partial class MainWindow : Window
         _fabricas = new()
         {
             ["inicio"] = () => new Vistas.InicioVista(),
+            ["conexion"] = () => new Vistas.EnlaceVista(),
             ["video"] = () => new Vistas.VideoVista(),
             ["mapeador"] = () => new Vistas.MapeadorVista(),
             ["perfiles"] = () => new Vistas.PerfilesVista(),
             ["apariencia"] = () => new Vistas.AparienciaVista(),
             ["extras"] = () => new Vistas.ExtrasVista(),
+            ["plus"] = () => new Vistas.PlusVista(),
             ["info"] = () => new Vistas.InfoVista(),
         };
 
@@ -87,7 +93,13 @@ public partial class MainWindow : Window
         _c.Config.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(Config.Fondo) or nameof(Config.OpacidadFondo)) { AplicarMaterial(); _autoguardado.Stop(); _autoguardado.Start(); }
+            if (e.PropertyName is nameof(Config.ImagenFondo) or nameof(Config.ImagenFondoOpacidad) or nameof(Config.ImagenFondoTamano) or nameof(Config.ImagenFondoPosicion))
+            { AplicarImagenFondo(e.PropertyName == nameof(Config.ImagenFondo)); _autoguardado.Stop(); _autoguardado.Start(); }
+            if (e.PropertyName is nameof(Config.ConectarAlAbrir) or nameof(Config.AbrirImagenAlConectar)) { _autoguardado.Stop(); _autoguardado.Start(); }
         };
+        _c.Plus.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(Suscripcion.Activa)) AplicarImagenFondo(true); };
+        SizeChanged += (_, _) => AplicarImagenFondo(false);
+        AplicarImagenFondo(true);
         _c.Registros.CollectionChanged += (_, e) =>
         {
             if (_c.Config.Notificaciones && e.NewItems?.Count > 0 && e.NewItems[0] is Registro r && r.Tipo is "ok" or "aviso") MostrarToast(r.Texto);
@@ -259,6 +271,69 @@ public partial class MainWindow : Window
         AvatarCabecera.ImageSource = avatar;
         var ico = Rutas.Img("ryses-app.ico");
         if (File.Exists(ico)) Icon = BitmapFrame.Create(new Uri(ico));
+    }
+
+    // ------------------------------------------------------------------ Fondo con imagen (Ryses Plus)
+
+    /// <summary>Carga una imagen sin bloquear el archivo. Devuelve null si no existe o no se puede leer.</summary>
+    public static BitmapImage? CargarImagen(string? ruta, int ancho = 0)
+    {
+        if (string.IsNullOrWhiteSpace(ruta) || !File.Exists(ruta)) return null;
+        try
+        {
+            var b = new BitmapImage();
+            b.BeginInit();
+            b.UriSource = new Uri(ruta);
+            b.CacheOption = BitmapCacheOption.OnLoad;
+            b.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+            if (ancho > 0) b.DecodePixelWidth = ancho;
+            b.EndInit();
+            b.Freeze();
+            return b;
+        }
+        catch { return null; }
+    }
+
+    /// <summary>
+    /// Pone la imagen del usuario delante del blur (solo con Plus activo). No lleva efectos, así que
+    /// el blur de Windows y las manchas difuminadas quedan detrás y la imagen se ve nítida.
+    /// </summary>
+    private void AplicarImagenFondo(bool recargar)
+    {
+        var cfg = _c.Config;
+        if (!_c.Plus.Activa || string.IsNullOrWhiteSpace(cfg.ImagenFondo))
+        {
+            ImagenFondo.Source = null;
+            ImagenFondo.Visibility = Visibility.Collapsed;
+            return;
+        }
+        if (recargar || ImagenFondo.Source == null)
+            ImagenFondo.Source = CargarImagen(cfg.ImagenFondo, (int)Math.Min(2560, SystemParameters.PrimaryScreenWidth));
+        if (ImagenFondo.Source == null) { ImagenFondo.Visibility = Visibility.Collapsed; return; }
+
+        ImagenFondo.Visibility = Visibility.Visible;
+        ImagenFondo.Opacity = cfg.ImagenFondoOpacidad / 100.0;
+        var alto = Raiz.ActualHeight > 0 ? Raiz.ActualHeight : Height;
+        switch (cfg.ImagenFondoPosicion)
+        {
+            case "llenar":
+                ImagenFondo.Stretch = Stretch.UniformToFill;
+                ImagenFondo.Height = double.NaN;
+                ImagenFondo.HorizontalAlignment = HorizontalAlignment.Stretch;
+                ImagenFondo.VerticalAlignment = VerticalAlignment.Stretch;
+                break;
+            default:
+                ImagenFondo.Stretch = Stretch.Uniform;
+                ImagenFondo.Height = Math.Max(80, alto * cfg.ImagenFondoTamano / 100.0);
+                ImagenFondo.HorizontalAlignment = cfg.ImagenFondoPosicion switch
+                {
+                    "abajo-izquierda" => HorizontalAlignment.Left,
+                    "centro" => HorizontalAlignment.Center,
+                    _ => HorizontalAlignment.Right,
+                };
+                ImagenFondo.VerticalAlignment = cfg.ImagenFondoPosicion == "centro" ? VerticalAlignment.Center : VerticalAlignment.Bottom;
+                break;
+        }
     }
 
     // ------------------------------------------------------------------ Navegación

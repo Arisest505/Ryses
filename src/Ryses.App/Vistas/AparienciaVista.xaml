@@ -136,7 +136,71 @@
                                Text="0 % = solo el blur del escritorio. 100 % = fondo sólido. Si no ves el blur, activa los efectos de transparencia en Configuración › Personalización › Colores."/>
                 </StackPanel>
             </Border>
+            <!-- Fondo con imagen (Ryses Plus): la imagen va delante del blur, así el blur no la difumina -->
+            <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
+                <StackPanel>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Fondo con imagen" local:Ui.Ico="{StaticResource I.Imagen}"
+                                            local:Ui.Desc="Ryses Plus · tu imagen sin fondo (PNG) delante del blur, nítida"/>
+                    <!-- Bloqueado -->
+                    <Border Visibility="{Binding Plus.Activa, Converter={StaticResource NoVis}}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1"
+                            CornerRadius="14" Padding="14,12" Margin="0,6,0,0" Background="{StaticResource Acento.14}">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <Border Width="34" Height="34" CornerRadius="10" Background="{StaticResource Negro}" Margin="0,0,12,0">
+                                <local:Icono Datos="{StaticResource I.Candado}" Trazo="{StaticResource OroClaro}" Tamano="16"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource Txt}" FontWeight="SemiBold" Text="Disponible con Ryses Plus"/>
+                                <TextBlock Style="{StaticResource Txt.Sub}" TextWrapping="Wrap" Text="Pon tu personaje o arte favorito como fondo de la app."/>
+                            </StackPanel>
+                            <Button Grid.Column="2" Style="{StaticResource Boton.Oro}" Content="Ver Plus" local:Ui.Ico="{StaticResource I.Corona}" Margin="10,0,0,0" VerticalAlignment="Center" Click="VerPlus_Click"/>
+                        </Grid>
+                    </Border>
+                    <!-- Activo -->
+                    <StackPanel Visibility="{Binding Plus.Activa, Converter={StaticResource Vis}}" Margin="0,6,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Border Width="86" Height="86" CornerRadius="12" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" Background="{StaticResource Tinte.0D}" Margin="0,0,14,0" ClipToBounds="True">
+                                <Grid>
+                                    <local:Icono x:Name="SinImagen" Datos="{StaticResource I.Imagen}" Trazo="{StaticResource Gris}" Tamano="26"/>
+                                    <Image x:Name="Miniatura" Stretch="Uniform" Margin="6" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Grid>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="NombreImagen" Style="{StaticResource Txt}" FontWeight="SemiBold" Text="Sin imagen" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Style="{StaticResource Txt.Sub}" TextWrapping="Wrap" Text="PNG o WebP con fondo transparente se ve mejor."/>
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <Button Style="{StaticResource Boton.Oro}" Content="Elegir imagen" local:Ui.Ico="{StaticResource I.Subir}" Click="ElegirImagen_Click"/>
+                                    <Button Style="{StaticResource Boton.Sec}" Content="Quitar" local:Ui.Ico="{StaticResource I.Basura}" Click="QuitarImagen_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="POSICIÓN" Style="{StaticResource Txt.Etiqueta}" Margin="0,16,0,8"/>
+                        <Border Style="{StaticResource Segmentos}" HorizontalAlignment="Left">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource Segmento}" GroupName="posImg" Content="Derecha" IsChecked="{Binding Config.ImagenFondoPosicion, Converter={StaticResource Igual}, ConverterParameter=abajo-derecha}"/>
+                                <RadioButton Style="{StaticResource Segmento}" GroupName="posImg" Content="Izquierda" IsChecked="{Binding Config.ImagenFondoPosicion, Converter={StaticResource Igual}, ConverterParameter=abajo-izquierda}"/>
+                                <RadioButton Style="{StaticResource Segmento}" GroupName="posImg" Content="Centro" IsChecked="{Binding Config.ImagenFondoPosicion, Converter={StaticResource Igual}, ConverterParameter=centro}"/>
+                                <RadioButton Style="{StaticResource Segmento}" GroupName="posImg" Content="Llenar" IsChecked="{Binding Config.ImagenFondoPosicion, Converter={StaticResource Igual}, ConverterParameter=llenar}"/>
+                            </StackPanel>
+                        </Border>
+                        <Grid Margin="0,16,0,0">
+                            <TextBlock Text="TAMAÑO" Style="{StaticResource Txt.Etiqueta}"/>
+                            <TextBlock Text="{Binding Config.ImagenFondoTamano, StringFormat={}{0} %}" Style="{StaticResource Txt}" FontWeight="Bold" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Style="{StaticResource Deslizador}" Minimum="20" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Margin="0,6,0,0"
+                                Value="{Binding Config.ImagenFondoTamano, Mode=TwoWay}"/>
+                        <Grid Margin="0,12,0,0">
+                            <TextBlock Text="OPACIDAD DE LA IMAGEN" Style="{StaticResource Txt.Etiqueta}"/>
+                            <TextBlock Text="{Binding Config.ImagenFondoOpacidad, StringFormat={}{0} %}" Style="{StaticResource Txt}" FontWeight="Bold" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Style="{StaticResource Deslizador}" Minimum="10" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Margin="0,6,0,0"
+                                Value="{Binding Config.ImagenFondoOpacidad, Mode=TwoWay}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
         </StackPanel>
+
 
         <StackPanel Grid.Column="1">
             <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
@@ -170,7 +234,7 @@
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">
                                 <Border x:Name="PrevCirculo" Width="40" Height="40" CornerRadius="20" BorderThickness="1.2">
-                                    <Path x:Name="PrevIcono" Data="{StaticResource I.Mando}" StrokeThickness="1.8" Width="18" Height="18" Stretch="Uniform" StrokeLineJoin="Round"/>
+                                    <Path x:Name="PrevIcono" Data="{StaticResource I.TecladoMouse}" StrokeThickness="1.8" Width="18" Height="18" Stretch="Uniform" StrokeLineJoin="Round"/>
                                 </Border>
                                 <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
                                     <TextBlock x:Name="PrevTitulo" Text="Mapeador" FontWeight="SemiBold" FontSize="14"/>
