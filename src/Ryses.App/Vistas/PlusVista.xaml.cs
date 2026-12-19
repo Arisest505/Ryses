@@ -14,6 +14,7 @@ public partial class PlusVista : UserControl
     {
         InitializeComponent();
         Clave.Text = _c.Config.Licencia;
+        TxEquipo.Text = Suscripcion.CodigoEquipo;
         Geometry I(string k) => (Geometry)FindResource(k);
         Beneficios.ItemsSource = new[]
         {
@@ -38,6 +39,11 @@ public partial class PlusVista : UserControl
             _c.Anotar("Ryses Plus activado. ¡Gracias por apoyar Ryses!", "ok");
         }
         else _c.Anotar(_c.Plus.Mensaje, "aviso");
+    }
+
+    private void CopiarEquipo_Click(object sender, RoutedEventArgs e)
+    {
+        try { Clipboard.SetText(Suscripcion.CodigoEquipo); _c.Anotar("Código de esta PC copiado: " + Suscripcion.CodigoEquipo, "ok"); } catch { }
     }
 
     private void Pegar_Click(object sender, RoutedEventArgs e)

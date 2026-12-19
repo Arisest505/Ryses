@@ -23,6 +23,32 @@ public sealed class Suscripcion : Observable
     private string _mensaje = "Estás usando Ryses gratis.";
     private DateTime? _inicioPrueba;
 
+    /// <summary>
+    /// Código de esta PC (RYS-XXXX-XXXX-XXXX-XXXX). El cliente te lo manda y su clave se genera solo para su equipo:
+    /// si comparte la clave, en otra PC no sirve. Sale del identificador de Windows del equipo, resumido con SHA-256.
+    /// </summary>
+    public static string CodigoEquipo { get; } = CalcularCodigoEquipo();
+
+    private static string CalcularCodigoEquipo()
+    {
+        string? id = null;
+        try
+        {
+            using var hklm = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64);
+            using var k = hklm.OpenSubKey(@"SOFTWARE\Microsoft\Cryptography");
+            id = k?.GetValue("MachineGuid") as string;
+        }
+        catch { }
+        if (string.IsNullOrWhiteSpace(id)) id = Environment.MachineName;
+        var h = SHA256.HashData(Encoding.UTF8.GetBytes("ryses-equipo|" + id.Trim().ToLowerInvariant()));
+        const string letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // sin 0/O ni 1/I para dictarlo sin errores
+        var sb = new StringBuilder("RYS");
+        for (var i = 0; i < 16; i++) { if (i % 4 == 0) sb.Append('-'); sb.Append(letras[h[i] % letras.Length]); }
+        return sb.ToString();
+    }
+
+    private static string Normalizar(string codigo) => new string(codigo.ToUpperInvariant().Where(char.IsLetterOrDigit).ToArray());
+
     /// <summary>Días de Ryses Plus completo al instalar.</summary>
     public const int DiasPrueba = 7;
 
@@ -108,6 +134,9 @@ public sealed class Suscripcion : Observable
             var plan = raiz.TryGetProperty("plan", out var p) ? p.GetString() ?? "plus" : "plus";
             var correo = raiz.TryGetProperty("correo", out var c) ? c.GetString() ?? "" : "";
             DateTime? vence = raiz.TryGetProperty("vence", out var v) && DateTime.TryParse(v.GetString(), out var f) ? f.Date : null;
+            // Clave ligada a una PC: solo sirve en el equipo cuyo código se usó al generarla
+            if (raiz.TryGetProperty("equipo", out var eq) && eq.GetString() is { Length: > 0 } equipo && Normalizar(equipo) != Normalizar(CodigoEquipo))
+                return (false, plan, correo, vence, "Esta clave es de otra PC. Pide tu clave con el código de esta PC (está aquí abajo).");
             if (vence is { } fin && fin < DateTime.Today)
                 return (false, plan, correo, vence, $"Tu Ryses Plus venció el {fin:dd/MM/yyyy}. Renueva para volver a usarlo.");
             return (true, plan, correo, vence, vence is { } h ? $"Ryses Plus activo hasta el {h:dd/MM/yyyy}." : "Ryses Plus activo.");

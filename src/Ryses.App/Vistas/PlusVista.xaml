@@ -56,7 +56,22 @@
             <!-- Clave -->
             <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
                 <StackPanel>
-                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Tu clave de Plus" local:Ui.Ico="{StaticResource I.Llave}" local:Ui.Desc="La recibes por correo al suscribirte · funciona sin internet"/>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Tu clave de Plus" local:Ui.Ico="{StaticResource I.Llave}" local:Ui.Desc="Funciona sin internet y solo en esta PC"/>
+                    <!-- Código de esta PC: el cliente lo manda al pagar y su clave se genera solo para su equipo -->
+                    <Border Background="{StaticResource Tinte.0D}" BorderBrush="{StaticResource Acento.26}" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,4,0,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Código de esta PC" Style="{StaticResource Txt.Sub}" FontSize="11"/>
+                                <TextBlock x:Name="TxEquipo" Foreground="{StaticResource Tinta}" FontSize="14" FontWeight="Bold" Margin="0,2,0,0" FontFamily="Cascadia Mono, Consolas"/>
+                                <TextBlock Text="Envíalo cuando compres Plus para recibir tu clave." Style="{StaticResource Txt.Sub}" FontSize="11" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource Boton.Sec}" Content="Copiar" local:Ui.Ico="{StaticResource I.Copiar}" VerticalAlignment="Center" Click="CopiarEquipo_Click"/>
+                        </Grid>
+                    </Border>
                     <TextBox x:Name="Clave" Style="{StaticResource Caja}" TextWrapping="Wrap" MaxHeight="90" Margin="0,4,0,0" FontFamily="Cascadia Mono, Consolas" FontSize="11"/>
                     <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                         <Button Style="{StaticResource Boton.Oro}" Content="Activar" local:Ui.Ico="{StaticResource I.Check}" Click="Activar_Click"/>
