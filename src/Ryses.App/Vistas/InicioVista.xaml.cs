@@ -13,6 +13,9 @@ public partial class InicioVista : UserControl
 {
     private readonly Controlador _c = App.Ctl;
     private bool _angosta;
+    private bool _comprobado;
+    private Actualizacion? _info;
+    private bool _instalando;
 
     /// <summary>Progreso del anillo (0–1), animado; al cambiar redibuja el trazo dorado.</summary>
     public static readonly DependencyProperty LlenoProperty = DependencyProperty.Register(nameof(Lleno), typeof(double), typeof(InicioVista),
@@ -44,6 +47,7 @@ public partial class InicioVista : UserControl
             foreach (var p in _c.Pasos) p.PropertyChanged += AlCambiarPaso;
             Progreso(); Giro(); IconoPausa(); Resumen();
             Acomodar(ActualWidth);
+            if (!_comprobado) { _comprobado = true; _ = ComprobarVersionAsync(); }
         };
         Unloaded += (_, _) =>
         {
@@ -214,5 +218,58 @@ public partial class InicioVista : UserControl
     {
         try { Controlador.Abrir(Path.GetDirectoryName(_c.PrepararRegistrosParaEnviar())!); }
         catch (Exception ex) { _c.Anotar("No se pudo preparar el .zip: " + ex.Message, "aviso"); }
+    }
+
+    // ---------------------------------------------------------------- Versión y actualizaciones
+
+    private void Version_Click(object sender, RoutedEventArgs e) => (Window.GetWindow(this) as MainWindow)?.Ir("info");
+
+    private async Task ComprobarVersionAsync()
+    {
+        BotonBuscar.IsEnabled = false;
+        EstadoActualizacion.Text = "Comprobando en GitHub…";
+        _info = await Actualizador.BuscarAsync(_c.VersionCorta);
+        BotonBuscar.IsEnabled = true;
+        EstadoActualizacion.Text = _info.Mensaje;
+        BotonInstalar.Visibility = _info.Hay && !string.IsNullOrWhiteSpace(_info.Descarga)
+            ? Visibility.Visible : Visibility.Collapsed;
+        BotonInstalar.IsEnabled = _info.Hay && !string.IsNullOrWhiteSpace(_info.Descarga);
+        _c.Anotar(_info.Mensaje, _info.Hay ? "aviso" : "info");
+    }
+
+    private async void Buscar_Click(object sender, RoutedEventArgs e) => await ComprobarVersionAsync();
+
+    private async void Instalar_Click(object sender, RoutedEventArgs e)
+    {
+        if (_info == null || _instalando) return;
+        var acepta = MessageBox.Show(
+            $"Se descargará {_info.Remota} desde GitHub.\n\n{_info.Titulo}\n\n¿Deseas descargar e instalar el actualizador?",
+            "Ryses · Actualización", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (acepta != MessageBoxResult.Yes) return;
+
+        _instalando = true;
+        BotonInstalar.IsEnabled = false;
+        BotonBuscar.IsEnabled = false;
+        ProgresoDescarga.Visibility = Visibility.Visible;
+        var progreso = new Progress<double>(v => ProgresoDescarga.Value = v);
+        try
+        {
+            var archivo = await Actualizador.DescargarAsync(_info, progreso);
+            EstadoActualizacion.Text = "Descarga terminada. Se abrirá el instalador.";
+            _c.Anotar("Actualización descargada: " + Path.GetFileName(archivo), "ok");
+            Controlador.Abrir(archivo);
+        }
+        catch (Exception ex)
+        {
+            EstadoActualizacion.Text = "No se pudo descargar: " + ex.Message;
+            _c.Anotar("Error al actualizar: " + ex.Message, "aviso");
+        }
+        finally
+        {
+            _instalando = false;
+            ProgresoDescarga.Visibility = Visibility.Collapsed;
+            BotonBuscar.IsEnabled = true;
+            BotonInstalar.IsEnabled = true;
+        }
     }
 }

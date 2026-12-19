@@ -1,0 +1,152 @@
+[
+  {
+    "version": "0.0.7",
+    "fecha": "2026-12-18",
+    "titulo": "Controles mejorados",
+    "cambios": [
+      "Raw Input para teclado y mouse",
+      "Cola de toques sin pérdidas",
+      "SOCD y tecla para caminar",
+      "Rueda, mira y sensibilidad en vivo"
+    ]
+  },
+  {
+    "version": "0.0.8",
+    "fecha": "2026-12-18",
+    "titulo": "Cámara y cursor",
+    "cambios": [
+      "Cámara sin toques en ráfaga",
+      "Cursor oculto con F1",
+      "Apuntar mientras disparas",
+      "DPI del mouse"
+    ]
+  },
+  {
+    "version": "0.0.9",
+    "fecha": "2026-12-18",
+    "titulo": "Deslizamiento continuo",
+    "cambios": [
+      "Cámara como deslizamiento continuo",
+      "Tarjeta del editor con desplazamiento"
+    ]
+  },
+  {
+    "version": "0.0.10",
+    "fecha": "2026-12-19",
+    "titulo": "Barra lateral integrada",
+    "cambios": [
+      "Barra lateral integrada a la ventana de la imagen",
+      "Video y controles lado a lado"
+    ]
+  },
+  {
+    "version": "0.0.11",
+    "fecha": "2026-12-19",
+    "titulo": "Cámara con ritmo fijo",
+    "cambios": [
+      "Cámara con ritmo fijo de 4 ms",
+      "Suavizado de movimiento"
+    ]
+  },
+  {
+    "version": "0.0.12",
+    "fecha": "2026-12-19",
+    "titulo": "Perfiles decimales",
+    "cambios": [
+      "Perfiles con números decimales se leen bien",
+      "Copia de seguridad antes de guardar"
+    ]
+  },
+  {
+    "version": "0.0.13",
+    "fecha": "2026-12-19",
+    "titulo": "Disparo continuo",
+    "cambios": [
+      "El disparo no se corta al apuntar hasta el borde"
+    ]
+  },
+  {
+    "version": "0.0.14",
+    "fecha": "2026-12-19",
+    "titulo": "Panel que empuja la imagen",
+    "cambios": [
+      "Panel de controles que ya no tapa la imagen",
+      "App adaptable e Inicio estilo iPhone"
+    ]
+  },
+  {
+    "version": "0.0.15",
+    "fecha": "2026-12-19",
+    "titulo": "Ventana recordada y FPS",
+    "cambios": [
+      "Recordar la ventana del video",
+      "Monitor de FPS y latencia",
+      "Ajustar la ventana a la imagen"
+    ]
+  },
+  {
+    "version": "0.0.16",
+    "fecha": "2026-12-19",
+    "titulo": "Icono y Apariencia",
+    "cambios": [
+      "Icono oficial de Ryses",
+      "Módulo Apariencia: modo oscuro y bordes",
+      "Mapeador y Perfiles explicados"
+    ]
+  },
+  {
+    "version": "0.1.0",
+    "fecha": "2026-12-19",
+    "titulo": "Notas de versión",
+    "cambios": [
+      "Notas de la versión en Información"
+    ]
+  },
+  {
+    "version": "0.1.1",
+    "fecha": "2026-12-19",
+    "titulo": "Tema completo",
+    "cambios": [
+      "El tema llega a todos los botones y componentes"
+    ]
+  },
+  {
+    "version": "0.1.2",
+    "fecha": "2026-12-19",
+    "titulo": "Contraste automático",
+    "cambios": [
+      "Letras según el fondo",
+      "Contraste automático"
+    ]
+  },
+  {
+    "version": "0.1.3",
+    "fecha": "2026-12-19",
+    "titulo": "FPS reales",
+    "cambios": [
+      "FPS reales del iPhone y de la PC en la barra del juego",
+      "Cámara con Raw Input real"
+    ]
+  },
+  {
+    "version": "0.1.5",
+    "fecha": "2026-12-19",
+    "titulo": "Versión, actualizaciones y línea de tiempo",
+    "cambios": [
+      "Tarjeta de versión en Inicio que abre Información",
+      "Buscar actualización contra GitHub Releases con opción de instalar",
+      "Notas de versión como línea de tiempo con comparación al pasar el mouse",
+      "Guías de empaquetado, firma de código y reglas de versionado"
+    ]
+  },
+  {
+    "version": "0.1.4",
+    "fecha": "2026-12-19",
+    "titulo": "Cámara Raw Input + FPS",
+    "cambios": [
+      "Cámara con Raw Input sin aceleración de Windows ni recortes",
+      "FPS reales del iPhone y de la PC",
+      "Barra del juego con latencia y fluidez"
+    ]
+  }
+]

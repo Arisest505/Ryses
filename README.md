@@ -37,12 +37,18 @@ Ryses/
 ├─ engine/                Puente del iPhone (Python, GPL-3.0) + runtime
 ├─ bin/scrcpy, bin/adb    Motor de video y adb
 ├─ assets/                Logotipo, iconos e imágenes
-└─ docs/                  ANDROID, ARQUITECTURA, DISENO, APP, CAMBIOS
+├─ versiones.json         Notas de versión (línea de tiempo en Información)
+└─ docs/                  ANDROID, ARQUITECTURA, DISENO, APP, CAMBIOS,
+                          EMPAQUETADO, REGLAS_VERSIONADO
 ```
 
 ## Diseño
 
 Fondo blur transparente ajustable, componentes negros y blancos con un único acento dorado (`#c8a24b`), iconos dorados sobre círculo negro, sin formas de pastilla y con todo lo interactivo animado. Detalle en [`docs/DISENO.md`](docs/DISENO.md).
+
+## Distribución y actualizaciones
+
+Para convertirlo en un instalador (firma de código, SHA256, Inno Setup) y entender cómo funciona *Buscar actualización*, lee [`docs/EMPAQUETADO.md`](docs/EMPAQUETADO.md). Toda versión nueva debe llevar una nota en `versiones.json` según [`docs/REGLAS_VERSIONADO.md`](docs/REGLAS_VERSIONADO.md).
 
 ## Licencia
 

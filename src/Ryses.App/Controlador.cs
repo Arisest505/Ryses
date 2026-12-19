@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Threading;
 
@@ -134,6 +135,33 @@ public sealed class Controlador : Observable
     public string RutaDatos => Almacen.Carpeta;
     public string VersionCorta => "V " + (typeof(Controlador).Assembly.GetName().Version?.ToString(3) ?? "0.0.3");
     public string Version => "Ryses " + VersionCorta;
+
+    /// <summary>Línea de tiempo de versiones (versiones.json en la raíz del proyecto).</summary>
+    public IReadOnlyList<NotaVersion> Notas { get; } = CargarNotas();
+
+    private static IReadOnlyList<NotaVersion> CargarNotas()
+    {
+        try
+        {
+            var ruta = Path.Combine(Rutas.Raiz, "versiones.json");
+            if (!File.Exists(ruta)) return Array.Empty<NotaVersion>();
+            var lista = JsonSerializer.Deserialize<List<NotaVersion>>(File.ReadAllText(ruta)) ?? new();
+            foreach (var nota in lista)
+            {
+                if (!System.Version.TryParse(nota.Version, out var v)) continue;
+                var posteriores = lista.Where(n => System.Version.TryParse(n.Version, out var pv) && pv > v)
+                                       .SelectMany(n => n.Cambios)
+                                       .Distinct()
+                                       .Take(3)
+                                       .ToList();
+                nota.Comparacion = posteriores.Count == 0
+                    ? "Esta es la versión actual."
+                    : "La versión actual añade: " + string.Join(" · ", posteriores);
+            }
+            return lista.OrderByDescending(n => System.Version.TryParse(n.Version, out var v) ? v : new System.Version(0, 0)).ToList();
+        }
+        catch { return Array.Empty<NotaVersion>(); }
+    }
 
     public event Action? SerieCambio;
 
