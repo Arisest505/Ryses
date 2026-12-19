@@ -96,6 +96,7 @@ public sealed partial class SesionJuego
     public void Cerrar()
     {
         CerrarEditor();
+        _barra?.GuardarPosicion();
         _seguir.Stop();
         Mapeo.Quitar();
         Canal.Cerrar();
@@ -250,6 +251,26 @@ public sealed partial class SesionJuego
     }
 
     public void RefrescarBarra() => _barra?.Estado(_c.Latencia, _c.Fps, Mapeo.Activo, _c.Config.VerMarcas, _encima, Canal.Conectado, Editando, _c.Config.OpacidadMarcas, _c.Dispositivo);
+
+    /// <summary>Posición y tamaño de la imagen guardados para la orientación actual ("x,y,ancho,alto,llena").</summary>
+    public string VentanaGuardada() => _vertical ? _c.Config.VentanaVideoV : _c.Config.VentanaVideoH;
+
+    public void GuardarVentana(string valor)
+    {
+        if (valor == VentanaGuardada()) return;
+        if (_vertical) _c.Config.VentanaVideoV = valor; else _c.Config.VentanaVideoH = valor;
+        _c.Guardar();
+    }
+
+    /// <summary>Ajusta la ventana a la imagen del iPhone: sin franjas negras.</summary>
+    public void AjustarAImagen()
+    {
+        var h = Video.Hwnd;
+        if (h == IntPtr.Zero || _barra == null) return;
+        var imagen = ZonaImagen(h);
+        _barra.AjustarAImagen(imagen);
+        _c.Anotar("Ventana ajustada a la imagen", "info");
+    }
 
     /// <summary>La barra lateral se recuerda expandida (iconos + nombres) o compacta (solo iconos).</summary>
     public bool BarraExpandida

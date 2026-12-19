@@ -86,6 +86,14 @@ Formato: `fecha · tipo · descripción · archivo afectado`.
 | 05:40 | `feat` | Estado de la conexión más claro: anillo de progreso, titular y consejo de qué hacer en cada paso, pasos como círculos (el que está en curso late) | `Vistas/InicioVista.xaml(.cs)` |
 | 05:40 | `feat` | Controles rápidos de la imagen en Inicio: sonido, siempre encima, sin bordes, pantalla completa, fluidez (espera 0/30/80 ms) y modo de video | `Vistas/InicioVista.xaml(.cs)` |
 
+## 2026-12-19 · V 0.0.15 (rama `feature/controls-improvements`)
+
+| Hora | Tipo | Cambio | Archivo |
+|---|---|---|---|
+| 05:50 | `feat` | La imagen del iPhone se abre donde la dejaste: posición y tamaño guardados aparte para horizontal y vertical (`VentanaVideoH/V`); si esa pantalla ya no está, se usa la posición normal | `Ventanas/BarraJuego.xaml.cs`, `Servicios/SesionJuego.cs`, `Modelo/Config.cs` |
+| 05:50 | `feat` | Monitor en vivo en la barra lateral: curva de FPS del último minuto con referencia de 60, promedio y mínimo; el led y el texto avisan «Imagen lenta» (<30 FPS por 3 s) o «Control con retraso» (>40 ms por 3 s) | `Ventanas/BarraJuego.xaml(.cs)` |
+| 05:50 | `feat` | Botón «Ajustar a la imagen»: la ventana toma la forma exacta de la imagen y desaparecen las franjas negras | `Ventanas/BarraJuego.*`, `Servicios/SesionJuego.cs`, `Tema/Iconos.xaml` |
+
 ## Convención para entradas futuras
 
 ```md

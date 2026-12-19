@@ -22,6 +22,8 @@ public class Config : Observable
     private string _fondo = "acrilico";
     private int _opacidadFondo = 30;
     private bool _barraExpandida;
+    private string _ventanaVideoH = "";
+    private string _ventanaVideoV = "";
 
     public string Plataforma { get => _plataforma; set => Set(ref _plataforma, value); }
     public string VideoIphone { get => _videoIphone; set => Set(ref _videoIphone, value); }
@@ -48,5 +50,8 @@ public class Config : Observable
     public int OpacidadFondo { get => _opacidadFondo; set => Set(ref _opacidadFondo, Math.Clamp(value, 0, 100)); }
     /// <summary>Barra lateral de la transmisión: expandida (iconos + nombres) o compacta (solo iconos).</summary>
     public bool BarraExpandida { get => _barraExpandida; set => Set(ref _barraExpandida, value); }
+    /// <summary>Dónde quedó la imagen del iPhone (horizontal / vertical): "x,y,ancho,alto,llena" en píxeles.</summary>
+    public string VentanaVideoH { get => _ventanaVideoH; set => Set(ref _ventanaVideoH, value ?? ""); }
+    public string VentanaVideoV { get => _ventanaVideoV; set => Set(ref _ventanaVideoV, value ?? ""); }
     public double SensibilidadMapeo { get => _sensibilidadMapeo; set => Set(ref _sensibilidadMapeo, Math.Clamp(value, 0.1, 5)); }
 }
