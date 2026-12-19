@@ -29,6 +29,23 @@ public static class Tema
     public static Color AcentoClaro { get; private set; } = Aclarar(Hex(AcentoPredeterminado), 0.35);
     public static Color Oscuro { get; private set; } = Hex(OscuroPredeterminado);
     public static bool FondoOscuro { get; private set; } = true;
+    /// <summary>Texto normal de la app: blanco en fondo oscuro, oscuro en fondo claro.</summary>
+    public static Color Texto { get; private set; } = Color.FromRgb(0xF4, 0xF4, 0xF6);
+    /// <summary>Texto que va encima de los componentes oscuros (blanco salvo que se elija un "negro" claro).</summary>
+    public static Color SobreOscuro { get; private set; } = Colors.White;
+    /// <summary>Texto que va encima del color de acento (botón principal, insignias).</summary>
+    public static Color SobreAcento { get; private set; } = Colors.White;
+
+    /// <summary>Luminancia relativa (0 = negro, 1 = blanco).</summary>
+    public static double Luz(Color c)
+    {
+        static double L(byte v) { var x = v / 255.0; return x <= 0.03928 ? x / 12.92 : Math.Pow((x + 0.055) / 1.055, 2.4); }
+        return 0.2126 * L(c.R) + 0.7152 * L(c.G) + 0.0722 * L(c.B);
+    }
+
+    /// <summary>Elige blanco u oscuro según cuál se lea mejor sobre el color dado.</summary>
+    public static Color Contraste(Color fondo, Color oscuro) =>
+        (1.05 / (Luz(fondo) + 0.05)) >= ((Luz(fondo) + 0.05) / (Luz(oscuro) + 0.05)) ? Colors.White : oscuro;
 
     public static Color Hex(string? hex, string? respaldo = null)
     {
@@ -61,6 +78,13 @@ public static class Tema
         Oscuro = Hex(cfg.ColorOscuro, OscuroPredeterminado);
         FondoOscuro = cfg.Apariencia != "claro";
         var oscuro2 = Aclarar(Oscuro, 0.06);
+        var tintaOscura = Luz(Oscuro) < 0.2 ? Oscuro : Color.FromRgb(0x1A, 0x1A, 0x1F);
+        Texto = FondoOscuro ? Color.FromRgb(0xF4, 0xF4, 0xF6) : tintaOscura;
+        SobreOscuro = Contraste(Oscuro, Color.FromRgb(0x0D, 0x0D, 0x0F));
+        SobreAcento = Contraste(Acento, tintaOscura);
+        Poner("Sobre.Oscuro", SobreOscuro);
+        foreach (var a in new[] { 0x80, 0x99, 0xB3 }) Poner($"Sobre.Oscuro.{a:X2}", ConAlfa(SobreOscuro, (byte)a));
+        Poner("Sobre.Acento", SobreAcento);
 
         // Colores base
         Poner("C.Oro", Acento);
@@ -113,7 +137,9 @@ public static class Tema
         }
         else
         {
-            Poner("C.Texto", Oscuro);
+            Poner("C.Texto", tintaOscura);
+            Poner("Tinta", tintaOscura);
+            Poner("C.Tinta", tintaOscura);
             foreach (var a in new[] { 0x0D, 0x1A, 0x1F, 0x26, 0x33, 0x40 })
                 Poner($"Tinte.{a:X2}", ConAlfa(Oscuro, (byte)a));
         }

@@ -29,7 +29,7 @@
                     </Grid>
                     <TextBlock x:Name="Txt" Grid.Column="1" VerticalAlignment="Center" FontSize="12.5"
                                Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
-                               Foreground="#D9FFFFFF" TextTrimming="CharacterEllipsis"
+                               Foreground="{StaticResource Sobre.Oscuro}" TextTrimming="CharacterEllipsis"
                                Opacity="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}"/>
                     <TextBlock x:Name="Atajo" Grid.Column="2" VerticalAlignment="Center" Margin="6,0,10,0" FontSize="10"
                                Text="{TemplateBinding local:Ui.Desc}" Foreground="{StaticResource Acento.80}"
@@ -203,7 +203,7 @@
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Opacity="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}">
                                     <TextBlock Text="RYSES" FontSize="13" FontWeight="Bold" Foreground="{StaticResource OroClaro}"/>
-                                    <TextBlock Text="{Binding Dispositivo, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}" FontSize="10" Foreground="#99FFFFFF" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Dispositivo, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}" FontSize="10" Foreground="{StaticResource Sobre.Oscuro.99}" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                                 <local:Icono x:Name="Chevron" Grid.Column="2" Margin="0,0,8,0" Datos="{StaticResource I.Flecha}" Trazo="{StaticResource Oro}" Tamano="14"
                                              RenderTransformOrigin="0.5,0.5" Opacity="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}">
@@ -251,8 +251,8 @@
                     </Grid>
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="6,0,0,0" Opacity="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}">
-                    <TextBlock x:Name="TxEstado" Text="Control conectado" FontSize="11.5" Foreground="#E6FFFFFF"/>
-                    <TextBlock x:Name="TxFps" Text="" FontSize="10" Foreground="#99FFFFFF"/>
+                    <TextBlock x:Name="TxEstado" Text="Control conectado" FontSize="11.5" Foreground="{StaticResource Sobre.Oscuro}"/>
+                    <TextBlock x:Name="TxFps" Text="" FontSize="10" Foreground="{StaticResource Sobre.Oscuro.99}"/>
                 </StackPanel>
             </Grid>
             <!-- Monitor en vivo: FPS del último minuto (línea dorada) y referencia de 60 FPS -->
@@ -285,7 +285,7 @@
                         </Grid.ColumnDefinitions>
                         <Slider x:Name="Deslizador" Style="{StaticResource DeslizadorOscuro}" Minimum="0" Maximum="100" SmallChange="5" LargeChange="10"
                                 ValueChanged="Deslizador_Valor" ToolTip="Visibilidad de los controles: 0 = invisibles, 100 = opacos"/>
-                        <TextBlock x:Name="TxVisibilidad" Grid.Column="1" Text="60 %" FontSize="10" Foreground="#B3FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxVisibilidad" Grid.Column="1" Text="60 %" FontSize="10" Foreground="{StaticResource Sobre.Oscuro.B3}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                     </Grid>
 
                     <TextBlock Text="IPHONE" Style="{StaticResource Seccion}"/>

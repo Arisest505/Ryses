@@ -37,6 +37,11 @@
     <Color x:Key="C.Texto">#FF0D0D0F</Color>
     <Color x:Key="C.TextoSuave">#FF5A5A63</Color>
     <Color x:Key="C.Vidrio">#B3FFFFFF</Color>
+    <SolidColorBrush x:Key="Sobre.Oscuro" Color="White"/>
+    <SolidColorBrush x:Key="Sobre.Oscuro.80" Color="#80FFFFFF"/>
+    <SolidColorBrush x:Key="Sobre.Oscuro.99" Color="#99FFFFFF"/>
+    <SolidColorBrush x:Key="Sobre.Oscuro.B3" Color="#B3FFFFFF"/>
+    <SolidColorBrush x:Key="Sobre.Acento" Color="#0D0D0F"/>
     <Color x:Key="C.Vidrio.D9">#D9FFFFFF</Color>
     <Color x:Key="C.Perilla">#FF0D0D0F</Color>
     <Color x:Key="C.Acento.1A">#1AC8A24B</Color>

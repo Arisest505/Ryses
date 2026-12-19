@@ -32,7 +32,7 @@
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Nombre" Property="Foreground" Value="White"/>
+                                <Setter TargetName="Nombre" Property="Foreground" Value="{StaticResource Sobre.Oscuro}"/>
                                 <Setter TargetName="Desc" Property="Foreground" Value="{StaticResource OroClaro}"/>
                                 <Trigger.EnterActions>
                                     <BeginStoryboard><Storyboard>
@@ -135,25 +135,25 @@
                         <Border x:Name="Fase" Background="#1AFFFFFF" CornerRadius="8" Padding="8,3" Margin="8,0,0,0">
                             <StackPanel Orientation="Horizontal">
                                 <Ellipse x:Name="FaseLed" Width="7" Height="7" Fill="{StaticResource GrisClaro}" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="FaseTexto" Text="Detenido" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="FaseTexto" Text="Detenido" Foreground="{StaticResource Sobre.Oscuro}" FontSize="11" FontWeight="SemiBold"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
-                    <TextBlock Text="{Binding Dispositivo}" Foreground="White" FontSize="26" FontWeight="Bold" Margin="0,10,0,0" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock Text="{Binding Estado}" Foreground="#B3FFFFFF" FontSize="13" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Dispositivo}" Foreground="{StaticResource Sobre.Oscuro}" FontSize="26" FontWeight="Bold" Margin="0,10,0,0" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Estado}" Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="13" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
                     <!-- Datos en vivo: tres cifras grandes, sin recuadros -->
                     <WrapPanel Margin="0,16,0,0">
                         <StackPanel Margin="0,0,34,4">
-                            <TextBlock Text="{Binding Latencia}" Foreground="White" FontSize="22" FontWeight="SemiBold"/>
-                            <TextBlock Text="latencia" Foreground="#80FFFFFF" FontSize="11"/>
+                            <TextBlock Text="{Binding Latencia}" Foreground="{StaticResource Sobre.Oscuro}" FontSize="22" FontWeight="SemiBold"/>
+                            <TextBlock Text="latencia" Foreground="{StaticResource Sobre.Oscuro.80}" FontSize="11"/>
                         </StackPanel>
                         <StackPanel Margin="0,0,34,4">
-                            <TextBlock Text="{Binding Fps}" Foreground="White" FontSize="22" FontWeight="SemiBold"/>
-                            <TextBlock Text="imagen" Foreground="#80FFFFFF" FontSize="11"/>
+                            <TextBlock Text="{Binding Fps}" Foreground="{StaticResource Sobre.Oscuro}" FontSize="22" FontWeight="SemiBold"/>
+                            <TextBlock Text="imagen" Foreground="{StaticResource Sobre.Oscuro.80}" FontSize="11"/>
                         </StackPanel>
                         <StackPanel Margin="0,0,0,4">
                             <TextBlock Text="{Binding Perfil.Nombre}" Foreground="{StaticResource OroClaro}" FontSize="22" FontWeight="SemiBold" MaxWidth="220" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Text="perfil" Foreground="#80FFFFFF" FontSize="11"/>
+                            <TextBlock Text="perfil" Foreground="{StaticResource Sobre.Oscuro.80}" FontSize="11"/>
                         </StackPanel>
                     </WrapPanel>
                 </StackPanel>
