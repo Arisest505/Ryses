@@ -76,6 +76,12 @@ Formato: `fecha · tipo · descripción · archivo afectado`.
 |---|---|---|---|
 | 19:58 | `fix` | El disparo ya no se corta al apuntar: si el dedo del disparo llega al borde se queda apretado y la puntería sigue con otro dedo desde el centro de la cámara | `Servicios/MotorMapeo.cs` |
 
+## 2026-12-19 · V 0.0.14 (rama `feature/controls-improvements`)
+
+| Hora | Tipo | Cambio | Archivo |
+|---|---|---|---|
+| 07:55 | `fix` | Cámara estable: el gancho bloqueaba el movimiento y con eso Windows no generaba Raw Input; la cámara usaba siempre el respaldo (píxeles con aceleración de Windows y recortados al borde = saltos y pegadas). Ahora el cursor se encierra en 1 píxel y el movimiento pasa, así llega Raw Input lineal. Si no llega, cambia solo al modo compatible | `Servicios/MotorMapeo.cs` |
+
 ## Convención para entradas futuras
 
 ```md
