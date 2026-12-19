@@ -9,10 +9,5 @@ public partial class ExtrasVista : UserControl
     public ExtrasVista() => InitializeComponent();
 
     private void Guardar_Click(object sender, RoutedEventArgs e) => _c.Guardar();
-
-    private void Copiar_Click(object sender, RoutedEventArgs e)
-    {
-        try { Clipboard.SetText(_c.ComandoIphone); _c.Anotar("Comando copiado al portapapeles", "ok"); }
-        catch { _c.Anotar("No se pudo copiar el comando", "aviso"); }
-    }
+    private void Registros_Click(object sender, RoutedEventArgs e) => _c.AbrirRegistros();
 }

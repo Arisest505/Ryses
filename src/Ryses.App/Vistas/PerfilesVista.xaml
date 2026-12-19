@@ -9,7 +9,7 @@
         </Grid.ColumnDefinitions>
         <Border Style="{StaticResource Tarjeta}" Tag="tarjeta" VerticalAlignment="Top">
             <StackPanel>
-                <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Perfiles guardados" local:Ui.Ico="{StaticResource I.Capas}" local:Ui.Desc="Toca un perfil para usarlo · pasa el mouse por la (i) para saber cuándo conviene"/>
+                <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Perfiles guardados" local:Ui.Ico="{StaticResource I.Deslizadores}" local:Ui.Desc="Toca un perfil para usarlo · pasa el mouse por la (i) para saber cuándo conviene"/>
                 <ListBox x:Name="Lista" Style="{StaticResource Lista}" ItemContainerStyle="{StaticResource Fila}" ItemsSource="{Binding Perfiles}"
                          SelectedItem="{Binding Perfil}" MaxHeight="520">
                     <ListBox.ItemTemplate>
@@ -79,7 +79,7 @@
             </Border>
             <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
                 <StackPanel>
-                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Acciones" local:Ui.Ico="{StaticResource I.Ajuste}"/>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Acciones" local:Ui.Ico="{StaticResource I.Lapiz}"/>
                     <TextBox x:Name="Nombre" Style="{StaticResource Caja}" Text="Mi perfil" Margin="0,0,0,10"/>
                     <WrapPanel>
                         <Button Style="{StaticResource Boton}" Content="Nuevo desde actual" local:Ui.Ico="{StaticResource I.Mas}" Margin="0,0,8,8" Click="Nuevo_Click"/>

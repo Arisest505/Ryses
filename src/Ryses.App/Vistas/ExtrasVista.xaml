@@ -2,6 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Ryses.App">
+    <!-- Sistema: cómo se porta Ryses con Windows (suspensión, avisos y diagnóstico).
+         Lo de la imagen (FPS, comando del motor) está en Video. -->
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
@@ -10,9 +12,8 @@
         <StackPanel>
             <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
                 <StackPanel>
-                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Comportamiento" local:Ui.Ico="{StaticResource I.Pantalla}"/>
-                    <CheckBox Style="{StaticResource Interruptor}" Content="Evitar suspensión de pantalla en Windows" IsChecked="{Binding Perfil.EvitarSuspensionPc}"/>
-                    <CheckBox Style="{StaticResource Interruptor}" Content="Mostrar FPS" IsChecked="{Binding Perfil.MostrarFps}"/>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Windows" local:Ui.Ico="{StaticResource I.Pantalla}" local:Ui.Desc="Cómo convive Ryses con tu PC mientras juegas"/>
+                    <CheckBox Style="{StaticResource Interruptor}" Content="Evitar que la pantalla se apague" local:Ui.Desc="Windows no se suspende mientras la imagen está abierta" IsChecked="{Binding Perfil.EvitarSuspensionPc}"/>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
@@ -27,20 +28,10 @@
         <StackPanel Grid.Column="1">
             <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
                 <StackPanel>
-                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Diagnóstico" local:Ui.Ico="{StaticResource I.Info}"/>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Diagnóstico" local:Ui.Ico="{StaticResource I.Archivo}" local:Ui.Desc="Para revisar problemas o enviarnos un reporte"/>
                     <CheckBox Style="{StaticResource Interruptor}" Content="Registros detallados" local:Ui.Desc="Guarda el detalle del motor del iPhone" IsChecked="{Binding Config.RegistrosDetallados}" Click="Guardar_Click"/>
                     <CheckBox Style="{StaticResource Interruptor}" Content="Modo debug" local:Ui.Desc="Muestra la consola del motor" IsChecked="{Binding Config.ModoDebug}" Click="Guardar_Click"/>
-                </StackPanel>
-            </Border>
-            <Border Style="{StaticResource Tarjeta.Oscura}" Tag="tarjeta">
-                <StackPanel>
-                    <TextBlock Text="Comando completo" Foreground="{StaticResource Sobre.Oscuro}" FontSize="15" FontWeight="SemiBold"/>
-                    <TextBlock Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="11" Margin="0,3,0,12" Text="Lo que Ryses ejecuta para mostrar la imagen del iPhone."/>
-                    <Border Background="#1AFFFFFF" CornerRadius="12" Padding="12">
-                        <TextBox Text="{Binding ComandoIphone, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" Background="Transparent" BorderThickness="0"
-                                 Foreground="{StaticResource OroClaro}" FontFamily="Cascadia Mono, Consolas" FontSize="11"/>
-                    </Border>
-                    <Button Style="{StaticResource Boton.Oro}" Content="Copiar" local:Ui.Ico="{StaticResource I.Copiar}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="Copiar_Click"/>
+                    <Button Style="{StaticResource Boton.Sec}" Content="Abrir carpeta de registros" local:Ui.Ico="{StaticResource I.Carpeta}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="Registros_Click"/>
                 </StackPanel>
             </Border>
         </StackPanel>

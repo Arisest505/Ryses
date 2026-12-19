@@ -30,6 +30,8 @@ public sealed class Controlador : Observable
     public ObservableCollection<Perfil> Perfiles { get; }
     public MotorIphone Iphone { get; } = new();
     public Android Android { get; } = new();
+    /// <summary>Ryses Plus (funciones para suscriptores).</summary>
+    public Suscripcion Plus { get; } = new();
 
     public ObservableCollection<PasoVM> Pasos { get; } = new()
     {
@@ -99,6 +101,7 @@ public sealed class Controlador : Observable
         Android.Fps += f => _ui.BeginInvoke(() => { Fps = f + " fps"; if (!EsIphone) Agregar(f); });
         Android.SesionTerminada += () => _ui.BeginInvoke(() => { Fase = "detenido"; Estado = "Sesión de Android cerrada"; Fps = "—"; });
         CargarMapeador();
+        Plus.Comprobar(Config.Licencia);
     }
 
     // ------------------------------------------------------------------ Propiedades enlazables
@@ -139,6 +142,10 @@ public sealed class Controlador : Observable
     /// <summary>Línea de tiempo de versiones (versiones.json en la raíz del proyecto).</summary>
     public IReadOnlyList<NotaVersion> Notas { get; } = CargarNotas();
 
+    /// <summary>
+    /// Notas de versión agrupadas: solo se muestran versiones medianas (0.1.0, 0.2.0…) y mayores (1.0.0…).
+    /// Las microversiones (0.1.1, 0.1.2…) se juntan dentro de su versión mediana. Ver docs/REGLAS_VERSIONADO.md.
+    /// </summary>
     private static IReadOnlyList<NotaVersion> CargarNotas()
     {
         try
@@ -146,13 +153,30 @@ public sealed class Controlador : Observable
             var ruta = Path.Combine(Rutas.Raiz, "versiones.json");
             if (!File.Exists(ruta)) return Array.Empty<NotaVersion>();
             var lista = JsonSerializer.Deserialize<List<NotaVersion>>(File.ReadAllText(ruta)) ?? new();
-            var actual = typeof(Controlador).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
-            foreach (var nota in lista)
+            var actual = typeof(Controlador).Assembly.GetName().Version ?? new System.Version(0, 0, 0);
+            static System.Version V(string s) => System.Version.TryParse(s, out var v) ? v : new System.Version(0, 0, 0);
+
+            var grupos = new List<NotaVersion>();
+            foreach (var g in lista.GroupBy(n => (V(n.Version).Major, V(n.Version).Minor))
+                                   .OrderByDescending(g => g.Key.Major).ThenByDescending(g => g.Key.Minor))
             {
-                nota.EsActual = string.Equals(nota.Version, actual, StringComparison.OrdinalIgnoreCase);
-                nota.Expandido = nota.EsActual;   // la versión instalada se ve siempre abierta
+                var notas = g.OrderByDescending(n => V(n.Version)).ToList();   // la más nueva primero
+                var ultima = notas[0];
+                var cambios = notas.SelectMany(n => n.Cambios).Distinct(StringComparer.OrdinalIgnoreCase).Take(10).ToList();
+                var micros = notas.Select(n => V(n.Version).Build).Where(b => b > 0).OrderBy(b => b).ToList();
+                var esActual = actual.Major == g.Key.Major && actual.Minor == g.Key.Minor;
+                grupos.Add(new NotaVersion
+                {
+                    Version = $"{g.Key.Major}.{g.Key.Minor}.0",
+                    Fecha = ultima.Fecha,
+                    Titulo = ultima.Titulo,
+                    Cambios = cambios,
+                    Incluye = micros.Count > 0 ? $"Incluye {g.Key.Major}.{g.Key.Minor}.{micros[0]} a {g.Key.Major}.{g.Key.Minor}.{micros[^1]}" : "",
+                    EsActual = esActual,
+                    Expandido = esActual,   // la versión instalada se ve siempre abierta
+                });
             }
-            return lista.OrderByDescending(n => System.Version.TryParse(n.Version, out var v) ? v : new System.Version(0, 0)).ToList();
+            return grupos;
         }
         catch { return Array.Empty<NotaVersion>(); }
     }

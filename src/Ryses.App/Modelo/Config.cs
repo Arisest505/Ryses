@@ -28,6 +28,11 @@ public class Config : Observable
     private string _colorOscuro = Tema.OscuroPredeterminado;
     private bool _notificaciones = true;
     private string _ventanaVideoV = "";
+    private string _licencia = "";
+    private string _imagenFondo = "";
+    private int _imagenFondoOpacidad = 100;
+    private int _imagenFondoTamano = 70;
+    private string _imagenFondoPosicion = "abajo-derecha";
 
     public string Plataforma { get => _plataforma; set => Set(ref _plataforma, value); }
     public string VideoIphone { get => _videoIphone; set => Set(ref _videoIphone, value); }
@@ -65,5 +70,18 @@ public class Config : Observable
     /// <summary>Dónde quedó la imagen del iPhone (horizontal / vertical): "x,y,ancho,alto,llena" en píxeles.</summary>
     public string VentanaVideoH { get => _ventanaVideoH; set => Set(ref _ventanaVideoH, value ?? ""); }
     public string VentanaVideoV { get => _ventanaVideoV; set => Set(ref _ventanaVideoV, value ?? ""); }
+    /// <summary>Clave de Ryses Plus (RYS1.…). Se comprueba sin internet al abrir.</summary>
+    public string Licencia { get => _licencia; set => Set(ref _licencia, value ?? ""); }
+    /// <summary>Plus: imagen delante del blur (PNG sin fondo). Ruta a la copia en %LOCALAPPDATA%\Ryses\fondos.</summary>
+    public string ImagenFondo { get => _imagenFondo; set => Set(ref _imagenFondo, value ?? ""); }
+    public int ImagenFondoOpacidad { get => _imagenFondoOpacidad; set => Set(ref _imagenFondoOpacidad, Math.Clamp(value, 10, 100)); }
+    /// <summary>Alto de la imagen en % de la ventana (100 = llenar).</summary>
+    public int ImagenFondoTamano { get => _imagenFondoTamano; set => Set(ref _imagenFondoTamano, Math.Clamp(value, 20, 100)); }
+    /// <summary>abajo-derecha | abajo-izquierda | centro | llenar</summary>
+    public string ImagenFondoPosicion
+    {
+        get => _imagenFondoPosicion;
+        set => Set(ref _imagenFondoPosicion, value is "abajo-izquierda" or "centro" or "llenar" ? value : "abajo-derecha");
+    }
     public double SensibilidadMapeo { get => _sensibilidadMapeo; set => Set(ref _sensibilidadMapeo, Math.Clamp(value, 0.1, 5)); }
 }
