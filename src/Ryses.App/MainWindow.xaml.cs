@@ -76,7 +76,10 @@ public partial class MainWindow : Window
         // Ventana por capas maximizada: sin esto taparía la barra de tareas
         MaxHeight = SystemParameters.MaximizedPrimaryScreenHeight;
         MaxWidth = SystemParameters.MaximizedPrimaryScreenWidth;
-        Loaded += (_, _) => { Mostrar("inicio", primera: true); _c.Precalentar(); };
+        Loaded += (_, _) => { Mostrar("inicio", primera: true); _c.Precalentar(); DibujarManchas(); PrepararVistas(); };
+        _manchasReloj.Tick += (_, _) => { _manchasReloj.Stop(); DibujarManchas(); };
+        SizeChanged += (_, _) => { _manchasReloj.Stop(); _manchasReloj.Start(); };
+        DpiChanged += (_, _) => { _manchasReloj.Stop(); _manchasReloj.Start(); };
         StateChanged += (_, _) =>
         {
             var max = WindowState == WindowState.Maximized;
@@ -220,6 +223,57 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Aplica el material (blur acrílico / Mica) y la opacidad elegidos en Apariencia.</summary>
+    // ------------------------------------------------------------------ Fluidez
+
+    private readonly DispatcherTimer _manchasReloj = new() { Interval = TimeSpan.FromMilliseconds(160) };
+
+    /// <summary>
+    /// Pinta las manchas difuminadas del fondo en una imagen fija (a media resolución, como el caché de antes).
+    /// La ventana es por capas, así que cada cuadro de cualquier animación vuelve a componer la ventana entera;
+    /// con el blur ya hecho imagen, ese cuadro sale mucho más barato y la app se siente más fluida. El aspecto es el mismo.
+    /// </summary>
+    private void DibujarManchas()
+    {
+        try
+        {
+            var w = Raiz.ActualWidth; var h = Raiz.ActualHeight;
+            if (w < 1 || h < 1) return;
+            if (ManchasFuente.Parent is Grid padre) padre.Children.Remove(ManchasFuente);
+            ManchasFuente.Measure(new Size(w, h));
+            ManchasFuente.Arrange(new Rect(0, 0, w, h));
+            ManchasFuente.UpdateLayout();
+            var dpi = VisualTreeHelper.GetDpi(this);
+            var escala = 0.5;
+            var rtb = new RenderTargetBitmap(
+                Math.Max(1, (int)Math.Ceiling(w * dpi.DpiScaleX * escala)), Math.Max(1, (int)Math.Ceiling(h * dpi.DpiScaleY * escala)),
+                96 * dpi.DpiScaleX * escala, 96 * dpi.DpiScaleY * escala, PixelFormats.Pbgra32);
+            rtb.Render(ManchasFuente);
+            rtb.Freeze();
+            ManchasFoto.Source = rtb;
+        }
+        catch
+        {
+            // Si no se pudo hacer la imagen, las manchas vuelven a dibujarse en vivo como antes
+            ManchasFoto.Source = null;
+            if (ManchasFuente.Parent == null) Manchas.Children.Add(ManchasFuente);
+        }
+    }
+
+    /// <summary>Crea las vistas que faltan cuando la app está libre, para que abrir cada módulo sea inmediato.</summary>
+    private readonly HashSet<string> _sinPreparar = new();
+
+    private void PrepararVistas()
+    {
+        var pendiente = _fabricas.Keys.FirstOrDefault(k => !_vistas.ContainsKey(k) && !_sinPreparar.Contains(k));
+        if (pendiente == null) return;
+        Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
+        {
+            try { if (!_vistas.ContainsKey(pendiente)) _vistas[pendiente] = _fabricas[pendiente](); }
+            catch { _sinPreparar.Add(pendiente); }   // se intentará de nuevo al abrir el módulo
+            PrepararVistas();
+        });
+    }
+
     public void AplicarMaterial()
     {
         if (_hwnd == IntPtr.Zero) return;
@@ -467,6 +521,7 @@ public partial class MainWindow : Window
         if (!pulso) return;
         // Pulso suave mientras conecta (se detiene al conectar)
         _pulso = new Storyboard { RepeatBehavior = RepeatBehavior.Forever };
+        Timeline.SetDesiredFrameRate(_pulso, 30);   // pulso lento: 30 cuadros bastan y la ventana trabaja la mitad
         var esc = new DoubleAnimation(1, 2.4, TimeSpan.FromMilliseconds(1100));
         var op = new DoubleAnimation(0.8, 0, TimeSpan.FromMilliseconds(1100));
         Storyboard.SetTarget(esc, LedPulso); Storyboard.SetTargetProperty(esc, new PropertyPath("RenderTransform.ScaleX"));

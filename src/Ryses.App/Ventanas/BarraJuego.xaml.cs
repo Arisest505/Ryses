@@ -45,6 +45,7 @@ public partial class BarraJuego : Window
         Logo = CargarLogo();
         _expandida = _s.BarraExpandida;
         Marco.Width = _expandida ? AnchoExpandida : AnchoCompacta;
+        CajaCifras.Width = AnchoCifras(_expandida);
         Etiquetas = _expandida ? 1 : 0;
         ZonaVisibilidad.IsHitTestVisible = _expandida;
         SourceInitialized += (_, _) =>
@@ -158,7 +159,9 @@ public partial class BarraJuego : Window
         var msTexto = latencia.StartsWith('<') ? "<1" : ms >= 0 ? ms.ToString() : "—";
         TxFpsGrande.Text = fpsTexto;
         TxMsGrande.Text = msTexto;
+        TxFpsMini.Text = f >= 0 ? $"{f} fps" : "— fps";
         TxFpsGrande.Foreground = (Brush)FindResource(f >= 0 && f < 30 ? "Error" : "OroClaro");
+        TxFpsMini.Foreground = (Brush)FindResource(f >= 0 && f < 30 ? "Error" : "Sobre.Oscuro");
         TxMsGrande.Foreground = (Brush)FindResource(ms > 40 ? "Error" : "Sobre.Oscuro");
         _hud.Poner(fpsTexto, msTexto, f >= 0 && f < 30, ms > 40);
 
@@ -457,6 +460,9 @@ public partial class BarraJuego : Window
 
     private void Expandir_Click(object sender, RoutedEventArgs e) => Expandir(!_expandida);
 
+    /// <summary>La caja de FPS/ms ocupa lo visible de la barra; si fuera más ancha, sus cifras quedarían recortadas.</summary>
+    private static double AnchoCifras(bool expandida) => (expandida ? AnchoExpandida : AnchoCompacta) - 16;
+
     public void Expandir(bool expandida)
     {
         _expandida = expandida;
@@ -465,6 +471,7 @@ public partial class BarraJuego : Window
         var curva = new CubicEase { EasingMode = EasingMode.EaseInOut };
         var duracion = TimeSpan.FromMilliseconds(240);
         Marco.BeginAnimation(WidthProperty, new DoubleAnimation(expandida ? AnchoExpandida : AnchoCompacta, duracion) { EasingFunction = curva });
+        CajaCifras.BeginAnimation(WidthProperty, new DoubleAnimation(AnchoCifras(expandida), duracion) { EasingFunction = curva });
         BeginAnimation(EtiquetasProperty, new DoubleAnimation(expandida ? 1 : 0, TimeSpan.FromMilliseconds(expandida ? 260 : 120))
         {
             BeginTime = expandida ? TimeSpan.FromMilliseconds(80) : TimeSpan.Zero

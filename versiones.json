@@ -172,5 +172,16 @@
       "Plus: perfiles Gama Alta, Ligero y Máxima Calidad",
       "Plus: versiones nuevas primero"
     ]
+  },
+  {
+    "version": "0.1.8",
+    "fecha": "2026-12-19",
+    "titulo": "FPS bajo los ms y app más fluida",
+    "cambios": [
+      "FPS bajo los ms en la barra compacta",
+      "Cifras de abajo ya no se recortan",
+      "App principal más fluida, mismo aspecto",
+      "Módulos listos al instante"
+    ]
   }
 ]
