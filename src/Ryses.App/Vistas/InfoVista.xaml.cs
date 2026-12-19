@@ -30,7 +30,7 @@ public partial class InfoVista : UserControl
     {
         BotonBuscar.IsEnabled = false;
         EstadoActualizacion.Text = "Comprobando en GitHub…";
-        _info = await Actualizador.BuscarAsync(_c.VersionCorta);
+        _info = await Actualizador.BuscarAsync(_c.VersionCorta, _c.Plus.Activa);
         BotonBuscar.IsEnabled = true;
         EstadoActualizacion.Text = _info.Mensaje;
         var puede = _info.Hay && !string.IsNullOrWhiteSpace(_info.Descarga);

@@ -92,12 +92,12 @@ public partial class MainWindow : Window
         _c.PropertyChanged += AlCambiarControlador;
         _c.Config.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName is nameof(Config.Fondo) or nameof(Config.OpacidadFondo)) { AplicarMaterial(); _autoguardado.Stop(); _autoguardado.Start(); }
+            if (e.PropertyName is nameof(Config.Fondo) or nameof(Config.OpacidadFondo) or nameof(Config.Degradado)) { AplicarMaterial(); _autoguardado.Stop(); _autoguardado.Start(); }
             if (e.PropertyName is nameof(Config.ImagenFondo) or nameof(Config.ImagenFondoOpacidad) or nameof(Config.ImagenFondoTamano) or nameof(Config.ImagenFondoPosicion))
             { AplicarImagenFondo(e.PropertyName == nameof(Config.ImagenFondo)); _autoguardado.Stop(); _autoguardado.Start(); }
             if (e.PropertyName is nameof(Config.ConectarAlAbrir) or nameof(Config.AbrirImagenAlConectar)) { _autoguardado.Stop(); _autoguardado.Start(); }
         };
-        _c.Plus.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(Suscripcion.Activa)) AplicarImagenFondo(true); };
+        _c.Plus.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(Suscripcion.Activa)) { AplicarImagenFondo(true); AplicarMaterial(); } };
         SizeChanged += (_, _) => AplicarImagenFondo(false);
         AplicarImagenFondo(true);
         _c.Registros.CollectionChanged += (_, e) =>
@@ -235,8 +235,25 @@ public partial class MainWindow : Window
         // Oscuro (tipo iPhone): velo negro translúcido sobre el blur; claro: velo blanco
         var baseVelo = oscuro ? Color.FromRgb(0x0B, 0x0B, 0x0E) : Color.FromRgb(0xF3, 0xF3, 0xF6);
         var baseSup = oscuro ? Color.FromRgb(0x22, 0x22, 0x28) : Colors.White;
-        Velo.Background = new SolidColorBrush(Tema.ConAlfa(baseVelo, (byte)Math.Max(1, Math.Round((oscuro ? 90 : 0) + (oscuro ? 150 : 230) * o))));
+        var alfaVelo = (byte)Math.Max(1, Math.Round((oscuro ? 90 : 0) + (oscuro ? 150 : 230) * o));
+        Velo.Background = new SolidColorBrush(Tema.ConAlfa(baseVelo, alfaVelo));
+        // Ryses Plus: degradado de hasta 3 colores encima del blur (la opacidad del fondo decide cuánto se ve el blur)
+        if (_c.Config.Fondo == "degradado" && _c.Plus.Activa)
+        {
+            var colores = _c.Config.Degradado.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                                             .Where(Tema.EsHex).Take(3).Select(h => Tema.Hex(h)).ToList();
+            if (colores.Count == 1) colores.Add(colores[0]);
+            if (colores.Count >= 2)
+            {
+                var alfa = (byte)Math.Clamp(Math.Round(70 + 185 * o), 1, 255);
+                var g = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
+                for (var i = 0; i < colores.Count; i++) g.GradientStops.Add(new GradientStop(Tema.ConAlfa(colores[i], alfa), i / (double)(colores.Count - 1)));
+                g.Freeze();
+                Velo.Background = g;
+            }
+        }
         Manchas.Opacity = Math.Clamp((oscuro ? 0.35 : 0) + o * 0.9, 0, 0.9);
+        if (Velo.Background is LinearGradientBrush) Manchas.Opacity *= 0.3;   // el degradado manda
         Application.Current.Resources["Sup.Barra"] = new SolidColorBrush(Tema.ConAlfa(baseSup, (byte)Math.Round((oscuro ? 60 : 30) + 140 * o)));
         Application.Current.Resources["Sup.Tarjeta"] = new SolidColorBrush(Tema.ConAlfa(baseSup, (byte)Math.Round((oscuro ? 90 : 70) + 140 * o)));
     }

@@ -184,3 +184,15 @@ Toda entrada nueva se añade al final de esta tabla.
 | `feat` | Fondo con imagen (Plus): PNG sin fondo delante del blur, con posición, tamaño y opacidad | `Vistas/AparienciaVista.xaml/.cs`, `MainWindow.xaml/.cs` |
 | `feat` | Línea de tiempo: solo versiones medianas y mayores; las micro se agrupan | `Controlador.cs`, `Modelo/NotaVersion.cs`, `docs/REGLAS_VERSIONADO.md` |
 | `release` | Paso a **V 0.1.6** | `Ryses.App.csproj`, `versiones.json` |
+
+## 2026-12-19 · V 0.1.7 · Más Ryses Plus y FPS siempre visibles
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `feat` | FPS y ms siempre visibles abajo en la barra del juego (también compacta) y, en pantalla completa, contador flotante arriba a la izquierda que no recibe clics | `Ventanas/BarraJuego.xaml/.cs`, `Ventanas/ContadorFlotante.cs` |
+| `feat` | Banner «Cámbiate a Ryses Plus» arriba de Inicio (solo sin Plus) con botón «Obtén tu código» | `Vistas/InicioVista.xaml` |
+| `feat` | Plus: fondo degradado de hasta 3 colores encima del blur, con 6 combinaciones listas | `Vistas/AparienciaVista.xaml/.cs`, `MainWindow.xaml.cs`, `Modelo/Config.cs` |
+| `feat` | Plus: colores de borde y negros propios; sin Plus solo los de la lista | `Servicios/Tema.cs`, `App.xaml.cs` |
+| `feat` | Plus: perfiles Gama Alta, Modo Ligero y Máxima Calidad; Gama Alta y Máxima Calidad ponen el motor de video en prioridad alta | `Modelo/Perfil.cs`, `Controlador.cs`, `Servicios/Transmision.cs`, `Vistas/PerfilesVista.xaml` |
+| `feat` | Actualizaciones: la versión más nueva es primero para Plus; el resto recibe la anterior | `Servicios/Actualizador.cs`, `Vistas/InfoVista.xaml/.cs` |
+| `release` | Paso a **V 0.1.7** | `Ryses.App.csproj`, `versiones.json` |

@@ -88,6 +88,28 @@
         </Style>
     </UserControl.Resources>
 
+    <StackPanel>
+    <!-- ================= 0. Banner Ryses Plus (solo sin Plus; arriba de todo) ================= -->
+    <Border x:Name="BannerPlus" Style="{StaticResource Tarjeta.Oscura}" Tag="tarjeta" CornerRadius="20" Padding="20,16" BorderBrush="{StaticResource Oro}" BorderThickness="1.2"
+            Visibility="{Binding Plus.Activa, Converter={StaticResource NoVis}}">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Border Width="46" Height="46" CornerRadius="12" Background="{StaticResource Negro}" BorderBrush="{StaticResource Oro}" BorderThickness="1.2" Margin="0,0,16,0" VerticalAlignment="Center">
+                <local:Icono Datos="{StaticResource I.Corona}" Trazo="{StaticResource OroClaro}" Tamano="22"/>
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="Cámbiate a Ryses Plus" Foreground="{StaticResource Sobre.Oscuro}" FontSize="16" FontWeight="Bold"/>
+                <TextBlock Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="11.5" TextWrapping="Wrap" Margin="0,3,0,0"
+                           Text="Versiones nuevas antes que nadie, perfiles Pro, fondos con imagen o degradado y el color que quieras. Obtén tu código y actívalo en un clic."/>
+            </StackPanel>
+            <Button Grid.Column="2" Style="{StaticResource Boton.Oro}" Content="Obtén tu código" local:Ui.Ico="{StaticResource I.Llave}"
+                    Tag="plus" Click="Ir_Click" Margin="16,0,0,0" VerticalAlignment="Center"/>
+        </Grid>
+    </Border>
     <Grid x:Name="Rejilla">
         <Grid.ColumnDefinitions>
             <ColumnDefinition x:Name="ColA" Width="1.15*"/>
@@ -384,4 +406,5 @@
             </StackPanel>
         </Border>
     </Grid>
+    </StackPanel>
 </UserControl>

@@ -29,6 +29,7 @@ public class Config : Observable
     private bool _notificaciones = true;
     private string _ventanaVideoV = "";
     private string _licencia = "";
+    private string _degradado = "#E0313B,#3B0A2A,#0D0D0F";
     private string _imagenFondo = "";
     private int _imagenFondoOpacidad = 100;
     private int _imagenFondoTamano = 70;
@@ -54,7 +55,9 @@ public class Config : Observable
     /// <summary>Qué tan visibles son las marcas: 10 = casi invisibles, 100 = totalmente opacas.</summary>
     public int OpacidadMarcas { get => _opacidadMarcas; set => Set(ref _opacidadMarcas, Math.Clamp(value, 0, 100)); }
     /// <summary>Fondo detrás de la app: acrilico (blur) o claro (transparente sin blur).</summary>
-    public string Fondo { get => _fondo; set => Set(ref _fondo, value == "claro" ? "claro" : "acrilico"); }
+    public string Fondo { get => _fondo; set => Set(ref _fondo, value is "claro" or "degradado" ? value : "acrilico"); }
+    /// <summary>Plus: colores del fondo degradado (2 o 3, separados por coma), encima del blur.</summary>
+    public string Degradado { get => _degradado; set => Set(ref _degradado, value ?? ""); }
     /// <summary>Opacidad del velo claro sobre el blur: 0 = totalmente transparente (solo blur), 100 = blanco sólido.</summary>
     public int OpacidadFondo { get => _opacidadFondo; set => Set(ref _opacidadFondo, Math.Clamp(value, 0, 100)); }
     /// <summary>Barra lateral de la transmisión: expandida (iconos + nombres) o compacta (solo iconos).</summary>

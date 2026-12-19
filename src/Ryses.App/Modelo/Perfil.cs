@@ -100,6 +100,14 @@ public class Perfil : Observable
         $"{(Video ? (Fps > 0 ? Fps + " fps" : "fps auto") : "sin video")} · " +
         $"{(Bitrate > 0 ? Bitrate + " Mb" : "bitrate auto")} · {(string.IsNullOrEmpty(VideoCodec) ? "h264" : VideoCodec)}";
 
+    /// <summary>Perfiles oficiales solo para Ryses Plus.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool EsPlus => Oficial && Nombre is "Gama Alta" or "Modo Ligero" or "Máxima Calidad";
+
+    /// <summary>Modo juego (Plus): el motor de video corre con prioridad alta en Windows para sostener los FPS.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool ModoJuego => Oficial && Nombre is "Gama Alta" or "Máxima Calidad";
+
     /// <summary>Explica en palabras simples cuándo conviene usar este perfil.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public string Uso => Nombre switch
@@ -107,9 +115,9 @@ public class Perfil : Observable
         "Predeterminado" => "El punto de partida. Úsalo si no sabes cuál elegir: Ryses decide los valores según tu iPhone y tu PC.",
         "Gama Baja" => "Para PC o iPhone antiguos, o si la imagen se traba. Baja la calidad a 720p y 60 fps para que todo vaya fluido.",
         "Gama Media" => "Equilibrio entre calidad y fluidez. Bueno para la mayoría de PC y para jugar por cable o buen Wi-Fi.",
-        "Gama Alta" => "Para PC potentes y iPhone recientes. 120 fps y más nitidez: ideal para juegos competitivos.",
-        "Modo Ligero" => "Para ahorrar recursos o red lenta: 30 fps, sin sonido. Útil para usar apps, chatear o dejar el iPhone en pantalla.",
-        "Máxima Calidad" => "La mejor imagen y sonido posibles. Pide una PC fuerte y buena conexión; úsalo para grabar o ver videos.",
+        "Gama Alta" => "Ryses Plus · Para jugar competitivo: imagen sin espera y el motor de video con prioridad alta en Windows, para sostener los 60 FPS del iPhone aunque la PC esté ocupada.",
+        "Modo Ligero" => "Ryses Plus · Gasta lo mínimo de tu PC: sin sonido y sin espera. Para PC modestas o para dejar el iPhone en pantalla mientras haces otra cosa.",
+        "Máxima Calidad" => "Ryses Plus · Imagen más estable (30 ms de margen), sonido en alta calidad y prioridad alta. Para grabar, transmitir o ver videos.",
         _ when Oficial => "Perfil oficial de Ryses.",
         _ => "Perfil creado por ti. Guarda tus propios ajustes de imagen, sonido y controles para volver a ellos cuando quieras.",
     };

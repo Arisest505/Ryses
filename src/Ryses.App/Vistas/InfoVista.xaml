@@ -26,7 +26,7 @@
             </Border>
             <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
                 <StackPanel>
-                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Versión y actualizaciones" local:Ui.Ico="{StaticResource I.Recargar}" local:Ui.Desc="Comprueba si hay una versión nueva en GitHub"/>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Versión y actualizaciones" local:Ui.Ico="{StaticResource I.Recargar}" local:Ui.Desc="Las versiones nuevas llegan primero a Ryses Plus; la anterior pasa a todos"/>
                     <TextBlock x:Name="TxtVersionActual" Text="{Binding Version}" Foreground="{StaticResource OroClaro}"
                                FontSize="16" FontWeight="Bold" Margin="0,10,0,0"/>
                     <StackPanel Orientation="Horizontal" Margin="0,10,0,0">

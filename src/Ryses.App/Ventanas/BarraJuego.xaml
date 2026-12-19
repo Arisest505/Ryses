@@ -267,6 +267,21 @@
             </Grid>
             <Rectangle DockPanel.Dock="Top" Height="1" Fill="{StaticResource Acento.33}" Margin="14,2,14,0"/>
 
+            <!-- FPS y ms siempre visibles abajo (también con la barra compacta) -->
+            <Border DockPanel.Dock="Bottom" Margin="8,4,8,10" Padding="0,8" CornerRadius="10" Background="{StaticResource Tinte.0D}"
+                    BorderBrush="{StaticResource Acento.26}" BorderThickness="1" ToolTip="Cuadros por segundo de la imagen y retraso del control">
+                <UniformGrid x:Name="Cifras" Rows="2">
+                    <StackPanel HorizontalAlignment="Center" Margin="0,0,0,6">
+                        <TextBlock x:Name="TxFpsGrande" Text="—" FontSize="20" FontWeight="Bold" Foreground="{StaticResource OroClaro}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="FPS" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource Sobre.Oscuro.99}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock x:Name="TxMsGrande" Text="—" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Sobre.Oscuro}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="MS" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource Sobre.Oscuro.99}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </UniformGrid>
+            </Border>
+
             <!-- Acciones: si la ventana es baja se desplaza con la rueda -->
             <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="0,0,0,8">
                 <StackPanel Margin="8,0">

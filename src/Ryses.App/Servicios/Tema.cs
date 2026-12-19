@@ -71,8 +71,15 @@ public static class Tema
     public static int Bgr(Color c) => c.R | (c.G << 8) | (c.B << 16);
 
     /// <summary>Lee la configuración y reemplaza los colores de la app. Llamar antes de crear ventanas.</summary>
-    public static void Aplicar(Config cfg)
+    /// <summary>True si el color es uno de los de la lista (los colores propios son de Ryses Plus).</summary>
+    public static bool EsDeLista(string? hex, bool acento) =>
+        (acento ? Acentos : Oscuros).Any(c => string.Equals(c.hex, hex?.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    public static void Aplicar(Config cfg, bool plus = true)
     {
+        // Sin Ryses Plus solo valen los colores de la lista; un color propio vuelve al predeterminado
+        if (!plus && !EsDeLista(cfg.ColorAcento, true)) cfg.ColorAcento = AcentoPredeterminado;
+        if (!plus && !EsDeLista(cfg.ColorOscuro, false)) cfg.ColorOscuro = OscuroPredeterminado;
         Acento = Hex(cfg.ColorAcento, AcentoPredeterminado);
         AcentoClaro = Aclarar(Acento, 0.35);
         Oscuro = Hex(cfg.ColorOscuro, OscuroPredeterminado);

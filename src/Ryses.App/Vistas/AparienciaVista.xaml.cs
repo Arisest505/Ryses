@@ -29,9 +29,69 @@ public partial class AparienciaVista : UserControl
         (cfg.Apariencia == "claro" ? FondoClaro : FondoOscuro).IsChecked = true;
         HexAcento.Text = cfg.ColorAcento;
         HexOscuro.Text = cfg.ColorOscuro;
+        CargarDegradado();
         _cargando = false;
         Refrescar();
         MostrarImagen();
+    }
+
+    // ------------------------------------------------------------------ Fondo degradado (Ryses Plus)
+
+    private static readonly (string nombre, string colores)[] Degradados =
+    {
+        ("Ryses", "#E0313B,#3B0A2A,#0D0D0F"), ("Atardecer", "#FF8A3D,#E0313B,#3A0F3F"), ("Océano", "#3D8BFF,#0D1424,#2EBD7A"),
+        ("Neón", "#9B5CFF,#FF4F9A,#3D8BFF"), ("Bosque", "#2EBD7A,#0F2A1E,#0D0D0F"), ("Oro", "#C8A24B,#3A2A0F,#0D0D0F"),
+    };
+
+    private void CargarDegradado()
+    {
+        foreach (var (nombre, colores) in Degradados)
+        {
+            var b = new Button { Style = (Style)FindResource("Boton.Texto"), ToolTip = nombre, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(3) };
+            b.Content = new Border { Width = 46, Height = 24, CornerRadius = new CornerRadius(6), Background = Pincel(colores) };
+            b.Click += (_, _) => PonerDegradado(colores);
+            DegradadosListos.Children.Add(b);
+        }
+        PonerDegradado(_c.Config.Degradado, guardar: false);
+        PanelDegradado.Visibility = _c.Config.Fondo == "degradado" && _c.Plus.Activa ? Visibility.Visible : Visibility.Collapsed;
+        _c.Config.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(Config.Fondo))
+                PanelDegradado.Visibility = _c.Config.Fondo == "degradado" && _c.Plus.Activa ? Visibility.Visible : Visibility.Collapsed;
+        };
+    }
+
+    private static Brush Pincel(string colores)
+    {
+        var c = colores.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(Tema.EsHex).Select(h => Tema.Hex(h)).ToList();
+        if (c.Count == 0) return Brushes.Transparent;
+        if (c.Count == 1) return new SolidColorBrush(c[0]);
+        var g = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
+        for (var i = 0; i < c.Count; i++) g.GradientStops.Add(new GradientStop(c[i], i / (double)(c.Count - 1)));
+        return g;
+    }
+
+    private bool _poniendoDegradado;
+    private void PonerDegradado(string colores, bool guardar = true)
+    {
+        var c = colores.Split(',', StringSplitOptions.TrimEntries);
+        _poniendoDegradado = true;
+        Grad1.Text = c.Length > 0 ? c[0] : "";
+        Grad2.Text = c.Length > 1 ? c[1] : "";
+        Grad3.Text = c.Length > 2 ? c[2] : "";
+        _poniendoDegradado = false;
+        GuardarDegradado(guardar);
+    }
+
+    private void Grad_Changed(object sender, TextChangedEventArgs e) { if (!_poniendoDegradado && !_cargando) GuardarDegradado(true); }
+
+    private void GuardarDegradado(bool guardar)
+    {
+        var lista = new[] { Grad1.Text, Grad2.Text, Grad3.Text }.Select(t => t.Trim()).Where(Tema.EsHex).ToList();
+        if (lista.Count < 2) return;   // hacen falta al menos 2 colores válidos
+        var texto = string.Join(",", lista.Select(h => h.ToUpperInvariant()));
+        GradMuestra.Background = Pincel(texto);
+        if (guardar && _c.Plus.Activa) _c.Config.Degradado = texto;
     }
 
     // ------------------------------------------------------------------ Fondo con imagen (Ryses Plus)
@@ -111,6 +171,7 @@ public partial class AparienciaVista : UserControl
     private void HexAcento_Changed(object sender, TextChangedEventArgs e)
     {
         if (_cargando || !Tema.EsHex(HexAcento.Text)) return;
+        if (!_c.Plus.Activa && !Tema.EsDeLista(HexAcento.Text, true)) return;   // colores propios: Ryses Plus
         _c.Config.ColorAcento = HexAcento.Text.Trim().ToUpperInvariant();
         Refrescar();
     }
@@ -118,6 +179,7 @@ public partial class AparienciaVista : UserControl
     private void HexOscuro_Changed(object sender, TextChangedEventArgs e)
     {
         if (_cargando || !Tema.EsHex(HexOscuro.Text)) return;
+        if (!_c.Plus.Activa && !Tema.EsDeLista(HexOscuro.Text, false)) return;
         _c.Config.ColorOscuro = HexOscuro.Text.Trim().ToUpperInvariant();
         Refrescar();
     }

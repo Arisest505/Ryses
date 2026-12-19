@@ -102,10 +102,27 @@ public sealed class Controlador : Observable
         Android.SesionTerminada += () => _ui.BeginInvoke(() => { Fase = "detenido"; Estado = "Sesión de Android cerrada"; Fps = "—"; });
         CargarMapeador();
         Plus.Comprobar(Config.Licencia);
+        // Si Plus venció, los perfiles y colores de Plus vuelven a los normales
+        if (_perfil.EsPlus && !Plus.Activa) { _perfil = Perfiles.FirstOrDefault(p => !p.EsPlus) ?? _perfil; Config.PerfilActivo = _perfil.Nombre; }
     }
 
     // ------------------------------------------------------------------ Propiedades enlazables
-    public Perfil Perfil { get => _perfil; set { if (value != null && Set(ref _perfil, value)) { Config.PerfilActivo = value.Nombre; Avisar(nameof(Comando)); } } }
+    public Perfil Perfil
+    {
+        get => _perfil;
+        set
+        {
+            if (value == null) return;
+            // Gama Alta, Modo Ligero y Máxima Calidad son de Ryses Plus
+            if (value.EsPlus && !Plus.Activa)
+            {
+                Anotar($"«{value.Nombre}» es un perfil de Ryses Plus. Actívalo en Ryses Plus para usarlo.", "aviso");
+                _ui.BeginInvoke(() => Avisar(nameof(Perfil)));   // la lista vuelve a marcar el perfil actual
+                return;
+            }
+            if (Set(ref _perfil, value)) { Config.PerfilActivo = value.Nombre; Avisar(nameof(Comando)); }
+        }
+    }
     public string Estado { get => _estado; set => Set(ref _estado, value); }
     public string Fase { get => _fase; set { if (Set(ref _fase, value)) { Avisar(nameof(EnSesion)); Avisar(nameof(TextoBotonInicio)); } } }
     /// <summary>Hay imagen en pantalla o se está esperando para mostrarla.</summary>
