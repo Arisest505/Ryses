@@ -32,9 +32,18 @@ Reglas:
 4. `cambios`: entre 1 y 5 frases, en español, sin jerga innecesaria.
 5. Se ordena por versión, no por fecha.
 
-## 3. Comparación automática
+## 3. Números de versión y qué se muestra
 
-La línea de tiempo es una línea vertical con un punto por versión. Solo la **versión instalada** aparece abierta con sus cambios en viñetas; las anteriores muestran únicamente el número y se despliegan al pulsarlo, sin tooltips. Así se evita scroll innecesario. Cada punto es un `NotaVersion` con `EsActual` y `Expandido`.
+Formato `MAYOR.MEDIANA.MICRO` (ej. `0.1.6`).
+
+1. Cada cambio publicado sube la **micro**: `0.1.5` → `0.1.6`.
+2. La micro llega como máximo a `9`. Después de `X.Y.9` sigue la siguiente **mediana**: `0.1.9` → `0.2.0` (nunca `0.1.10`).
+3. Igual con la mediana: después de `X.9.9` sigue la siguiente **mayor**: `0.9.9` → `1.0.0`.
+4. En la app (Información → Línea de tiempo) **solo se muestran versiones medianas y mayores** (`0.1.0`, `0.2.0`, `1.0.0`…). Las microversiones se juntan dentro de su mediana con la frase «Incluye 0.1.1 a 0.1.6». Lo hace `Controlador.CargarNotas()`.
+5. La versión mediana instalada aparece abierta; las demás se abren al pulsarlas (sin tooltips).
+6. En `versiones.json` se sigue anotando cada microversión: la app las agrupa sola.
+
+Las versiones viejas `0.0.10` a `0.0.16` son anteriores a esta regla; quedan agrupadas dentro de `0.0.0`.
 
 ## 4. Checklist para publicar una versión
 

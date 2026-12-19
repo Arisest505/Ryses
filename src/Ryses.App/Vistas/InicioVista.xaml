@@ -88,6 +88,28 @@
         </Style>
     </UserControl.Resources>
 
+    <StackPanel>
+    <!-- ================= 0. Banner Ryses Plus (solo sin Plus; arriba de todo) ================= -->
+    <Border x:Name="BannerPlus" Style="{StaticResource Tarjeta.Oscura}" Tag="tarjeta" CornerRadius="20" Padding="20,16" BorderBrush="{StaticResource Oro}" BorderThickness="1.2"
+            Visibility="{Binding Plus.Activa, Converter={StaticResource NoVis}}">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Border Width="46" Height="46" CornerRadius="12" Background="{StaticResource Negro}" BorderBrush="{StaticResource Oro}" BorderThickness="1.2" Margin="0,0,16,0" VerticalAlignment="Center">
+                <local:Icono Datos="{StaticResource I.Corona}" Trazo="{StaticResource OroClaro}" Tamano="22"/>
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="Cámbiate a Ryses Plus" Foreground="{StaticResource Sobre.Oscuro}" FontSize="16" FontWeight="Bold"/>
+                <TextBlock Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="11.5" TextWrapping="Wrap" Margin="0,3,0,0"
+                           Text="Versiones nuevas antes que nadie, perfiles Pro, fondos con imagen o degradado y el color que quieras. Obtén tu código y actívalo en un clic."/>
+            </StackPanel>
+            <Button Grid.Column="2" Style="{StaticResource Boton.Oro}" Content="Obtén tu código" local:Ui.Ico="{StaticResource I.Llave}"
+                    Tag="plus" Click="Ir_Click" Margin="16,0,0,0" VerticalAlignment="Center"/>
+        </Grid>
+    </Border>
     <Grid x:Name="Rejilla">
         <Grid.ColumnDefinitions>
             <ColumnDefinition x:Name="ColA" Width="1.15*"/>
@@ -181,7 +203,7 @@
         <!-- ================= 2. Conexión: anillo de progreso + pasos en línea ================= -->
         <Border x:Name="Conexion" Grid.Row="1" Style="{StaticResource Cristal}" Tag="tarjeta">
             <StackPanel>
-                <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Conexión" local:Ui.Ico="{StaticResource I.Conexion}" local:Ui.Desc="Qué está pasando con tu iPhone"/>
+                <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Conexión" local:Ui.Ico="{StaticResource I.Enlace}" local:Ui.Desc="Qué está pasando con tu iPhone"/>
                 <Grid Margin="0,4,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -272,7 +294,7 @@
         <!-- ================= 3. Imagen: controles rápidos del video ================= -->
         <Border x:Name="Imagen" Grid.Row="1" Grid.Column="1" Style="{StaticResource Cristal}" Tag="tarjeta">
             <StackPanel>
-                <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Imagen" local:Ui.Ico="{StaticResource I.Video}" local:Ui.Desc="Se aplica al abrir o reabrir la imagen">
+                <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Imagen" local:Ui.Ico="{StaticResource I.Monitor}" local:Ui.Desc="Se aplica al abrir o reabrir la imagen">
                     <Button Style="{StaticResource Enlace}" Content="Más ajustes" Tag="video" Click="Ir_Click" FontSize="12"/>
                 </HeaderedContentControl>
                 <UniformGrid x:Name="Interruptores" Columns="2" Margin="0,0,-10,-10">
@@ -330,7 +352,7 @@
                     <Button Style="{StaticResource Boton.Tile}" Content="Inicio" local:Ui.Desc="Botón del iPhone" local:Ui.Ico="{StaticResource I.Casa}" Tag="inicio" Click="BotonTel_Click"/>
                     <Button Style="{StaticResource Boton.Tile}" Content="Subir volumen" local:Ui.Desc="Volumen +" local:Ui.Ico="{StaticResource I.VolMas}" Tag="vol_mas" Click="BotonTel_Click"/>
                     <Button Style="{StaticResource Boton.Tile}" Content="Bajar volumen" local:Ui.Desc="Volumen −" local:Ui.Ico="{StaticResource I.VolMenos}" Tag="vol_menos" Click="BotonTel_Click"/>
-                    <Button Style="{StaticResource Boton.Tile}" Content="Mapeador" local:Ui.Desc="Teclas para jugar" local:Ui.Ico="{StaticResource I.Mando}" Tag="mapeador" Click="Ir_Click"/>
+                    <Button Style="{StaticResource Boton.Tile}" Content="Mapeador" local:Ui.Desc="Teclas para jugar" local:Ui.Ico="{StaticResource I.TecladoMouse}" Tag="mapeador" Click="Ir_Click"/>
                     <Button Style="{StaticResource Boton.Tile}" Content="Captura" local:Ui.Desc="Foto de la pantalla" local:Ui.Ico="{StaticResource I.Captura}" Click="Captura_Click"/>
                     <Button Style="{StaticResource Boton.Tile}" Content="Capturas" local:Ui.Desc="Abrir la carpeta" local:Ui.Ico="{StaticResource I.Carpeta}" Click="Capturas_Click"/>
                 </UniformGrid>
@@ -384,4 +406,5 @@
             </StackPanel>
         </Border>
     </Grid>
+    </StackPanel>
 </UserControl>

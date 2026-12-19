@@ -78,7 +78,8 @@ public sealed partial class Transmision
         try
         {
             proc.Start();
-            proc.PriorityClass = ProcessPriorityClass.AboveNormal;
+            // Perfiles Plus de juego: el motor de video va con prioridad alta para no bajar de FPS
+            proc.PriorityClass = perfil.ModoJuego ? ProcessPriorityClass.High : ProcessPriorityClass.AboveNormal;
             proc.BeginOutputReadLine();
             proc.BeginErrorReadLine();
         }

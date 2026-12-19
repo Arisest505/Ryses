@@ -9,7 +9,7 @@
         </Grid.ColumnDefinitions>
         <Border Style="{StaticResource Tarjeta}" Tag="tarjeta" VerticalAlignment="Top">
             <StackPanel>
-                <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Perfiles guardados" local:Ui.Ico="{StaticResource I.Capas}" local:Ui.Desc="Toca un perfil para usarlo · pasa el mouse por la (i) para saber cuándo conviene"/>
+                <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Perfiles guardados" local:Ui.Ico="{StaticResource I.Deslizadores}" local:Ui.Desc="Toca un perfil para usarlo · pasa el mouse por la (i) para saber cuándo conviene"/>
                 <ListBox x:Name="Lista" Style="{StaticResource Lista}" ItemContainerStyle="{StaticResource Fila}" ItemsSource="{Binding Perfiles}"
                          SelectedItem="{Binding Perfil}" MaxHeight="520">
                     <ListBox.ItemTemplate>
@@ -24,7 +24,16 @@
                                     <TextBlock x:Name="Abrev" Text="MIO" FontSize="9" FontWeight="Bold" Foreground="{StaticResource OroClaro}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" FontSize="13.5"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" FontSize="13.5"/>
+                                        <Border Visibility="{Binding EsPlus, Converter={StaticResource Vis}}" Background="{StaticResource Negro}" BorderBrush="{StaticResource Oro}"
+                                                BorderThickness="1" CornerRadius="5" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal">
+                                                <local:Icono Datos="{StaticResource I.Corona}" Trazo="{StaticResource OroClaro}" Tamano="10" Margin="0,0,4,0"/>
+                                                <TextBlock Text="PLUS" FontSize="9" FontWeight="Bold" Foreground="{StaticResource OroClaro}"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
                                     <TextBlock Text="{Binding Resumen}" FontSize="11" Opacity="0.65" Margin="0,2,0,0"/>
                                 </StackPanel>
                                 <Border Grid.Column="2" Width="28" Height="28" CornerRadius="14" Background="{StaticResource Negro}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1"
@@ -79,7 +88,7 @@
             </Border>
             <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
                 <StackPanel>
-                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Acciones" local:Ui.Ico="{StaticResource I.Ajuste}"/>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Acciones" local:Ui.Ico="{StaticResource I.Lapiz}"/>
                     <TextBox x:Name="Nombre" Style="{StaticResource Caja}" Text="Mi perfil" Margin="0,0,0,10"/>
                     <WrapPanel>
                         <Button Style="{StaticResource Boton}" Content="Nuevo desde actual" local:Ui.Ico="{StaticResource I.Mas}" Margin="0,0,8,8" Click="Nuevo_Click"/>

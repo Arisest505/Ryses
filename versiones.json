@@ -148,5 +148,29 @@
       "FPS reales del iPhone y de la PC",
       "Barra del juego con latencia y fluidez"
     ]
+  },
+  {
+    "version": "0.1.6",
+    "fecha": "2026-12-19",
+    "titulo": "Módulos ordenados, Video y Ryses Plus",
+    "cambios": [
+      "Nuevo módulo Video; Conexión separada de la imagen",
+      "Iconos nuevos que explican cada módulo",
+      "Sin cuadros blancos al pulsar botones",
+      "Ryses Plus con clave y fondo con imagen",
+      "Notas agrupadas por versión mediana"
+    ]
+  },
+  {
+    "version": "0.1.7",
+    "fecha": "2026-12-19",
+    "titulo": "Más Ryses Plus y FPS siempre visibles",
+    "cambios": [
+      "FPS y ms siempre a la vista en el juego",
+      "Banner de Ryses Plus en Inicio",
+      "Plus: degradado de 3 colores y colores propios",
+      "Plus: perfiles Gama Alta, Ligero y Máxima Calidad",
+      "Plus: versiones nuevas primero"
+    ]
   }
 ]

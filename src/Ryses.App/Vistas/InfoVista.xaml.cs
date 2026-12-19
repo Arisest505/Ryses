@@ -24,19 +24,13 @@ public partial class InfoVista : UserControl
     private void Datos_Click(object sender, RoutedEventArgs e) { Directory.CreateDirectory(Almacen.Carpeta); Controlador.Abrir(Almacen.Carpeta); }
     private void Notice_Click(object sender, RoutedEventArgs e) => Controlador.Abrir(Path.Combine(Rutas.Raiz, "NOTICE.md"));
 
-    /// <summary>Abre o cierra una versión en la línea de tiempo.</summary>
-    private void Version_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button b && b.Tag is NotaVersion nota) nota.Expandido = !nota.Expandido;
-    }
-
     // ---------------------------------------------------------------- Actualizaciones
 
     private async Task ComprobarVersionAsync()
     {
         BotonBuscar.IsEnabled = false;
         EstadoActualizacion.Text = "Comprobando en GitHub…";
-        _info = await Actualizador.BuscarAsync(_c.VersionCorta);
+        _info = await Actualizador.BuscarAsync(_c.VersionCorta, _c.Plus.Activa);
         BotonBuscar.IsEnabled = true;
         EstadoActualizacion.Text = _info.Mensaje;
         var puede = _info.Hay && !string.IsNullOrWhiteSpace(_info.Descarga);

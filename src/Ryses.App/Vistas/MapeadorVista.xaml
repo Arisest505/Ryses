@@ -9,7 +9,7 @@
         </Grid.ColumnDefinitions>
         <Border Style="{StaticResource Tarjeta}" Tag="tarjeta" VerticalAlignment="Top">
             <StackPanel>
-                <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Perfiles de mapeo" local:Ui.Ico="{StaticResource I.Mando}" local:Ui.Desc="{Binding AvisoMapeador}">
+                <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Perfiles de mapeo" local:Ui.Ico="{StaticResource I.TecladoMouse}" local:Ui.Desc="{Binding AvisoMapeador}">
                     <Button Style="{StaticResource Boton.Icono}" Width="32" Height="32" local:Ui.Ico="{StaticResource I.Recargar}" ToolTip="Recargar" Click="Recargar_Click"/>
                 </HeaderedContentControl>
                 <ListBox x:Name="Lista" Style="{StaticResource Lista}" ItemContainerStyle="{StaticResource Fila}" ItemsSource="{Binding PerfilesMapeador}" MaxHeight="320"
@@ -125,7 +125,7 @@
                     <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                         <Border Width="36" Height="36" CornerRadius="18" Background="{StaticResource Negro}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" VerticalAlignment="Top" Margin="0,0,12,0">
-                            <Path Data="{StaticResource I.Mando}" Stroke="{StaticResource Oro}" StrokeThickness="1.7" Stretch="Uniform" Width="17" Height="17" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            <Path Data="{StaticResource I.TecladoMouse}" Stroke="{StaticResource Oro}" StrokeThickness="1.7" Stretch="Uniform" Width="17" Height="17" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                         </Border>
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="Cámara (mouse)" Style="{StaticResource Txt}" FontWeight="SemiBold"/>

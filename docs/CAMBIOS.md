@@ -171,3 +171,28 @@ Toda entrada nueva se añade al final de esta tabla.
 |---|---|---|
 | `fix` | Módulo de versión y actualizaciones movido a Información; en Inicio queda solo el acceso | `Vistas/InicioVista.xaml/.cs`, `Vistas/InfoVista.xaml/.cs` |
 | `style` | Línea de tiempo sin tooltip: línea vertical con puntos, versión actual abierta, anteriores desplegables al pulsar | `Modelo/NotaVersion.cs`, `Controlador.cs`, `Vistas/InfoVista.xaml/.cs` |
+
+## 2026-12-19 · V 0.1.6 · Módulos ordenados, Video y Ryses Plus
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `fix` | Sin cuadros celestes/blancos al pasar o pulsar: estilo `Boton.Texto` y estilo implícito para todo botón sin estilo; la línea de tiempo usa `Alterna.Texto` | `Tema/Controles.xaml`, `Vistas/InfoVista.xaml` |
+| `feat` | Módulos reordenados: Inicio, Conexión (nuevo), Video (rehecho), Mapeador, Perfiles, Apariencia, Sistema (antes Opciones extras), Ryses Plus (nuevo), Información | `MainWindow.xaml/.cs`, `Vistas/EnlaceVista`, `Vistas/VideoVista`, `Vistas/ExtrasVista` |
+| `feat` | Video junta FPS/latencia en vivo, Mostrar FPS, fluidez, renderizado, ventana de juego, «Olvidar posición» y el comando del motor (antes repartidos entre Transmisión y Extras) | `Vistas/VideoVista.xaml/.cs` |
+| `style` | Iconos nuevos por módulo: iPhone con señal, monitor con play, teclado y mouse, deslizadores, pincel, engranaje, corona | `Tema/Iconos.xaml` |
+| `feat` | Ryses Plus: clave de licencia firmada (ECDSA P-256) que se comprueba sin internet; solo la clave pública va en la app | `Servicios/Suscripcion.cs`, `Vistas/PlusVista.xaml/.cs`, `Modelo/Config.cs` |
+| `feat` | Fondo con imagen (Plus): PNG sin fondo delante del blur, con posición, tamaño y opacidad | `Vistas/AparienciaVista.xaml/.cs`, `MainWindow.xaml/.cs` |
+| `feat` | Línea de tiempo: solo versiones medianas y mayores; las micro se agrupan | `Controlador.cs`, `Modelo/NotaVersion.cs`, `docs/REGLAS_VERSIONADO.md` |
+| `release` | Paso a **V 0.1.6** | `Ryses.App.csproj`, `versiones.json` |
+
+## 2026-12-19 · V 0.1.7 · Más Ryses Plus y FPS siempre visibles
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `feat` | FPS y ms siempre visibles abajo en la barra del juego (también compacta) y, en pantalla completa, contador flotante arriba a la izquierda que no recibe clics | `Ventanas/BarraJuego.xaml/.cs`, `Ventanas/ContadorFlotante.cs` |
+| `feat` | Banner «Cámbiate a Ryses Plus» arriba de Inicio (solo sin Plus) con botón «Obtén tu código» | `Vistas/InicioVista.xaml` |
+| `feat` | Plus: fondo degradado de hasta 3 colores encima del blur, con 6 combinaciones listas | `Vistas/AparienciaVista.xaml/.cs`, `MainWindow.xaml.cs`, `Modelo/Config.cs` |
+| `feat` | Plus: colores de borde y negros propios; sin Plus solo los de la lista | `Servicios/Tema.cs`, `App.xaml.cs` |
+| `feat` | Plus: perfiles Gama Alta, Modo Ligero y Máxima Calidad; Gama Alta y Máxima Calidad ponen el motor de video en prioridad alta | `Modelo/Perfil.cs`, `Controlador.cs`, `Servicios/Transmision.cs`, `Vistas/PerfilesVista.xaml` |
+| `feat` | Actualizaciones: la versión más nueva es primero para Plus; el resto recibe la anterior | `Servicios/Actualizador.cs`, `Vistas/InfoVista.xaml/.cs` |
+| `release` | Paso a **V 0.1.7** | `Ryses.App.csproj`, `versiones.json` |

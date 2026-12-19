@@ -244,6 +244,72 @@
         <Setter Property="Margin" Value="6,0,0,0"/>
     </Style>
 
+    <!-- Botón de texto: sin fondo de Windows (nada de cuadros celestes o blancos al pasar o pulsar).
+         Hover = rectángulo transparente con borde del acento; pulsado = se encoge un poco. -->
+    <ControlTemplate x:Key="Plantilla.Texto" TargetType="ButtonBase">
+        <Grid x:Name="Raiz" Background="Transparent" RenderTransformOrigin="0.5,0.5" SnapsToDevicePixels="True">
+            <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
+            <Border x:Name="Velo" CornerRadius="8" Background="{StaticResource Acento.14}" Opacity="0"/>
+            <Border x:Name="Aro" CornerRadius="8" BorderBrush="{StaticResource Oro}" BorderThickness="1.2" Opacity="0"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Aro" Storyboard.TargetProperty="Opacity" To="0.7" Duration="{StaticResource D.Normal}"/>
+                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Aro" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                </Storyboard></BeginStoryboard></Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleX" To="0.96" Duration="{StaticResource D.Rapida}"/>
+                    <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleY" To="0.96" Duration="{StaticResource D.Rapida}"/>
+                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                    <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="{StaticResource D.Normal}" EasingFunction="{StaticResource E.Salida}"/>
+                </Storyboard></BeginStoryboard></Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="ToggleButton.IsChecked" Value="True">
+                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Velo" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Lenta}"/>
+                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Velo" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
+                </Storyboard></BeginStoryboard></Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Raiz" Property="Opacity" Value="0.45"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <Style TargetType="Button" x:Key="Boton.Texto">
+        <Setter Property="Template" Value="{StaticResource Plantilla.Texto}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Foreground" Value="{StaticResource Tinta}"/>
+        <Setter Property="FontFamily" Value="{StaticResource Fuente}"/>
+        <Setter Property="Padding" Value="8,4"/>
+    </Style>
+    <!-- Cualquier botón sin estilo usa el de texto: así nunca aparece el fondo celeste/blanco de Windows -->
+    <Style TargetType="Button" BasedOn="{StaticResource Boton.Texto}"/>
+    <!-- Versión de la línea de tiempo: abierta = velo y borde del acento -->
+    <Style TargetType="ToggleButton" x:Key="Alterna.Texto">
+        <Setter Property="Template" Value="{StaticResource Plantilla.Texto}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Foreground" Value="{StaticResource OroClaro}"/>
+        <Setter Property="FontFamily" Value="{StaticResource Fuente}"/>
+        <Setter Property="Padding" Value="8,3"/>
+    </Style>
+
     <!-- Enlace: texto dorado con subrayado que crece de izquierda a derecha -->
     <Style TargetType="Button" x:Key="Enlace">
         <Setter Property="Cursor" Value="Hand"/>

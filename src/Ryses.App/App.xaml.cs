@@ -26,7 +26,7 @@ public partial class App : Application
         // primero se cargan los colores, se cambian por los del tema y recién después los estilos.
         var md = Resources.MergedDictionaries;
         md.Add(Cargar("Tema/Tokens.xaml"));
-        try { Tema.Aplicar(Ctl.Config); } catch (Exception ex) { Registrar(ex); }
+        try { Tema.Aplicar(Ctl.Config, Ctl.Plus.Activa); } catch (Exception ex) { Registrar(ex); }
         md.Add(Cargar("Tema/Iconos.xaml"));
         md.Add(Cargar("Tema/Controles.xaml"));
         base.OnStartup(e);

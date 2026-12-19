@@ -19,6 +19,7 @@ public partial class BarraJuego : Window
 
     private readonly SesionJuego _s;
     private IntPtr _hwnd;
+    private readonly ContadorFlotante _hud = new();
     private IntPtr _juego;
     private Win32.RECT _ultimo;
     private bool _ultimoDentro, _ultimoArriba;
@@ -59,7 +60,7 @@ public partial class BarraJuego : Window
             t.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(-10, 0, TimeSpan.FromMilliseconds(300)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
             BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(240)));
         };
-        Closed += (_, _) => QuitarGancho();
+        Closed += (_, _) => { QuitarGancho(); _hud.Cerrar(); };
     }
 
     public IntPtr Hwnd => _hwnd;
@@ -152,6 +153,15 @@ public partial class BarraJuego : Window
             DibujarCurva();
         }
 
+        // Cifras grandes de abajo y contador flotante de pantalla completa: siempre a la vista
+        var fpsTexto = f >= 0 ? f.ToString() : "—";
+        var msTexto = latencia.StartsWith('<') ? "<1" : ms >= 0 ? ms.ToString() : "—";
+        TxFpsGrande.Text = fpsTexto;
+        TxMsGrande.Text = msTexto;
+        TxFpsGrande.Foreground = (Brush)FindResource(f >= 0 && f < 30 ? "Error" : "OroClaro");
+        TxMsGrande.Foreground = (Brush)FindResource(ms > 40 ? "Error" : "Sobre.Oscuro");
+        _hud.Poner(fpsTexto, msTexto, f >= 0 && f < 30, ms > 40);
+
         var minimo = _historial.Count > 0 ? _historial.Min() : 0;
         var promedio = _historial.Count > 0 ? (int)Math.Round(_historial.Average()) : 0;
         TxFps.Text = f < 0 ? "" : _historial.Count > 3 ? $"{f} fps · prom {promedio} · mín {minimo}" : $"{f} fps";
@@ -200,7 +210,10 @@ public partial class BarraJuego : Window
     {
         if (juego != _juego) { _juego = juego; InstalarGancho(juego); _encajarPendiente = true; }
         // Pantalla completa (Alt+F): la imagen ocupa todo el monitor y la barra se aparta, como en un emulador
-        if (!visible || PantallaCompleta(juego)) { if (IsVisible) Hide(); _ultimo = default; return; }
+        var completa = PantallaCompleta(juego);
+        // En pantalla completa la barra se aparta, pero FPS y ms siguen visibles en un contador flotante
+        if (visible && completa) _hud.Mostrar(Win32.Monitor(juego, trabajo: false)); else _hud.Ocultar();
+        if (!visible || completa) { if (IsVisible) Hide(); _ultimo = default; return; }
         if (!IsVisible) Show();
         _primerPlano = primerPlano;
         // Maximizada o recién abierta: la imagen se ajusta para dejar sitio a la barra (nunca la tapa)

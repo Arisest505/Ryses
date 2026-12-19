@@ -1,0 +1,54 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+
+namespace Ryses.App.Vistas;
+
+public partial class PlusVista : UserControl
+{
+    private readonly Controlador _c = App.Ctl;
+
+    public sealed record Ventaja(Geometry Icono, string Titulo, string Estado, string Texto);
+
+    public PlusVista()
+    {
+        InitializeComponent();
+        Clave.Text = _c.Config.Licencia;
+        Geometry I(string k) => (Geometry)FindResource(k);
+        Beneficios.ItemsSource = new[]
+        {
+            new Ventaja(I("I.Rayo"), "Versiones nuevas primero", "", "Cada versión nueva llega antes a Plus; la anterior pasa a todos cuando sale la siguiente."),
+            new Ventaja(I("I.Velocimetro"), "Perfiles Gama Alta, Ligero y Máxima Calidad", "", "Modo juego: el motor de video va con prioridad alta para sostener los FPS."),
+            new Ventaja(I("I.Imagen"), "Fondo con imagen", "", "Tu personaje o arte (PNG sin fondo) delante del blur, nítido."),
+            new Ventaja(I("I.Pincel"), "Degradado y colores propios", "", "Fondo con hasta 3 colores y cualquier color de borde, no solo los de la lista."),
+            new Ventaja(I("I.Corona"), "Apoyas a Ryses", "", "Tu suscripción paga el desarrollo de Android y nuevas funciones."),
+        };
+    }
+
+    private void Activar_Click(object sender, RoutedEventArgs e)
+    {
+        var clave = Clave.Text.Trim();
+        if (_c.Plus.Comprobar(clave))
+        {
+            _c.Config.Licencia = clave;
+            _c.Guardar();
+            _c.Anotar("Ryses Plus activado. ¡Gracias por apoyar Ryses!", "ok");
+        }
+        else _c.Anotar(_c.Plus.Mensaje, "aviso");
+    }
+
+    private void Pegar_Click(object sender, RoutedEventArgs e)
+    {
+        try { if (Clipboard.ContainsText()) Clave.Text = Clipboard.GetText().Trim(); } catch { }
+    }
+
+    private void Quitar_Click(object sender, RoutedEventArgs e)
+    {
+        _c.Config.Licencia = "";
+        _c.Plus.Quitar();
+        if (_c.Perfil.EsPlus && _c.Perfiles.FirstOrDefault(p => !p.EsPlus) is { } libre) _c.Perfil = libre;
+        Clave.Text = "";
+        _c.Guardar();
+        _c.Anotar("Clave de Plus quitada de esta PC", "info");
+    }
+}
