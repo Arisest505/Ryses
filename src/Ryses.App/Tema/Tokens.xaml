@@ -37,13 +37,16 @@
     <SolidColorBrush x:Key="Sup.Barra" Color="#73FFFFFF"/>
     <SolidColorBrush x:Key="Sup.Tarjeta" Color="#80FFFFFF"/>
     <SolidColorBrush x:Key="Sup.Control" Color="#A6FFFFFF"/>
-    <SolidColorBrush x:Key="Sup.Oscura" Color="#EB0D0D0F"/>
+    <SolidColorBrush x:Key="Sup.Oscura" Color="#DB0D0D0F"/>
     <SolidColorBrush x:Key="Borde.Claro" Color="#CCFFFFFF"/>
     <SolidColorBrush x:Key="Borde.Oro" Color="#8CC8A24B"/>
     <SolidColorBrush x:Key="Linea" Color="#1A0D0D0F"/>
 
+    <!-- Diseño adaptable: la ventana principal lo cambia según su ancho (menú solo con iconos) -->
+    <Visibility x:Key="Nav.Texto">Visible</Visibility>
+
     <!-- Forma -->
-    <CornerRadius x:Key="R.Tarjeta">22</CornerRadius>
+    <CornerRadius x:Key="R.Tarjeta">24</CornerRadius>
     <CornerRadius x:Key="R.Pildora">12</CornerRadius>
     <CornerRadius x:Key="R.App">28</CornerRadius>
 
