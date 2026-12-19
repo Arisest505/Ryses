@@ -255,6 +255,16 @@
                     <TextBlock x:Name="TxFps" Text="" FontSize="10" Foreground="#99FFFFFF"/>
                 </StackPanel>
             </Grid>
+            <!-- Monitor en vivo: FPS del último minuto (línea dorada) y referencia de 60 FPS -->
+            <Grid DockPanel.Dock="Top" x:Name="Monitor" Height="34" Margin="14,0,14,6" Opacity="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}"
+                  ToolTip="FPS del último minuto · la línea punteada marca 60 FPS">
+                <Border CornerRadius="6" Background="#0AFFFFFF" BorderBrush="#1FC8A24B" BorderThickness="1"/>
+                <Canvas x:Name="Lienzo" Margin="6,4" ClipToBounds="True">
+                    <Line x:Name="Ref60" Stroke="#40FFFFFF" StrokeThickness="1" StrokeDashArray="3 3"/>
+                    <Polygon x:Name="Relleno" Fill="#26C8A24B"/>
+                    <Polyline x:Name="Curva" Stroke="{StaticResource Oro}" StrokeThickness="1.5" StrokeLineJoin="Round"/>
+                </Canvas>
+            </Grid>
             <Rectangle DockPanel.Dock="Top" Height="1" Fill="#33C8A24B" Margin="14,2,14,0"/>
 
             <!-- Acciones: si la ventana es baja se desplaza con la rueda -->
@@ -289,6 +299,8 @@
                                   Content="Siempre encima" Click="Encima_Click" ToolTip="Siempre encima"/>
                     <Button Style="{StaticResource Fila}" local:Ui.Ico="{StaticResource I.Maximizar}" local:Ui.Desc="Alt+F"
                             Content="Pantalla completa" Click="Completa_Click" ToolTip="Pantalla completa (Alt+F)"/>
+                    <Button Style="{StaticResource Fila}" local:Ui.Ico="{StaticResource I.Ajustar}" Content="Ajustar a la imagen" Click="Ajustar_Click"
+                            ToolTip="Quita las franjas negras: la ventana toma la forma exacta de la imagen"/>
                     <Button Style="{StaticResource Fila}" local:Ui.Ico="{StaticResource I.Recargar}" Content="Reabrir imagen" Click="Reabrir_Click" ToolTip="Reabrir la imagen"/>
                     <Button Style="{StaticResource Fila}" local:Ui.Ico="{StaticResource I.Cerrar}" Content="Cerrar transmisión" Click="Cerrar_Click" ToolTip="Cerrar la transmisión"/>
                 </StackPanel>

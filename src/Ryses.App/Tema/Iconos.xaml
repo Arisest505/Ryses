@@ -19,6 +19,7 @@
     <Geometry x:Key="I.Restaurar">M8 8h10v10H8zM6 16V6h10</Geometry>
     <Geometry x:Key="I.Play">M8 5v14l11-7z</Geometry>
     <Geometry x:Key="I.Stop">M7 7h10v10H7z</Geometry>
+    <Geometry x:Key="I.Ajustar">M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M9 9h6v6H9z</Geometry>
     <Geometry x:Key="I.Recargar">M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v4.5H15</Geometry>
     <Geometry x:Key="I.Captura">M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM15.5 13a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0z</Geometry>
     <Geometry x:Key="I.VolMas">M4 9h4l5-4v14l-5-4H4zM17 9v6M14 12h6</Geometry>
