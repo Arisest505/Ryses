@@ -28,7 +28,12 @@ public sealed class MotorMapeo : IDisposable
     private bool _botonesMira;     // la tecla de la mira está abajo (evita que la repetición del teclado alterne)
     private bool _mira;
     private HwndSource? _raw;
-    private bool _rawActivo;        // ya llegó movimiento por Raw Input: se ignora el del gancho
+    /// <summary>
+    /// null = aún no se sabe; true = la cámara lee Raw Input (conteos reales del sensor, lineal);
+    /// false = Raw Input no llega en esta PC y se usa el desplazamiento del gancho (respaldo).
+    /// </summary>
+    private bool? _modoRaw;
+    private int _movsSinRaw;        // movimientos vistos por el gancho sin que llegue Raw Input
     private readonly HashSet<int> _botonesAbajo = new();
     private readonly Dictionary<int, CancellationTokenSource> _repeticiones = new();
     private bool _joyAbajo;
@@ -156,7 +161,7 @@ public sealed class MotorMapeo : IDisposable
         }
         catch { }
         _raw = null;
-        _rawActivo = false;
+        _movsSinRaw = 0;
     }
 
     private IntPtr MensajeRaw(IntPtr hwnd, int msg, IntPtr w, IntPtr l, ref bool handled)
@@ -166,7 +171,7 @@ public sealed class MotorMapeo : IDisposable
         {
             if (Win32.LeerMovimientoRaw(l, out var dx, out var dy) && (dx != 0 || dy != 0) && Activo && !Libre && EnFoco)
             {
-                _rawActivo = true;   // desde ahora la cámara usa solo Raw Input
+                if (_modoRaw != true) { _modoRaw = true; _movsSinRaw = 0; }
                 MoverCamara(dx, dy);
             }
         }
@@ -198,7 +203,8 @@ public sealed class MotorMapeo : IDisposable
         if (!_canal.Conectado) { Aviso?.Invoke("El canal del mapeador no está conectado todavía"); return; }
         Activo = true;
         Libre = false;
-        _rawActivo = false;
+        if (_modoRaw == false) _modoRaw = null;   // se vuelve a probar Raw Input en cada activación
+        _movsSinRaw = 0;
         CapturarMouse();
         Win32.OcultarCursor();
         BajarCamara();
@@ -229,13 +235,23 @@ public sealed class MotorMapeo : IDisposable
         if (Activo && !Libre) Win32.OcultarCursor();   // los clics pueden volver a mostrarlo
     }
 
+    /// <summary>
+    /// Con Raw Input el cursor se encierra en 1 píxel en el centro de la imagen: no se mueve ni se ve,
+    /// y el gancho deja pasar el movimiento (si el gancho lo bloquea, Windows tampoco genera Raw Input).
+    /// En modo respaldo el cursor se encierra en la imagen y el gancho bloquea y mide el desplazamiento.
+    /// </summary>
     private void CapturarMouse()
     {
         var r = Imagen.Ancho > 0 ? Imagen : (Win32.AreaCliente(Ventana) ?? default);
         if (r.Ancho <= 0) return;
-        Win32.ClipCursor(ref r);
         _ancla = new Win32.POINT { X = r.Left + r.Ancho / 2, Y = r.Top + r.Alto / 2 };
         Win32.SetCursorPos(_ancla.X, _ancla.Y);
+        if (_modoRaw != false && _raw != null)
+        {
+            var punto = new Win32.RECT { Left = _ancla.X, Top = _ancla.Y, Right = _ancla.X + 1, Bottom = _ancla.Y + 1 };
+            Win32.ClipCursor(ref punto);
+        }
+        else Win32.ClipCursor(ref r);
     }
 
     private void SoltarTodo()
@@ -628,9 +644,20 @@ public sealed class MotorMapeo : IDisposable
                     {
                         if (Activo && !Libre)
                         {
-                            // Respaldo: si Raw Input no está llegando se usa el desplazamiento del gancho
-                            if (!_rawActivo) MoverCamara(d.pt.X - _ancla.X, d.pt.Y - _ancla.Y);
-                            return 1;   // el cursor no se mueve: solo cuenta el desplazamiento
+                            if (_modoRaw == false || _raw == null)
+                            {
+                                // Respaldo: se mide el desplazamiento del gancho y el cursor no se mueve
+                                MoverCamara(d.pt.X - _ancla.X, d.pt.Y - _ancla.Y);
+                                return 1;
+                            }
+                            // Raw Input: el movimiento se deja pasar (el cursor está encerrado en 1 píxel y oculto).
+                            // Si tras bastantes movimientos no llegó nada por Raw Input, se pasa al respaldo.
+                            if (_modoRaw == null && ++_movsSinRaw > 40)
+                            {
+                                _modoRaw = false;
+                                CapturarMouse();
+                                Aviso?.Invoke("Cámara: Raw Input no disponible en esta PC, se usa el modo compatible");
+                            }
                         }
                     }
                     else if (m == Win32.WM_MOUSEWHEEL)
