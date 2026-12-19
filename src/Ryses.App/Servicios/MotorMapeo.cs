@@ -214,7 +214,7 @@ public sealed class MotorMapeo : IDisposable
         _caminando = false;
         SoltarTodo();
         // Tecla de pánico: se sueltan también los dedos que pudieran haber quedado apoyados
-        var todos = new List<ulong> { PunteroJoystick, 10, 11 };
+        var todos = new List<ulong> { PunteroJoystick, 10, 11, 12 };
         for (var i = 0; i < (_perfil?.Botones.Count ?? 0); i++) todos.Add(PunteroBoton + (ulong)i);
         _canal.Soltar(todos);
         Win32.LiberarCursor(IntPtr.Zero);
@@ -245,6 +245,7 @@ public sealed class MotorMapeo : IDisposable
         foreach (var i in _botonesAbajo) _canal.Tocar(PunteroBoton + (ulong)i, 1, 0, 0);
         _botonesAbajo.Clear();
         _disparoIdx = -1;
+        SoltarDisparoFijo();
         _teclasJoy.Clear();
         if (_joyAbajo) { _canal.Tocar(PunteroJoystick, 1, _joyPos.x, _joyPos.y); _joyAbajo = false; }
         SubirCamara();
@@ -259,14 +260,19 @@ public sealed class MotorMapeo : IDisposable
     private readonly System.Diagnostics.Stopwatch _reloj = System.Diagnostics.Stopwatch.StartNew();
     private long _ultimoRecentrado = -1000;
     private int _disparoIdx = -1;              // botón de disparo apretado con "apuntar desde el disparo"
+    private ulong? _dedoDisparoFijo;           // dedo del disparo que se quedó apretado al llegar al borde
+    private (double x, double y) _posDisparoFijo;
     private (double x, double y) _centroCam;
 
     private void BajarCamara()
     {
         var c = _perfil?.Camara;
         if (c is not { Activo: true } || Libre) return;
-        _punteroCam = _punteroCam == 10 ? 11UL : 10UL;
-        _centroCam = _disparoIdx >= 0 && _disparoIdx < _perfil!.Botones.Count
+        // Dedos de cámara: 10, 11 y 12 (se alterna y se salta el que sigue apretando el disparo)
+        var siguiente = _punteroCam;
+        do siguiente = siguiente >= 12 ? 10UL : siguiente + 1; while (siguiente == _dedoDisparoFijo);
+        _punteroCam = siguiente;
+        _centroCam = _disparoIdx >= 0 && _dedoDisparoFijo == null && _disparoIdx < _perfil!.Botones.Count
             ? (_perfil.Botones[_disparoIdx].X, _perfil.Botones[_disparoIdx].Y)
             : (c.Cx, c.Cy);
         lock (_camCerrojo)
@@ -318,10 +324,22 @@ public sealed class MotorMapeo : IDisposable
                 _camPos = (nx, ny);
                 return;
             }
-            // Se levanta el dedo, se vuelve a apoyar en el centro y el movimiento de este evento
-            // se aplica desde ahí al instante (sin tirón).
-            SubirCamara();
-            BajarCamara();
+            if (_disparoIdx >= 0 && _dedoDisparoFijo == null)
+            {
+                // Disparando y el dedo llegó al borde: NO se levanta (se cortaría el disparo).
+                // Se queda apretado donde está y la puntería sigue con otro dedo apoyado en el centro de la cámara.
+                _dedoDisparoFijo = _punteroCam;
+                _posDisparoFijo = _camEnviado;
+                _camAbajo = false;
+                BajarCamara();
+            }
+            else
+            {
+                // Se levanta el dedo, se vuelve a apoyar en el centro y el movimiento de este evento
+                // se aplica desde ahí al instante (sin tirón).
+                SubirCamara();
+                BajarCamara();
+            }
             if (!_camAbajo) return;
             _camPos = (Math.Clamp(_centroCam.x + mx, BordeCam, 1 - BordeCam), Math.Clamp(_centroCam.y + my, BordeCam, 1 - BordeCam));
             return;   // el ritmo fijo lo mueve en el siguiente paso (≥ 4 ms después de apoyarlo)
@@ -344,10 +362,21 @@ public sealed class MotorMapeo : IDisposable
         {
             if (!_botonesAbajo.Remove(i)) return true;
             _disparoIdx = -1;
+            SoltarDisparoFijo();
         }
         SubirCamara();
         BajarCamara();
         return true;
+    }
+
+    private void SoltarDisparoFijo()
+    {
+        lock (_camCerrojo)
+        {
+            if (_dedoDisparoFijo is not { } d) return;
+            _canal.Tocar(d, 1, _posDisparoFijo.x, _posDisparoFijo.y);
+            _dedoDisparoFijo = null;
+        }
     }
 
     // ------------------------------------------------------------------ Joystick
@@ -517,6 +546,7 @@ public sealed class MotorMapeo : IDisposable
             if (Es(c.TeclaMouseLibre, nombres))
             {
                 var soltar = c.MouseLibreAlternar ? (abajo ? !Libre : Libre) : abajo;
+                if (soltar && !Libre && _disparoIdx >= 0) { _botonesAbajo.Remove(_disparoIdx); _disparoIdx = -1; SoltarDisparoFijo(); }
                 if (soltar && !Libre) { Libre = true; SubirCamara(); Win32.LiberarCursor(IntPtr.Zero); Win32.MostrarCursor(); Cambio?.Invoke(); }
                 else if (!soltar && Libre) { Libre = false; CapturarMouse(); Win32.OcultarCursor(); BajarCamara(); Cambio?.Invoke(); }
                 return true;
