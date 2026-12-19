@@ -13,7 +13,7 @@
         <ControlTemplate x:Key="Plantilla.Fila" TargetType="ButtonBase">
             <Grid x:Name="Raiz" Height="40" Background="Transparent" RenderTransformOrigin="0,0.5">
                 <Grid.RenderTransform><TranslateTransform/></Grid.RenderTransform>
-                <Border x:Name="Hover" CornerRadius="8" Background="#17C8A24B" Opacity="0"/>
+                <Border x:Name="Hover" CornerRadius="8" Background="{StaticResource Acento.17}" Opacity="0"/>
                 <Border x:Name="Sel" CornerRadius="8" BorderBrush="{StaticResource Oro}" BorderThickness="1.3" Opacity="0"/>
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -23,16 +23,16 @@
                     </Grid.ColumnDefinitions>
                     <Grid x:Name="Cuadro" Width="30" Height="30" Margin="9,0,11,0" RenderTransformOrigin="0.5,0.5">
                         <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
-                        <Border CornerRadius="8" Background="#000000" BorderBrush="#59C8A24B" BorderThickness="1"/>
+                        <Border CornerRadius="8" Background="#000000" BorderBrush="{StaticResource Acento.59}" BorderThickness="1"/>
                         <Border x:Name="Aro" CornerRadius="8" BorderBrush="{StaticResource Oro}" BorderThickness="1.2" Opacity="0"/>
                         <local:Icono x:Name="Ic" Datos="{TemplateBinding local:Ui.Ico}" Trazo="{StaticResource OroClaro}" Tamano="16"/>
                     </Grid>
                     <TextBlock x:Name="Txt" Grid.Column="1" VerticalAlignment="Center" FontSize="12.5"
                                Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
-                               Foreground="#D9FFFFFF" TextTrimming="CharacterEllipsis"
+                               Foreground="{StaticResource Sobre.Oscuro}" TextTrimming="CharacterEllipsis"
                                Opacity="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}"/>
                     <TextBlock x:Name="Atajo" Grid.Column="2" VerticalAlignment="Center" Margin="6,0,10,0" FontSize="10"
-                               Text="{TemplateBinding local:Ui.Desc}" Foreground="#80C8A24B"
+                               Text="{TemplateBinding local:Ui.Desc}" Foreground="{StaticResource Acento.80}"
                                Opacity="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}"/>
                 </Grid>
             </Grid>
@@ -113,7 +113,7 @@
         <Style TargetType="TextBlock" x:Key="Seccion">
             <Setter Property="FontSize" Value="10"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="#8CC8A24B"/>
+            <Setter Property="Foreground" Value="{StaticResource Acento.8C}"/>
             <Setter Property="Margin" Value="12,12,0,4"/>
             <Setter Property="Opacity" Value="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}"/>
         </Style>
@@ -179,7 +179,7 @@
 
     <!-- La barra se pega al borde de la imagen sin separación y tiene su misma altura:
          lado unido recto, lado libre con esquinas suaves y borde dorado que continúa el marco. -->
-    <Border x:Name="Marco" Width="64" HorizontalAlignment="Left" Background="#F20D0D0F"
+    <Border x:Name="Marco" Width="64" HorizontalAlignment="Left" Background="{StaticResource Sup.Lateral}"
             BorderBrush="{StaticResource Oro}" BorderThickness="0,1,1,1" CornerRadius="0,10,10,0" ClipToBounds="True">
         <DockPanel x:Name="Cuerpo" Width="224" HorizontalAlignment="Left" LastChildFill="True">
 
@@ -189,7 +189,7 @@
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
                         <Grid x:Name="Raiz" Height="44" Background="Transparent">
-                            <Border x:Name="Hover" CornerRadius="8" Background="#17C8A24B" Opacity="0"/>
+                            <Border x:Name="Hover" CornerRadius="8" Background="{StaticResource Acento.17}" Opacity="0"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
@@ -203,7 +203,7 @@
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Opacity="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}">
                                     <TextBlock Text="RYSES" FontSize="13" FontWeight="Bold" Foreground="{StaticResource OroClaro}"/>
-                                    <TextBlock Text="{Binding Dispositivo, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}" FontSize="10" Foreground="#99FFFFFF" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Dispositivo, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}" FontSize="10" Foreground="{StaticResource Sobre.Oscuro.99}" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                                 <local:Icono x:Name="Chevron" Grid.Column="2" Margin="0,0,8,0" Datos="{StaticResource I.Flecha}" Trazo="{StaticResource Oro}" Tamano="14"
                                              RenderTransformOrigin="0.5,0.5" Opacity="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}">
@@ -241,7 +241,7 @@
                     <ColumnDefinition Width="48"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Border Width="40" Height="38" HorizontalAlignment="Left" Margin="4,0,0,0" CornerRadius="8" Background="#0AFFFFFF" BorderBrush="#26C8A24B" BorderThickness="1">
+                <Border Width="40" Height="38" HorizontalAlignment="Left" Margin="4,0,0,0" CornerRadius="8" Background="#0AFFFFFF" BorderBrush="{StaticResource Acento.26}" BorderThickness="1">
                     <Grid>
                         <Ellipse x:Name="Led" Width="7" Height="7" Fill="{StaticResource Ok}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,7,0,0">
                             <Ellipse.Effect><DropShadowEffect x:Name="LedBrillo" BlurRadius="8" ShadowDepth="0" Opacity="0.8" Color="#2E9E6B"/></Ellipse.Effect>
@@ -251,11 +251,21 @@
                     </Grid>
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="6,0,0,0" Opacity="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}">
-                    <TextBlock x:Name="TxEstado" Text="Control conectado" FontSize="11.5" Foreground="#E6FFFFFF"/>
-                    <TextBlock x:Name="TxFps" Text="" FontSize="10" Foreground="#99FFFFFF"/>
+                    <TextBlock x:Name="TxEstado" Text="Control conectado" FontSize="11.5" Foreground="{StaticResource Sobre.Oscuro}"/>
+                    <TextBlock x:Name="TxFps" Text="" FontSize="10" Foreground="{StaticResource Sobre.Oscuro.99}"/>
                 </StackPanel>
             </Grid>
-            <Rectangle DockPanel.Dock="Top" Height="1" Fill="#33C8A24B" Margin="14,2,14,0"/>
+            <!-- Monitor en vivo: FPS del último minuto (línea dorada) y referencia de 60 FPS -->
+            <Grid DockPanel.Dock="Top" x:Name="Monitor" Height="34" Margin="14,0,14,6" Opacity="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}"
+                  ToolTip="FPS del último minuto · la línea punteada marca 60 FPS">
+                <Border CornerRadius="6" Background="#0AFFFFFF" BorderBrush="{StaticResource Acento.1F}" BorderThickness="1"/>
+                <Canvas x:Name="Lienzo" Margin="6,4" ClipToBounds="True">
+                    <Line x:Name="Ref60" Stroke="#40FFFFFF" StrokeThickness="1" StrokeDashArray="3 3"/>
+                    <Polygon x:Name="Relleno" Fill="{StaticResource Acento.26}"/>
+                    <Polyline x:Name="Curva" Stroke="{StaticResource Oro}" StrokeThickness="1.5" StrokeLineJoin="Round"/>
+                </Canvas>
+            </Grid>
+            <Rectangle DockPanel.Dock="Top" Height="1" Fill="{StaticResource Acento.33}" Margin="14,2,14,0"/>
 
             <!-- Acciones: si la ventana es baja se desplaza con la rueda -->
             <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="0,0,0,8">
@@ -275,7 +285,7 @@
                         </Grid.ColumnDefinitions>
                         <Slider x:Name="Deslizador" Style="{StaticResource DeslizadorOscuro}" Minimum="0" Maximum="100" SmallChange="5" LargeChange="10"
                                 ValueChanged="Deslizador_Valor" ToolTip="Visibilidad de los controles: 0 = invisibles, 100 = opacos"/>
-                        <TextBlock x:Name="TxVisibilidad" Grid.Column="1" Text="60 %" FontSize="10" Foreground="#B3FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxVisibilidad" Grid.Column="1" Text="60 %" FontSize="10" Foreground="{StaticResource Sobre.Oscuro.B3}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                     </Grid>
 
                     <TextBlock Text="IPHONE" Style="{StaticResource Seccion}"/>
@@ -289,6 +299,8 @@
                                   Content="Siempre encima" Click="Encima_Click" ToolTip="Siempre encima"/>
                     <Button Style="{StaticResource Fila}" local:Ui.Ico="{StaticResource I.Maximizar}" local:Ui.Desc="Alt+F"
                             Content="Pantalla completa" Click="Completa_Click" ToolTip="Pantalla completa (Alt+F)"/>
+                    <Button Style="{StaticResource Fila}" local:Ui.Ico="{StaticResource I.Ajustar}" Content="Ajustar a la imagen" Click="Ajustar_Click"
+                            ToolTip="Quita las franjas negras: la ventana toma la forma exacta de la imagen"/>
                     <Button Style="{StaticResource Fila}" local:Ui.Ico="{StaticResource I.Recargar}" Content="Reabrir imagen" Click="Reabrir_Click" ToolTip="Reabrir la imagen"/>
                     <Button Style="{StaticResource Fila}" local:Ui.Ico="{StaticResource I.Cerrar}" Content="Cerrar transmisión" Click="Cerrar_Click" ToolTip="Cerrar la transmisión"/>
                 </StackPanel>

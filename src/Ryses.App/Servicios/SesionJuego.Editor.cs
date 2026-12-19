@@ -28,7 +28,9 @@ public sealed partial class SesionJuego
         _capa?.Hide();
         _editor.Show();
         _panel.Show();
-        _panel.ColocarAlLado(Video.Hwnd, _barra?.AnchoActualPx ?? 0);
+        // El panel empuja la imagen: se le reserva su franja entre la imagen y la barra lateral
+        if (_barra != null && _barra.IsVisible) _barra.Reservar(_panel.AnchoPx);
+        else _panel.ColocarAlLado(Video.Hwnd);
         _editor.Seguir(ZonaImagen(Video.Hwnd));
         _editor.Activate();
         _panel.Refrescar();
@@ -64,6 +66,8 @@ public sealed partial class SesionJuego
         _editor = null;
         panel?.Refrescar();
         ed.Close();
+        panel?.Hide();
+        _barra?.Reservar(0);   // la imagen recupera el espacio del panel
         RefrescarBarra();
     }
 

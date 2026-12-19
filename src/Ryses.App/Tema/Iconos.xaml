@@ -19,6 +19,7 @@
     <Geometry x:Key="I.Restaurar">M8 8h10v10H8zM6 16V6h10</Geometry>
     <Geometry x:Key="I.Play">M8 5v14l11-7z</Geometry>
     <Geometry x:Key="I.Stop">M7 7h10v10H7z</Geometry>
+    <Geometry x:Key="I.Ajustar">M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M9 9h6v6H9z</Geometry>
     <Geometry x:Key="I.Recargar">M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v4.5H15</Geometry>
     <Geometry x:Key="I.Captura">M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM15.5 13a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0z</Geometry>
     <Geometry x:Key="I.VolMas">M4 9h4l5-4v14l-5-4H4zM17 9v6M14 12h6</Geometry>
@@ -44,6 +45,7 @@
     <Geometry x:Key="I.Usb">M12 3v15M9 6l3-3 3 3M12 14l-4-2.5V9M12 12l4-2.5V7.5M7 8h2v2H7zM15 6h2v2h-2zM10 18h4v3h-4z</Geometry>
     <Geometry x:Key="I.Rayo">M13 2 4 14h7l-1 8 9-12h-7z</Geometry>
     <Geometry x:Key="I.Flecha">M9 6 15 12 9 18</Geometry>
+    <Geometry x:Key="I.Paleta">M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3zM7.5 12.5h.01M9.5 8h.01M14.5 8h.01M17 11.5h.01</Geometry>
     <Geometry x:Key="I.Check">M5 12.5 10 17.5 19 7</Geometry>
     <Geometry x:Key="I.Usuario">M15.5 8a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0zM5 20c0-3.6 3.1-6.5 7-6.5s7 2.9 7 6.5</Geometry>
     <Geometry x:Key="I.Grafico">M4 20h16M6 16v-5M11 16V7M16 16v-8M21 16v-3</Geometry>

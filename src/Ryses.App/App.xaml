@@ -3,12 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Tema/Tokens.xaml"/>
-                <ResourceDictionary Source="Tema/Iconos.xaml"/>
-                <ResourceDictionary Source="Tema/Controles.xaml"/>
-            </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
+        <!-- Los diccionarios del tema se cargan en App.OnStartup: primero los colores (ya con el tema elegido), después los estilos -->
+        <ResourceDictionary/>
     </Application.Resources>
 </Application>

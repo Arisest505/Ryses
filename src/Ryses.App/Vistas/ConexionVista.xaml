@@ -12,12 +12,12 @@
                 <StackPanel>
                     <StackPanel Orientation="Horizontal">
                         <local:Icono Datos="{StaticResource I.Apple}" Trazo="{StaticResource OroClaro}" Tamano="18" Margin="0,0,10,0"/>
-                        <TextBlock Text="iPhone" Foreground="White" FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock Text="iPhone" Foreground="{StaticResource Sobre.Oscuro}" FontSize="15" FontWeight="SemiBold"/>
                     </StackPanel>
-                    <TextBlock Foreground="#B3FFFFFF" FontSize="11" Margin="0,4,0,14" TextWrapping="Wrap"
+                    <TextBlock Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="11" Margin="0,4,0,14" TextWrapping="Wrap"
                                Text="El iPhone se conecta por cable USB. Ryses tiene un solo dueño del dispositivo, reintenta con espera creciente (1→30 s) y nunca reenvía la orden que reiniciaba el USB."/>
-                    <TextBlock Foreground="White" FontSize="13"><Run Text="Estado: "/><Run Text="{Binding Estado, Mode=OneWay}" Foreground="{StaticResource OroClaro}"/></TextBlock>
-                    <TextBlock Foreground="White" FontSize="13" Margin="0,4,0,14"><Run Text="Dispositivo: "/><Run Text="{Binding Dispositivo, Mode=OneWay}"/></TextBlock>
+                    <TextBlock Foreground="{StaticResource Sobre.Oscuro}" FontSize="13"><Run Text="Estado: "/><Run Text="{Binding Estado, Mode=OneWay}" Foreground="{StaticResource OroClaro}"/></TextBlock>
+                    <TextBlock Foreground="{StaticResource Sobre.Oscuro}" FontSize="13" Margin="0,4,0,14"><Run Text="Dispositivo: "/><Run Text="{Binding Dispositivo, Mode=OneWay}"/></TextBlock>
                     <StackPanel Orientation="Horizontal">
                         <Button Style="{StaticResource Boton.Oro}" Content="Reiniciar conexión" local:Ui.Ico="{StaticResource I.Recargar}" Click="ReiniciarIphone_Click"/>
                         <Button Style="{StaticResource Boton.Sec}" Content="Detener" local:Ui.Ico="{StaticResource I.Stop}" Click="Detener_Click"/>

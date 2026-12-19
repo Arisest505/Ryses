@@ -9,29 +9,43 @@
         </Grid.ColumnDefinitions>
         <Border Style="{StaticResource Tarjeta}" Tag="tarjeta" VerticalAlignment="Top">
             <StackPanel>
-                <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Perfiles guardados" local:Ui.Ico="{StaticResource I.Capas}" local:Ui.Desc="Toca un perfil para usarlo · los cambios se guardan solos"/>
+                <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Perfiles guardados" local:Ui.Ico="{StaticResource I.Capas}" local:Ui.Desc="Toca un perfil para usarlo · pasa el mouse por la (i) para saber cuándo conviene"/>
                 <ListBox x:Name="Lista" Style="{StaticResource Lista}" ItemContainerStyle="{StaticResource Fila}" ItemsSource="{Binding Perfiles}"
-                         SelectedItem="{Binding Perfil}" MaxHeight="420">
+                         SelectedItem="{Binding Perfil}" MaxHeight="520">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <Grid>
+                            <Grid Margin="0,2">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Border x:Name="Ins" Width="34" Height="24" CornerRadius="7" Background="{StaticResource Negro}" Margin="0,0,10,0">
-                                    <TextBlock x:Name="Abrev" Text="MIO" FontSize="8.5" FontWeight="Bold" Foreground="{StaticResource OroClaro}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Border x:Name="Ins" Width="38" Height="38" CornerRadius="19" Background="{StaticResource Negro}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" Margin="0,0,12,0">
+                                    <TextBlock x:Name="Abrev" Text="MIO" FontSize="9" FontWeight="Bold" Foreground="{StaticResource OroClaro}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
-                                <StackPanel Grid.Column="1">
-                                    <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold"/>
-                                    <TextBlock Text="{Binding Resumen}" FontSize="11" Opacity="0.7"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" FontSize="13.5"/>
+                                    <TextBlock Text="{Binding Resumen}" FontSize="11" Opacity="0.65" Margin="0,2,0,0"/>
                                 </StackPanel>
+                                <Border Grid.Column="2" Width="28" Height="28" CornerRadius="14" Background="{StaticResource Negro}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1"
+                                        VerticalAlignment="Center" Margin="10,0,0,0" Cursor="Help"
+                                        ToolTipService.InitialShowDelay="80" ToolTipService.ShowDuration="20000">
+                                    <Border.ToolTip>
+                                        <ToolTip MaxWidth="300">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Nombre, StringFormat=¿Cuándo usar «{0}»?}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                                <TextBlock Text="{Binding Uso}" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </ToolTip>
+                                    </Border.ToolTip>
+                                    <Path Data="{StaticResource I.Info}" Stroke="{StaticResource Oro}" StrokeThickness="1.8" Stretch="Uniform" Width="13" Height="13" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                </Border>
                             </Grid>
                             <DataTemplate.Triggers>
                                 <DataTrigger Binding="{Binding Oficial}" Value="True">
                                     <Setter TargetName="Abrev" Property="Text" Value="OFI"/>
                                     <Setter TargetName="Ins" Property="Background" Value="{StaticResource Oro}"/>
-                                    <Setter TargetName="Abrev" Property="Foreground" Value="{StaticResource Negro}"/>
+                                    <Setter TargetName="Abrev" Property="Foreground" Value="{StaticResource Sobre.Acento}"/>
                                 </DataTrigger>
                             </DataTemplate.Triggers>
                         </DataTemplate>
@@ -42,15 +56,24 @@
         <StackPanel Grid.Column="1">
             <Border Style="{StaticResource Tarjeta.Oscura}" Tag="tarjeta">
                 <StackPanel>
-                    <TextBlock Text="{Binding Perfil.Nombre}" Foreground="White" FontSize="18" FontWeight="Bold"/>
-                    <TextBlock Foreground="#B3FFFFFF" FontSize="11" Margin="0,3,0,14"><Run Text="Última modificación: "/><Run Text="{Binding Perfil.Modificado, Mode=OneWay}"/></TextBlock>
+                    <TextBlock Text="{Binding Perfil.Nombre}" Foreground="{StaticResource Sobre.Oscuro}" FontSize="18" FontWeight="Bold"/>
+                    <TextBlock Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="11" Margin="0,3,0,14"><Run Text="Última modificación: "/><Run Text="{Binding Perfil.Modificado, Mode=OneWay}"/></TextBlock>
+                    <Border Background="#14FFFFFF" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" CornerRadius="14" Padding="14,12" Margin="0,0,0,14">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <Path Data="{StaticResource I.Info}" Stroke="{StaticResource Oro}" StrokeThickness="1.8" Stretch="Uniform" Width="13" Height="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="¿CUÁNDO USARLO?" Foreground="{StaticResource OroClaro}" FontSize="10.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding Perfil.Uso, Mode=OneWay}" Foreground="{StaticResource Sobre.Oscuro}" FontSize="12" TextWrapping="Wrap" LineHeight="18"/>
+                        </StackPanel>
+                    </Border>
                     <UniformGrid Columns="2">
-                        <TextBlock Foreground="#99FFFFFF" FontSize="11" Margin="0,3"><Run Text="FPS  "/><Run Text="{Binding Perfil.Fps, Mode=OneWay}" Foreground="White"/></TextBlock>
-                        <TextBlock Foreground="#99FFFFFF" FontSize="11" Margin="0,3"><Run Text="Bitrate  "/><Run Text="{Binding Perfil.Bitrate, Mode=OneWay}" Foreground="White"/><Run Text=" Mb" Foreground="White"/></TextBlock>
-                        <TextBlock Foreground="#99FFFFFF" FontSize="11" Margin="0,3"><Run Text="Códec  "/><Run Text="{Binding Perfil.VideoCodec, Mode=OneWay}" Foreground="White"/></TextBlock>
-                        <TextBlock Foreground="#99FFFFFF" FontSize="11" Margin="0,3"><Run Text="Max size  "/><Run Text="{Binding Perfil.MaxSize, Mode=OneWay}" Foreground="White"/></TextBlock>
-                        <TextBlock Foreground="#99FFFFFF" FontSize="11" Margin="0,3"><Run Text="Teclado  "/><Run Text="{Binding Perfil.Teclado, Mode=OneWay}" Foreground="White"/></TextBlock>
-                        <TextBlock Foreground="#99FFFFFF" FontSize="11" Margin="0,3"><Run Text="Mouse  "/><Run Text="{Binding Perfil.Mouse, Mode=OneWay}" Foreground="White"/></TextBlock>
+                        <TextBlock Foreground="{StaticResource Sobre.Oscuro.99}" FontSize="11" Margin="0,3"><Run Text="FPS  "/><Run Text="{Binding Perfil.Fps, Mode=OneWay}" Foreground="{StaticResource Sobre.Oscuro}"/></TextBlock>
+                        <TextBlock Foreground="{StaticResource Sobre.Oscuro.99}" FontSize="11" Margin="0,3"><Run Text="Bitrate  "/><Run Text="{Binding Perfil.Bitrate, Mode=OneWay}" Foreground="{StaticResource Sobre.Oscuro}"/><Run Text=" Mb" Foreground="{StaticResource Sobre.Oscuro}"/></TextBlock>
+                        <TextBlock Foreground="{StaticResource Sobre.Oscuro.99}" FontSize="11" Margin="0,3"><Run Text="Códec  "/><Run Text="{Binding Perfil.VideoCodec, Mode=OneWay}" Foreground="{StaticResource Sobre.Oscuro}"/></TextBlock>
+                        <TextBlock Foreground="{StaticResource Sobre.Oscuro.99}" FontSize="11" Margin="0,3"><Run Text="Max size  "/><Run Text="{Binding Perfil.MaxSize, Mode=OneWay}" Foreground="{StaticResource Sobre.Oscuro}"/></TextBlock>
+                        <TextBlock Foreground="{StaticResource Sobre.Oscuro.99}" FontSize="11" Margin="0,3"><Run Text="Teclado  "/><Run Text="{Binding Perfil.Teclado, Mode=OneWay}" Foreground="{StaticResource Sobre.Oscuro}"/></TextBlock>
+                        <TextBlock Foreground="{StaticResource Sobre.Oscuro.99}" FontSize="11" Margin="0,3"><Run Text="Mouse  "/><Run Text="{Binding Perfil.Mouse, Mode=OneWay}" Foreground="{StaticResource Sobre.Oscuro}"/></TextBlock>
                     </UniformGrid>
                 </StackPanel>
             </Border>
@@ -67,6 +90,15 @@
                         <Button Style="{StaticResource Boton.Sec}" Content="Restaurar oficiales" local:Ui.Ico="{StaticResource I.Recargar}" Margin="0,0,8,8" Click="Restaurar_Click"/>
                         <Button Style="{StaticResource Boton.Oscuro}" Content="Eliminar" local:Ui.Ico="{StaticResource I.Basura}" Margin="0,0,8,8" Click="Eliminar_Click"/>
                     </WrapPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
+                <StackPanel>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="¿Qué es un perfil?" local:Ui.Ico="{StaticResource I.Info}"/>
+                    <TextBlock Style="{StaticResource Txt}" TextWrapping="Wrap" LineHeight="19"
+                               Text="Un perfil guarda cómo se ve y se escucha el iPhone en tu PC: fluidez (FPS), nitidez (bitrate y tamaño) y sonido. Cambiar de perfil no borra tus controles del mapeador."/>
+                    <TextBlock Style="{StaticResource Txt.Sub}" TextWrapping="Wrap" Margin="0,10,0,0"
+                               Text="OFI = perfil oficial de Ryses (se puede restaurar). MIO = perfil tuyo. Si dudas, empieza con Gama Media y sube o baja según cómo vaya la imagen."/>
                 </StackPanel>
             </Border>
         </StackPanel>

@@ -80,7 +80,19 @@ Formato: `fecha · tipo · descripción · archivo afectado`.
 
 | Hora | Tipo | Cambio | Archivo |
 |---|---|---|---|
-| 07:55 | `fix` | Cámara estable: el gancho bloqueaba el movimiento y con eso Windows no generaba Raw Input; la cámara usaba siempre el respaldo (píxeles con aceleración de Windows y recortados al borde = saltos y pegadas). Ahora el cursor se encierra en 1 píxel y el movimiento pasa, así llega Raw Input lineal. Si no llega, cambia solo al modo compatible | `Servicios/MotorMapeo.cs` |
+| 05:40 | `feat` | El panel de controles (lápiz) se acopla entre la imagen y la barra lateral y empuja la imagen: la ventana del video se encoge o se corre para dejarle sitio y lo recupera al cerrarlo | `Ventanas/BarraJuego.xaml.cs`, `Ventanas/PanelMapeo.cs`, `Servicios/SesionJuego*.cs` |
+| 05:40 | `feat` | Ventana principal adaptable: tamaño inicial según el monitor, escala en 4K al 100 %, menú solo con iconos en ventanas angostas, cabecera y título compactos en pantallas bajas, contenido centrado en pantallas muy anchas | `MainWindow.xaml(.cs)`, `Tema/Tokens.xaml`, `Tema/Controles.xaml` |
+| 05:40 | `style` | Inicio rediseñado estilo iPhone: widget oscuro del iPhone, tarjetas de cristal, fondo con luces blanco/oro/negro | `Vistas/InicioVista.xaml`, `MainWindow.xaml` |
+| 05:40 | `feat` | Estado de la conexión más claro: anillo de progreso, titular y consejo de qué hacer en cada paso, pasos como círculos (el que está en curso late) | `Vistas/InicioVista.xaml(.cs)` |
+| 05:40 | `feat` | Controles rápidos de la imagen en Inicio: sonido, siempre encima, sin bordes, pantalla completa, fluidez (espera 0/30/80 ms) y modo de video | `Vistas/InicioVista.xaml(.cs)` |
+
+## 2026-12-19 · V 0.0.15 (rama `feature/controls-improvements`)
+
+| Hora | Tipo | Cambio | Archivo |
+|---|---|---|---|
+| 05:50 | `feat` | La imagen del iPhone se abre donde la dejaste: posición y tamaño guardados aparte para horizontal y vertical (`VentanaVideoH/V`); si esa pantalla ya no está, se usa la posición normal | `Ventanas/BarraJuego.xaml.cs`, `Servicios/SesionJuego.cs`, `Modelo/Config.cs` |
+| 05:50 | `feat` | Monitor en vivo en la barra lateral: curva de FPS del último minuto con referencia de 60, promedio y mínimo; el led y el texto avisan «Imagen lenta» (<30 FPS por 3 s) o «Control con retraso» (>40 ms por 3 s) | `Ventanas/BarraJuego.xaml(.cs)` |
+| 05:50 | `feat` | Botón «Ajustar a la imagen»: la ventana toma la forma exacta de la imagen y desaparecen las franjas negras | `Ventanas/BarraJuego.*`, `Servicios/SesionJuego.cs`, `Tema/Iconos.xaml` |
 
 ## Convención para entradas futuras
 
@@ -101,3 +113,35 @@ Toda entrada nueva se añade al final de esta tabla.
 | 02:00 | `feat` | 9 secciones: Inicio, Video y audio, Pantalla, Conexión, Controles, Mapeador, Perfiles, Opciones extras, Información | `src/Ryses.App/Vistas/*` |
 | 02:00 | `feat` | Android con scrcpy/adb (perfiles, Wi-Fi, resolución, DPI, cursor) | `src/Ryses.App/Servicios/Android.cs`, `Modelo/Almacen.cs` |
 | 02:00 | `fix` | Motor iPhone con backoff 1→30 s real, circuit breaker, latencia medida por ping y cierre sin bloquear la ventana | `src/Ryses.App/Servicios/MotorIphone.cs` |
+
+## 2026-12-19 · V 0.1.0 (PR #2)
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `feat` | Icono oficial nuevo (alas en V, rojo sobre negro) en la app, la ventana del video, el menú y scrcpy | `assets/img/`, `bin/scrcpy/iconos/` |
+| `feat` | Módulo **Apariencia**: fondo Oscuro (cristal oscuro tipo iPhone) o Claro, color de bordes/acentos, color de los negros, blur y opacidad, vista previa y «Aplicar y reiniciar» | `Vistas/AparienciaVista.*`, `Servicios/Tema.cs` |
+| `style` | Colores de la app salen del tema: por defecto oscuro con bordes rojos | `Tema/Tokens.xaml`, `Tema/Controles.xaml`, ventanas |
+| `refactor` | Se quita la sección Controles (los atajos pasan al Mapeador) | `MainWindow.*` |
+| `feat` | Mapeador: sin vista previa; tarjetas «¿Qué hace cada control?» y atajos | `Vistas/MapeadorVista.*` |
+| `feat` | Perfiles: nuevo diseño, (i) por perfil con cuándo usarlo y tarjeta «¿Qué es un perfil?» | `Vistas/PerfilesVista.xaml`, `Modelo/Perfil.cs` |
+| `feat` | Opciones extras: notificaciones (activar/desactivar avisos), comportamiento y diagnóstico | `Vistas/ExtrasVista.xaml` |
+| `release` | Paso a **V 0.1.0** y tarjeta «Novedades» en Información | `Ryses.App.csproj`, `Vistas/InfoVista.xaml` |
+
+## 2026-12-19 · V 0.1.1 (PR #2)
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `fix` | El tema elegido ahora llega a todos los botones, buscador, selectores, campos, menú y títulos (los estilos se cargan después de aplicar los colores) | `App.xaml(.cs)`, `Tema/Controles.xaml`, `Servicios/Tema.cs` |
+
+## 2026-12-19 · V 0.1.2 (PR #2)
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `fix` | Letras según el fondo: blancas en oscuro, negras en claro (ventana, iconos sin color, cursor de texto, tarjeta del editor de controles) | `Servicios/Tema.cs`, `Tema/Icono.cs`, `MainWindow.xaml`, `Ventanas/EditorMapeo.cs` |
+| `feat` | Texto sobre componentes oscuros y sobre el color de acento elegido por contraste (si eliges un acento o un «negro» claro, el texto pasa a oscuro) | `Tema/Tokens.xaml`, vistas |
+
+## 2026-12-19 · V 0.1.3 (rama `feature/controls-improvements`, sobre PR #2)
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `fix` | Cámara estable: el gancho bloqueaba el movimiento y con eso Windows no generaba Raw Input; la cámara usaba siempre el respaldo (píxeles con aceleración de Windows y recortados al borde = saltos y pegadas). Ahora el cursor se encierra en 1 píxel y el movimiento pasa, así llega Raw Input lineal. Si no llega, cambia solo al modo compatible | `Servicios/MotorMapeo.cs` |
