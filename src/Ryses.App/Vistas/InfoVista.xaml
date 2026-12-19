@@ -17,9 +17,8 @@
                             <TextBlock Text="Muestra y controla tu teléfono desde la PC" Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="12"/>
                         </StackPanel>
                     </StackPanel>
-                    <TextBlock Foreground="{StaticResource OroClaro}" FontSize="11" Margin="0,16,0,0" Text="Ryses · @Arisest505 · software libre GPL-3.0"/>
+                    <TextBlock Foreground="{StaticResource OroClaro}" FontSize="11" Margin="0,16,0,0" Text="Ryses · @Arisest505"/>
                     <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-                        <Button Style="{StaticResource Boton.Oro}" Content="Repositorio" local:Ui.Ico="{StaticResource I.Flecha}" Tag="https://github.com/Arisest505/Ryses" Click="Link_Click"/>
                         <Button Style="{StaticResource Boton.Sec}" Content="Carpeta de datos" local:Ui.Ico="{StaticResource I.Carpeta}" Click="Datos_Click"/>
                     </StackPanel>
                 </StackPanel>
@@ -42,12 +41,12 @@
             </Border>
             <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
                 <StackPanel>
-                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Componentes detectados" local:Ui.Ico="{StaticResource I.Lupa}"/>
-                    <HeaderedContentControl Style="{StaticResource Ajuste}" Header="Python (motor iPhone)" local:Ui.Desc="{Binding RutaPython}"/>
-                    <HeaderedContentControl Style="{StaticResource Ajuste}" Header="scrcpy (Android)" local:Ui.Desc="{Binding RutaScrcpy}"/>
-                    <HeaderedContentControl Style="{StaticResource Ajuste}" Header="adb" local:Ui.Desc="{Binding RutaAdb}"/>
-                    <HeaderedContentControl Style="{StaticResource Ajuste}" Header="Proyecto" local:Ui.Desc="{Binding RutaRaiz}"/>
-                    <HeaderedContentControl Style="{StaticResource Ajuste}" Header="Datos y perfiles" local:Ui.Desc="{Binding RutaDatos}"/>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Componentes" local:Ui.Ico="{StaticResource I.Lupa}"/>
+                    <HeaderedContentControl Style="{StaticResource Ajuste}" Header="Motor iPhone" local:Ui.Desc="{Binding EstadoMotorIphone, Mode=OneWay}"/>
+                    <HeaderedContentControl Style="{StaticResource Ajuste}" Header="Ejecutor" local:Ui.Desc="{Binding EstadoEjecutor, Mode=OneWay}"/>
+                    <HeaderedContentControl Style="{StaticResource Ajuste}" Header="Android" local:Ui.Desc="{Binding EstadoAndroid, Mode=OneWay}"/>
+                    <HeaderedContentControl Style="{StaticResource Ajuste}" Header="Proyecto" local:Ui.Desc="{Binding EstadoProyecto, Mode=OneWay}"/>
+                    <HeaderedContentControl Style="{StaticResource Ajuste}" Header="Perfiles" local:Ui.Desc="{Binding EstadoPerfiles, Mode=OneWay}"/>
                 </StackPanel>
             </Border>
         </StackPanel>
@@ -102,17 +101,10 @@
             </Border>
         <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
             <StackPanel>
-                <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Licencias y créditos" local:Ui.Ico="{StaticResource I.Archivo}"/>
-                <TextBlock Style="{StaticResource Txt.Sub}" FontSize="12" LineHeight="20" TextWrapping="Wrap">
-                    Ryses se distribuye bajo GPL-3.0 porque su motor del iPhone es GPL-3.0 (ver NOTICE.md).<LineBreak/>
-                    pymobiledevice3 · GPL-3.0<LineBreak/>
-                    Protocolo QuickTime (qvh) · MIT · Daniel Paulus<LineBreak/>
-                    scrcpy y adb · Apache-2.0 · Genymobile / Google<LineBreak/>
-                    FFmpeg · LGPL · SDL3 · zlib<LineBreak/>
-                    Python · PSF<LineBreak/><LineBreak/>
-                    Los textos completos están en engine/LICENCIAS y en NOTICE.md.
-                </TextBlock>
-                <Button Style="{StaticResource Enlace}" Content="Abrir NOTICE.md" HorizontalAlignment="Left" Margin="0,14,0,0" Click="Notice_Click"/>
+                <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Licencia" local:Ui.Ico="{StaticResource I.Archivo}"/>
+                <TextBlock Style="{StaticResource Txt.Sub}" FontSize="12" LineHeight="20" TextWrapping="Wrap"
+                           Text="Ryses © Arisest505. Incluye componentes de terceros con sus propias licencias."/>
+                <Button Style="{StaticResource Enlace}" Content="Avisos legales" HorizontalAlignment="Left" Margin="0,14,0,0" Click="Notice_Click"/>
             </StackPanel>
         </Border>
         </StackPanel>

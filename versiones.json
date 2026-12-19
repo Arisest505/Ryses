@@ -183,5 +183,16 @@
       "App principal más fluida, mismo aspecto",
       "Módulos listos al instante"
     ]
+  },
+  {
+    "version": "0.1.9",
+    "fecha": "2026-12-19",
+    "titulo": "Ryses gratis y Ryses Plus",
+    "cambios": [
+      "Prueba de Plus de 7 días al instalar",
+      "Gratis: 1 perfil de mapeo, sesiones de 60 min y marca Ryses",
+      "Plus: sin límite, perfiles ilimitados y suavizado avanzado",
+      "Información más simple y sin detalles internos"
+    ]
   }
 ]

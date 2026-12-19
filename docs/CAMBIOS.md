@@ -207,3 +207,14 @@ Toda entrada nueva se añade al final de esta tabla.
 | `perf` | Los módulos se crean en segundo plano cuando la app está libre, así abrir cada uno es inmediato | `MainWindow.xaml.cs` |
 | `perf` | Animaciones sin fin (pulso y aro de conexión) a 30–40 cuadros: se ven igual y la ventana trabaja menos | `MainWindow.xaml.cs`, `Vistas/InicioVista.xaml/.cs` |
 | `release` | Paso a **V 0.1.8** | `Ryses.App.csproj`, `versiones.json` |
+
+## 2026-12-19 · V 0.1.9 · Ryses gratis y Ryses Plus
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `feat` | Prueba de 7 días de Plus completo al instalar (inicio guardado en el registro y en la configuración) | `Servicios/Suscripcion.cs`, `Modelo/Config.cs`, `Controlador.cs` |
+| `feat` | Gratis: 1 perfil de mapeo (crear, importar y cambiar piden Plus) | `Controlador.cs`, `Servicios/SesionJuego.Editor.cs`, `Vistas/MapeadorVista.xaml.cs` |
+| `feat` | Gratis: sesiones de 60 minutos con aviso a los 55 y marca «RYSES» en una esquina de la imagen | `Servicios/SesionJuego.cs`, `Ventanas/CapaMapeo.cs` |
+| `feat` | Plus: suavizado de cámara a medida; gratis usa el básico fijo | `Servicios/MotorMapeo.cs`, `Ventanas/EditorMapeo.cs` |
+| `change` | Información y Video sin nombres de tecnologías, rutas ni comando del motor; licencia en una línea; avisos del registro con términos genéricos | `Vistas/InfoVista.xaml`, `Vistas/VideoVista.xaml`, `Controlador.cs` |
+| `release` | Paso a **V 0.1.9** | `Ryses.App.csproj`, `versiones.json` |

@@ -101,6 +101,7 @@ public sealed class Controlador : Observable
         Android.Fps += f => _ui.BeginInvoke(() => { Fps = f + " fps"; if (!EsIphone) Agregar(f); });
         Android.SesionTerminada += () => _ui.BeginInvoke(() => { Fase = "detenido"; Estado = "Sesión de Android cerrada"; Fps = "—"; });
         CargarMapeador();
+        Plus.PrepararPrueba(Config);
         Plus.Comprobar(Config.Licencia);
         // Si Plus venció, los perfiles y colores de Plus vuelven a los normales
         if (_perfil.EsPlus && !Plus.Activa) { _perfil = Perfiles.FirstOrDefault(p => !p.EsPlus) ?? _perfil; Config.PerfilActivo = _perfil.Nombre; }
@@ -148,11 +149,33 @@ public sealed class Controlador : Observable
     public string Comando => Android.Comando(Perfil, Config);
     public bool EsIphone => Config.Plataforma == "iphone";
 
-    public string RutaPython => Rutas.Python;
-    public string RutaScrcpy => Rutas.Scrcpy ?? "No encontrado";
-    public string RutaAdb => Rutas.Adb ?? "No encontrado";
-    public string RutaRaiz => Rutas.Raiz;
+    // Información solo dice si cada parte está lista: ni rutas ni nombres de lo que hay por dentro
+    public string EstadoMotorIphone => File.Exists(Rutas.Motor) ? "Listo" : "No encontrado";
+    public string EstadoEjecutor => Rutas.Scrcpy != null ? "Listo" : "No encontrado";
+    public string EstadoAndroid => Rutas.Adb != null ? "Listo" : "Próximamente";
+    public string EstadoProyecto => Directory.Exists(Rutas.Raiz) ? "Listo" : "No encontrado";
+    public string EstadoPerfiles => $"{Perfiles.Count} perfiles · {PerfilesMapeador.Count} de mapeo";
     public string RutaDatos => Almacen.Carpeta;
+
+    // ------------------------------------------------------------------ Ryses gratis: 1 perfil de mapeo
+
+    /// <summary>El perfil de mapeo que usa Ryses gratis (el elegido, o el primero que haya).</summary>
+    public string MapeoActual => string.IsNullOrWhiteSpace(Config.MapeadorPerfilIphone) ? PerfilesMapeador.FirstOrDefault() ?? "" : Config.MapeadorPerfilIphone;
+
+    /// <summary>Gratis se juega con un solo perfil de mapeo; Plus (o la prueba) tiene ilimitados.</summary>
+    public bool PuedeCrearMapeo()
+    {
+        if (Plus.Activa || PerfilesMapeador.Count == 0) return true;
+        Anotar("Ryses gratis usa 1 perfil de mapeo. Con Ryses Plus tienes perfiles ilimitados.", "aviso");
+        return false;
+    }
+
+    public bool PuedeCambiarMapeo(string nombre)
+    {
+        if (Plus.Activa || nombre == MapeoActual) return true;
+        Anotar($"Ryses gratis usa 1 perfil de mapeo («{MapeoActual}»). Con Ryses Plus cambias entre todos.", "aviso");
+        return false;
+    }
     public string VersionCorta => "V " + (typeof(Controlador).Assembly.GetName().Version?.ToString(3) ?? "0.0.3");
     public string Version => "Ryses " + VersionCorta;
 
@@ -554,9 +577,34 @@ public sealed class Controlador : Observable
     public string MetricaUnidad => EsIphone ? "ms" : "fps";
     public string MetricaTitulo => EsIphone ? "Latencia del control" : "Cuadros por segundo";
 
+    /// <summary>
+    /// Los avisos que ve el usuario no nombran lo que Ryses usa por dentro ni sus rutas internas.
+    /// El detalle técnico completo sigue en los archivos de registro de la PC.
+    /// </summary>
+    private static readonly (System.Text.RegularExpressions.Regex patron, string cambio)[] Genericos =
+    {
+        (new(@"[A-Za-z]:\\[^\s""'«»]*?\\(engine|bin|runtime)\\[^\s""'«»]*", System.Text.RegularExpressions.RegexOptions.IgnoreCase), "(archivo interno)"),
+        (new(@"\b(engine|bin)[\\/][^\s""'«»]+", System.Text.RegularExpressions.RegexOptions.IgnoreCase), "(archivo interno)"),
+        (new(@"https?://\S+", System.Text.RegularExpressions.RegexOptions.IgnoreCase), ""),
+        (new(@"\bpymobiledevice3?\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase), "motor iPhone"),
+        (new(@"\bscrcpy(\.exe)?\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase), "motor de video"),
+        (new(@"\bpython(w)?(\.exe)?\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase), "motor"),
+        (new(@"\badb(\.exe)?\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase), "enlace Android"),
+        (new(@"\b(ffmpeg|libav\w*)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase), "decodificador"),
+        (new(@"\bLyXel\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase), "Ryses"),
+    };
+
+    public static string Generico(string texto)
+    {
+        foreach (var (patron, cambio) in Genericos) texto = patron.Replace(texto, cambio);
+        return texto.Trim();
+    }
+
     public void Anotar(string texto, string tipo)
     {
         if (string.IsNullOrWhiteSpace(texto)) return;
+        texto = Generico(texto);
+        if (texto.Length == 0) return;
         Registros.Insert(0, new Registro(DateTime.Now.ToString("HH:mm:ss"), texto.Length > 160 ? texto[..160] + "…" : texto, tipo));
         while (Registros.Count > 200) Registros.RemoveAt(Registros.Count - 1);
         if (tipo is "aviso" or "ok") NoLeidos++;
@@ -698,6 +746,7 @@ public sealed class Controlador : Observable
     /// <summary>Importa una configuración de BlueStacks (.cfg) o un perfil de Ryses (.json) y lo deja elegido.</summary>
     public string? ImportarMapeo(string ruta)
     {
+        if (!PuedeCrearMapeo()) return null;
         try
         {
             var r = ImportadorMapeo.Importar(ruta);

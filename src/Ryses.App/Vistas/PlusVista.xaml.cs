@@ -17,6 +17,9 @@ public partial class PlusVista : UserControl
         Geometry I(string k) => (Geometry)FindResource(k);
         Beneficios.ItemsSource = new[]
         {
+            new Ventaja(I("I.Monitor"), "Juega sin límite", "", "Gratis las sesiones duran 60 minutos y llevan la marca Ryses en una esquina; con Plus no."),
+            new Ventaja(I("I.TecladoMouse"), "Perfiles de mapeo ilimitados", "", "Gratis usas 1 perfil de controles; con Plus creas, importas y cambias entre todos."),
+            new Ventaja(I("I.Mira"), "Suavizado avanzado de cámara", "", "Ajusta el suavizado a tu gusto; gratis usa el suavizado básico fijo."),
             new Ventaja(I("I.Rayo"), "Versiones nuevas primero", "", "Cada versión nueva llega antes a Plus; la anterior pasa a todos cuando sale la siguiente."),
             new Ventaja(I("I.Velocimetro"), "Perfiles Gama Alta, Ligero y Máxima Calidad", "", "Modo juego: el motor de video va con prioridad alta para sostener los FPS."),
             new Ventaja(I("I.Imagen"), "Fondo con imagen", "", "Tu personaje o arte (PNG sin fondo) delante del blur, nítido."),

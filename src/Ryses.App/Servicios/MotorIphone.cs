@@ -78,7 +78,7 @@ public sealed class MotorIphone
 
     private void Lanzar()
     {
-        if (!File.Exists(Rutas.Motor)) { Aviso?.Invoke("No se encontró engine\\puente_iphone.py"); return; }
+        if (!File.Exists(Rutas.Motor)) { Aviso?.Invoke("No se encontró el motor del iPhone. Vuelve a instalar Ryses."); return; }
         var psi = new ProcessStartInfo
         {
             FileName = Rutas.Python,
@@ -99,7 +99,7 @@ public sealed class MotorIphone
         try { p.Start(); }
         catch (Exception ex)
         {
-            Aviso?.Invoke("No se pudo iniciar Python: " + ex.Message);
+            Aviso?.Invoke("No se pudo iniciar el motor del iPhone: " + ex.Message);
             ProgramarReintento();
             return;
         }

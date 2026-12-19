@@ -20,7 +20,6 @@ public partial class InfoVista : UserControl
         Loaded += (_, _) => { if (!_comprobado) { _comprobado = true; _ = ComprobarVersionAsync(); } };
     }
 
-    private void Link_Click(object sender, RoutedEventArgs e) => Controlador.Abrir((string)((Button)sender).Tag);
     private void Datos_Click(object sender, RoutedEventArgs e) { Directory.CreateDirectory(Almacen.Carpeta); Controlador.Abrir(Almacen.Carpeta); }
     private void Notice_Click(object sender, RoutedEventArgs e) => Controlador.Abrir(Path.Combine(Rutas.Raiz, "NOTICE.md"));
 

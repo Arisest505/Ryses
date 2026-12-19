@@ -53,6 +53,9 @@ public sealed class MotorMapeo : IDisposable
     /// <summary>Área de la imagen en pantalla (píxeles físicos), la calcula la capa de marcas.</summary>
     public Win32.RECT Imagen { get; set; }
     public double Sensibilidad { get; set; } = 1.0;
+    /// <summary>Ryses Plus: suavizado de cámara a tu medida. Gratis usa el suavizado básico fijo.</summary>
+    public bool SuavizadoAvanzado { get; set; } = true;
+    public const int SuavizadoBasico = 30;
     /// <summary>Con la mira puesta (ADS).</summary>
     public bool Mira => _mira;
     public bool Activo { get; private set; }
@@ -116,7 +119,7 @@ public sealed class MotorMapeo : IDisposable
                     // Recién apoyado: se espera un poco antes de deslizar, para que el juego vea el dedo quieto primero
                     if (_reloj.ElapsedMilliseconds - _ultimoRecentrado < 6) continue;
                     var c = _perfil?.Camara;
-                    var suave = Math.Clamp(c?.Suavizado ?? 0, 0, 100);
+                    var suave = SuavizadoAvanzado ? Math.Clamp(c?.Suavizado ?? 0, 0, 100) : SuavizadoBasico;
                     var alfa = 1 - 0.9 * suave / 100.0;
                     var ex = _camPos.x - _camEnviado.x;
                     var ey = _camPos.y - _camEnviado.y;

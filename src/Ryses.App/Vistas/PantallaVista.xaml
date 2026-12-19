@@ -36,7 +36,7 @@
         <StackPanel Grid.Column="1">
             <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
                 <StackPanel>
-                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Resolución del teléfono" local:Ui.Ico="{StaticResource I.Pantalla}" local:Ui.Desc="Android · cambia la resolución con adb (wm size)">
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Resolución del teléfono" local:Ui.Ico="{StaticResource I.Pantalla}" local:Ui.Desc="Android · cambia la resolución del teléfono">
                         <Button Style="{StaticResource Boton.Sec}" Content="Detectar" local:Ui.Ico="{StaticResource I.Lupa}" Margin="0" Click="Detectar_Click"/>
                     </HeaderedContentControl>
                     <TextBlock Style="{StaticResource Txt.Sub}" Text="{Binding ResolucionAndroid}" Margin="0,0,0,12"/>

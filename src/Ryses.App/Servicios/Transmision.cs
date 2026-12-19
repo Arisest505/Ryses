@@ -49,7 +49,7 @@ public sealed partial class Transmision
 
     public bool Abrir(int puerto, Perfil perfil)
     {
-        if (Rutas.Scrcpy == null) { Salida?.Invoke("No se encontró el motor de video (falta Ryses\\bin\\scrcpy\\scrcpy.exe)."); return false; }
+        if (Rutas.Scrcpy == null) { Salida?.Invoke("No se encontró el motor de video. Vuelve a instalar Ryses."); return false; }
         Cerrar();
         var psi = new ProcessStartInfo(Rutas.Scrcpy)
         {

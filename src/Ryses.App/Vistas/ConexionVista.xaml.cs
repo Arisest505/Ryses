@@ -35,7 +35,7 @@ public partial class ConexionVista : UserControl
 
     private async void ReiniciarAdb_Click(object sender, RoutedEventArgs e)
     {
-        _c.Anotar("Reiniciando adb…", "info");
+        _c.Anotar("Reiniciando el enlace Android…", "info");
         await _c.Android.ReiniciarAdbAsync();
         await _c.DetectarDispositivos();
     }

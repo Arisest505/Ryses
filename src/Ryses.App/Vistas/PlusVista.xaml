@@ -79,7 +79,7 @@
                 <StackPanel>
                     <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="¿Cómo consigo Plus?" local:Ui.Ico="{StaticResource I.Info}"/>
                     <TextBlock Style="{StaticResource Txt.Sub}" TextWrapping="Wrap" LineHeight="18"
-                               Text="Muy pronto podrás suscribirte desde la web de Ryses. Al pagar recibirás tu clave por correo: pégala aquí y Plus se activa al instante en esta PC."/>
+                               Text="Al instalar tienes 7 días de Plus completo para probarlo. Cuando compres tu suscripción recibirás tu código por correo: pégalo aquí y Plus se activa al instante en esta PC."/>
                 </StackPanel>
             </Border>
         </StackPanel>

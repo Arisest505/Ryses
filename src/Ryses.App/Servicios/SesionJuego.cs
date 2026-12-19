@@ -20,6 +20,9 @@ public sealed partial class SesionJuego
     private bool _vertical;          // orientación actual de la imagen
     private bool _encima;
     private IntPtr _idHwnd;
+    private DateTime _inicioGratis;     // Ryses gratis: sesiones de 60 minutos
+    private bool _avisoGratis;
+    public static readonly TimeSpan SesionGratis = TimeSpan.FromMinutes(60);
     private int _idIntentos;
 
     public Transmision Video { get; } = new();
@@ -48,6 +51,12 @@ public sealed partial class SesionJuego
         Video.Cerrada += () => _ui.BeginInvoke(AlCerrarse);
         _seguir = new DispatcherTimer(DispatcherPriority.Render, _ui) { Interval = TimeSpan.FromMilliseconds(30) };
         _seguir.Tick += (_, _) => Seguir();
+        // Si se activa o vence Plus con la imagen abierta, la marca y el suavizado cambian al momento
+        _c.Plus.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(Suscripcion.Activa)) return;
+            _ui.BeginInvoke(() => { Mapeo.SuavizadoAvanzado = _c.Plus.Activa; AplicarMarcas(); });
+        };
         _c.Config.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(Config.VerMarcas) or nameof(Config.OpacidadMarcas)) _ui.BeginInvoke(AplicarMarcas);
@@ -59,6 +68,7 @@ public sealed partial class SesionJuego
     {
         if (_capa == null) return;
         _capa.MostrarMarcas = _c.Config.VerMarcas;
+        _capa.ConMarca = !_c.Plus.Activa;
         _capa.Visibilidad = _c.Config.OpacidadMarcas / 100.0;
         RefrescarEstado();
     }
@@ -80,6 +90,7 @@ public sealed partial class SesionJuego
     public bool Abrir(int puerto)
     {
         if (puerto <= 0) return false;
+        if (_inicioGratis == default) { _inicioGratis = DateTime.Now; _avisoGratis = false; }
         var ok = Video.Abrir(puerto, _c.Perfil);
         if (ok) _c.Anotar("Abriendo la imagen del iPhone…", "info");
         Cambio?.Invoke();
@@ -89,12 +100,15 @@ public sealed partial class SesionJuego
     public void Reabrir()
     {
         var puerto = Video.Puerto;
+        var inicio = _inicioGratis;   // reabrir por un ajuste no reinicia la sesión gratis
         Cerrar();
+        _inicioGratis = inicio;
         Abrir(puerto);
     }
 
     public void Cerrar()
     {
+        _inicioGratis = default;
         CerrarEditor();
         _barra?.GuardarPosicion();
         _seguir.Stop();
@@ -123,6 +137,7 @@ public sealed partial class SesionJuego
         AplicarIdentidad(h);
         Mapeo.Ventana = h;
         Mapeo.Sensibilidad = _c.Config.SensibilidadMapeo;
+        Mapeo.SuavizadoAvanzado = _c.Plus.Activa;
         var zona = ZonaImagen(h);
         _vertical = zona.Alto > zona.Ancho;
         _base = CargarPerfilMapeo();
@@ -144,8 +159,26 @@ public sealed partial class SesionJuego
         if (_idIntentos > 0) _idIntentos--;
     }
 
+    /// <summary>Ryses gratis: avisa a los 55 minutos y cierra la imagen a los 60. Plus juega sin límite.</summary>
+    private bool LimiteGratis()
+    {
+        if (_c.Plus.Activa || _inicioGratis == default) return false;
+        var resta = SesionGratis - (DateTime.Now - _inicioGratis);
+        if (!_avisoGratis && resta <= TimeSpan.FromMinutes(5))
+        {
+            _avisoGratis = true;
+            _capa?.Avisar("Quedan 5 min de tu sesión gratis");
+            _c.Anotar("Quedan 5 minutos de tu sesión gratis de 60 minutos. Con Ryses Plus juegas sin límite.", "aviso");
+        }
+        if (resta > TimeSpan.Zero) return false;
+        Cerrar();
+        _c.Anotar("Terminó tu sesión gratis de 60 minutos. Vuelve a abrir la imagen o pásate a Ryses Plus para jugar sin límite.", "aviso");
+        return true;
+    }
+
     private void AlCerrarse()
     {
+        _inicioGratis = default;
         CerrarEditor();
         _seguir.Stop();
         Mapeo.Quitar();
@@ -221,6 +254,7 @@ public sealed partial class SesionJuego
         }
         Mapeo.Imagen = imagen;
         Mapeo.Vigilar();
+        if (LimiteGratis()) return;
         // La barra lateral es parte de la ventana: se ve mientras la imagen esté en pantalla (con o sin foco)
         // y va pegada a su derecha. Orden: video | barra | panel del editor.
         var enPantalla = !Win32.IsIconic(h) && Win32.IsWindowVisible(h);
