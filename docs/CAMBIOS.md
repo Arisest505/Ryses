@@ -114,7 +114,7 @@ Toda entrada nueva se añade al final de esta tabla.
 | 02:00 | `feat` | Android con scrcpy/adb (perfiles, Wi-Fi, resolución, DPI, cursor) | `src/Ryses.App/Servicios/Android.cs`, `Modelo/Almacen.cs` |
 | 02:00 | `fix` | Motor iPhone con backoff 1→30 s real, circuit breaker, latencia medida por ping y cierre sin bloquear la ventana | `src/Ryses.App/Servicios/MotorIphone.cs` |
 
-## 2026-12-19 · V 0.0.16 (PR #2)
+## 2026-12-19 · V 0.1.0 (PR #2)
 
 | Tipo | Cambio | Archivo |
 |---|---|---|
@@ -125,3 +125,4 @@ Toda entrada nueva se añade al final de esta tabla.
 | `feat` | Mapeador: sin vista previa; tarjetas «¿Qué hace cada control?» y atajos | `Vistas/MapeadorVista.*` |
 | `feat` | Perfiles: nuevo diseño, (i) por perfil con cuándo usarlo y tarjeta «¿Qué es un perfil?» | `Vistas/PerfilesVista.xaml`, `Modelo/Perfil.cs` |
 | `feat` | Opciones extras: notificaciones (activar/desactivar avisos), comportamiento y diagnóstico | `Vistas/ExtrasVista.xaml` |
+| `release` | Paso a **V 0.1.0** y tarjeta «Novedades» en Información | `Ryses.App.csproj`, `Vistas/InfoVista.xaml` |
