@@ -70,6 +70,12 @@ Formato: `fecha · tipo · descripción · archivo afectado`.
 | 19:45 | `fix` | La 0.0.11 no leía perfiles con `smoothing` decimal (0.1) y el editor partía de un perfil vacío: ahora los enteros se leen aunque traigan decimales, y el suavizado 0–1 se entiende como porcentaje | `Modelo/PerfilMapeo.cs` |
 | 19:45 | `fix` | Antes de sobrescribir un perfil se guarda copia en `mapeos\respaldos` (20 por perfil); si un perfil no se puede leer, se avisa | `Modelo/PerfilMapeo.cs`, `Servicios/SesionJuego.cs` |
 
+## 2026-12-19 · V 0.0.13 (rama `feature/controls-improvements`)
+
+| Hora | Tipo | Cambio | Archivo |
+|---|---|---|---|
+| 19:58 | `fix` | El disparo ya no se corta al apuntar: si el dedo del disparo llega al borde se queda apretado y la puntería sigue con otro dedo desde el centro de la cámara | `Servicios/MotorMapeo.cs` |
+
 ## Convención para entradas futuras
 
 ```md

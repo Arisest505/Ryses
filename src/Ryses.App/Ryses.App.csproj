@@ -10,7 +10,7 @@
     <AssemblyName>Ryses</AssemblyName>
     <RootNamespace>Ryses.App</RootNamespace>
     <ApplicationIcon>..\..\assets\img\ryses-app.ico</ApplicationIcon>
-    <Version>0.0.12</Version>
+    <Version>0.0.13</Version>
     <Product>Ryses</Product>
     <Company>Arisest505</Company>
   </PropertyGroup>
