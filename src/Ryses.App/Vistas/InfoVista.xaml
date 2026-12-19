@@ -13,8 +13,8 @@
                     <StackPanel Orientation="Horizontal">
                         <Image x:Name="Zorro" Width="54" Height="54" Margin="0,0,14,0"/>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Version}" Foreground="White" FontSize="20" FontWeight="Bold"/>
-                            <TextBlock Text="Muestra y controla tu teléfono desde la PC" Foreground="#B3FFFFFF" FontSize="12"/>
+                            <TextBlock Text="{Binding Version}" Foreground="{StaticResource Sobre.Oscuro}" FontSize="20" FontWeight="Bold"/>
+                            <TextBlock Text="Muestra y controla tu teléfono desde la PC" Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="12"/>
                         </StackPanel>
                     </StackPanel>
                     <TextBlock Foreground="{StaticResource OroClaro}" FontSize="11" Margin="0,16,0,0" Text="Ryses · @Arisest505 · software libre GPL-3.0"/>
@@ -35,7 +35,49 @@
                 </StackPanel>
             </Border>
         </StackPanel>
-        <Border Grid.Column="1" Style="{StaticResource Tarjeta}" Tag="tarjeta" VerticalAlignment="Top">
+        <StackPanel Grid.Column="1">
+            <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
+                <StackPanel>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Novedades" local:Ui.Ico="{StaticResource I.Rayo}" local:Ui.Desc="{Binding Version}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,9">
+                        <Path Data="{StaticResource I.Check}" Stroke="{StaticResource Oro}" StrokeThickness="2" Width="12" Height="12" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                        <TextBlock Text="Nuevo icono de Ryses" Style="{StaticResource Txt}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,9">
+                        <Path Data="{StaticResource I.Check}" Stroke="{StaticResource Oro}" StrokeThickness="2" Width="12" Height="12" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                        <TextBlock Text="Nueva sección Apariencia: modo oscuro, colores y blur a tu gusto" Style="{StaticResource Txt}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,9">
+                        <Path Data="{StaticResource I.Check}" Stroke="{StaticResource Oro}" StrokeThickness="2" Width="12" Height="12" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                        <TextBlock Text="Ventana del juego con barra lateral integrada" Style="{StaticResource Txt}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,9">
+                        <Path Data="{StaticResource I.Check}" Stroke="{StaticResource Oro}" StrokeThickness="2" Width="12" Height="12" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                        <TextBlock Text="Panel de controles que ya no tapa la imagen" Style="{StaticResource Txt}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,9">
+                        <Path Data="{StaticResource I.Check}" Stroke="{StaticResource Oro}" StrokeThickness="2" Width="12" Height="12" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                        <TextBlock Text="Inicio renovado y conexión más clara" Style="{StaticResource Txt}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,9">
+                        <Path Data="{StaticResource I.Check}" Stroke="{StaticResource Oro}" StrokeThickness="2" Width="12" Height="12" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                        <TextBlock Text="Monitor de fluidez y ajuste automático de la ventana" Style="{StaticResource Txt}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,9">
+                        <Path Data="{StaticResource I.Check}" Stroke="{StaticResource Oro}" StrokeThickness="2" Width="12" Height="12" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                        <TextBlock Text="Mapeador y perfiles más fáciles de entender" Style="{StaticResource Txt}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,9">
+                        <Path Data="{StaticResource I.Check}" Stroke="{StaticResource Oro}" StrokeThickness="2" Width="12" Height="12" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                        <TextBlock Text="Mejor respuesta del mouse y la cámara" Style="{StaticResource Txt}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,9">
+                        <Path Data="{StaticResource I.Check}" Stroke="{StaticResource Oro}" StrokeThickness="2" Width="12" Height="12" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                        <TextBlock Text="Mejoras de estabilidad y rendimiento" Style="{StaticResource Txt}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
             <StackPanel>
                 <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Licencias y créditos" local:Ui.Ico="{StaticResource I.Archivo}"/>
                 <TextBlock Style="{StaticResource Txt.Sub}" FontSize="12" LineHeight="20" TextWrapping="Wrap">
@@ -50,5 +92,6 @@
                 <Button Style="{StaticResource Enlace}" Content="Abrir NOTICE.md" HorizontalAlignment="Left" Margin="0,14,0,0" Click="Notice_Click"/>
             </StackPanel>
         </Border>
+        </StackPanel>
     </Grid>
 </UserControl>

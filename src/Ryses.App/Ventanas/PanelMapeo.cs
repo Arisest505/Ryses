@@ -58,7 +58,7 @@ public sealed class PanelMapeo : Window
         var titulos = new StackPanel { Margin = new Thickness(42, 0, 0, 0) };
         var logoRyses = new Image
         {
-            Source = new BitmapImage(new Uri(Rutas.Img("zorro-ryes.png"))),
+            Source = new BitmapImage(new Uri(Rutas.Img("ryses-icono-512.png"))),
             Width = 34, Height = 34, Margin = new Thickness(0, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Top,
             HorizontalAlignment = HorizontalAlignment.Left,
@@ -143,7 +143,7 @@ public sealed class PanelMapeo : Window
         // ---- Visibilidad
         var vis = new Grid { Margin = new Thickness(0, 16, 0, 0) };
         vis.Children.Add(Etiqueta("VISIBILIDAD DE LAS TECLAS", 0));
-        var pct = new TextBlock { FontWeight = FontWeights.Bold, FontSize = 12, Foreground = R<Brush>("Negro"), HorizontalAlignment = HorizontalAlignment.Right };
+        var pct = new TextBlock { FontWeight = FontWeights.Bold, FontSize = 12, Foreground = R<Brush>("Tinta"), HorizontalAlignment = HorizontalAlignment.Right };
         pct.SetBinding(TextBlock.TextProperty, new Binding("Config.OpacidadMarcas") { StringFormat = "{0} %" });
         vis.Children.Add(pct);
         pila.Children.Add(vis);
@@ -170,7 +170,8 @@ public sealed class PanelMapeo : Window
 
         Content = new Border
         {
-            Background = new SolidColorBrush(Color.FromArgb(0xF5, 0xF6, 0xF6, 0xF8)),
+            // Sigue al tema: cristal oscuro (texto claro) o claro (texto oscuro)
+            Background = new SolidColorBrush(Tema.FondoOscuro ? Color.FromArgb(0xF5, 0x16, 0x16, 0x1B) : Color.FromArgb(0xF5, 0xF6, 0xF6, 0xF8)),
             BorderBrush = R<Brush>("Oro"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(18),
@@ -219,6 +220,7 @@ public sealed class PanelMapeo : Window
     /// <summary>Se pega al borde derecho de la ventana del iPhone; si no hay sitio, va por dentro.</summary>
     public void Seguir(IntPtr juego, int offset = 0)
     {
+        if (_acoplado) { _acoplado = false; Estilo(acoplado: false); _ultimo = default; }
         if (_hwnd == IntPtr.Zero || !Win32.GetWindowRect(juego, out var v)) return;
         if (v.Left == _ultimo.Left && v.Top == _ultimo.Top && v.Right == _ultimo.Right && v.Bottom == _ultimo.Bottom && offset == _ultimoOffset) return;
         _ultimo = v;
@@ -231,6 +233,34 @@ public sealed class PanelMapeo : Window
         if (x + anchoPx > mon.Right) x = v.Right - anchoPx - 4;   // pantalla completa: por dentro
         var y = Math.Clamp(v.Top, mon.Top, Math.Max(mon.Top, mon.Bottom - altoPx));
         Win32.SetWindowPos(_hwnd, Win32.HWND_TOPMOST, x, y, anchoPx, altoPx, Win32.SWP_NOACTIVATE);
+    }
+
+    public int AnchoPx => (int)Math.Round(Ancho * VisualTreeHelper.GetDpi(this).DpiScaleX);
+
+    /// <summary>
+    /// Panel acoplado: ocupa el hueco que la imagen le dejó entre ella y la barra lateral,
+    /// de arriba abajo, sin tapar la imagen.
+    /// </summary>
+    public void Acoplar(Win32.RECT video, int anchoPx)
+    {
+        if (_hwnd == IntPtr.Zero || anchoPx <= 0) return;
+        if (!_acoplado) { _acoplado = true; Estilo(acoplado: true); }
+        if (video.Left == _ultimo.Left && video.Top == _ultimo.Top && video.Right == _ultimo.Right && video.Bottom == _ultimo.Bottom && anchoPx == _ultimoOffset) return;
+        _ultimo = video;
+        _ultimoOffset = anchoPx;
+        Win32.SetWindowPos(_hwnd, Win32.HWND_TOPMOST, video.Right, video.Top, anchoPx, Math.Max(1, video.Alto), Win32.SWP_NOACTIVATE);
+    }
+
+    private bool _acoplado;
+
+    /// <summary>Acoplado: recto y sin margen, unido a la imagen y a la barra. Flotante: tarjeta con sombra.</summary>
+    private void Estilo(bool acoplado)
+    {
+        if (Content is not Border b) return;
+        b.Margin = acoplado ? new Thickness(0) : new Thickness(8);
+        b.CornerRadius = acoplado ? new CornerRadius(0) : new CornerRadius(18);
+        b.BorderThickness = acoplado ? new Thickness(0, 1, 0, 1) : new Thickness(1);
+        b.Effect = acoplado ? null : new DropShadowEffect { BlurRadius = 24, ShadowDepth = 4, Direction = 270, Opacity = 0.3, Color = Colors.Black };
     }
 
     /// <summary>Coloca el video y el panel uno al lado del otro, aunque la ventana del video sea pequeña.</summary>

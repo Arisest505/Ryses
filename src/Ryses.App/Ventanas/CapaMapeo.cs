@@ -23,9 +23,9 @@ public sealed class CapaMapeo : Window
     private readonly Border _aviso;
     private readonly TextBlock _avisoTexto;
 
-    private static readonly Brush Oro = new SolidColorBrush(Color.FromRgb(0xC8, 0xA2, 0x4B));
-    private static readonly Brush OroClaro = new SolidColorBrush(Color.FromRgb(0xE7, 0xC9, 0x78));
-    private static readonly Brush Fondo = new SolidColorBrush(Color.FromArgb(0xB8, 0x0D, 0x0D, 0x0F));
+    private static readonly Brush Oro = new SolidColorBrush(Tema.Acento);
+    private static readonly Brush OroClaro = new SolidColorBrush(Tema.AcentoClaro);
+    private static readonly Brush Fondo = new SolidColorBrush(Tema.ConAlfa(Tema.Oscuro, 0xB8));
 
     public CapaMapeo()
     {

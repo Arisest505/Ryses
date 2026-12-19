@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -32,13 +33,14 @@ public sealed class EditorMapeo : Window
     private Arrastre _arr;
     private Point _desfase;
 
-    private static readonly Brush Oro = Congelar(Color.FromRgb(0xC8, 0xA2, 0x4B));
-    private static readonly Brush OroClaro = Congelar(Color.FromRgb(0xE7, 0xC9, 0x78));
-    private static readonly Brush NegroMarca = Congelar(Color.FromArgb(0xE6, 0x0D, 0x0D, 0x0F));
-    private static readonly Brush Negro = Congelar(Color.FromRgb(0x0D, 0x0D, 0x0F));
+    private static readonly Brush Oro = Congelar(Tema.Acento);
+    private static readonly Brush OroClaro = Congelar(Tema.AcentoClaro);
+    private static readonly Brush NegroMarca = Congelar(Tema.ConAlfa(Tema.Oscuro, 0xE6));
+    private static readonly Brush Negro = Congelar(Tema.Oscuro);
     private static readonly Brush Velo = Congelar(Color.FromArgb(0x47, 0x00, 0x00, 0x00));
-    private static readonly Brush GrisTexto = Congelar(Color.FromRgb(0x5A, 0x5A, 0x63));
-    private static readonly Brush FondoTarjeta = Congelar(Color.FromArgb(0xF7, 0xFB, 0xFB, 0xFC));
+    private static readonly Brush GrisTexto = Congelar(Tema.FondoOscuro ? Color.FromRgb(0xB4, 0xB4, 0xBC) : Color.FromRgb(0x5A, 0x5A, 0x63));
+    private static readonly Brush TextoTarjeta = Congelar(Tema.Texto);
+    private static readonly Brush FondoTarjeta = Congelar(Tema.FondoOscuro ? Color.FromArgb(0xF5, 0x16, 0x16, 0x1B) : Color.FromArgb(0xF7, 0xFB, 0xFB, 0xFC));
 
     public event Action? Cambio;
     public bool Modificado { get; private set; }
@@ -89,6 +91,7 @@ public sealed class EditorMapeo : Window
             Visibility = Visibility.Collapsed,
             Effect = new DropShadowEffect { BlurRadius = 26, ShadowDepth = 4, Direction = 270, Opacity = 0.35, Color = Colors.Black },
         };
+        TextElement.SetForeground(_tarjeta, TextoTarjeta);
         _capaTarjeta.Children.Add(_tarjeta);
 
         var raiz = new Grid();
@@ -171,10 +174,10 @@ public sealed class EditorMapeo : Window
         {
             var d = DiamCam(c);
             var g = new Grid { Width = d, Height = d, Tag = c, Cursor = Cursors.SizeAll, Opacity = c.Oculto ? 0.45 : 1 };
-            g.Children.Add(new Ellipse { Fill = new SolidColorBrush(Color.FromArgb(0x26, 0xC8, 0xA2, 0x4B)), Stroke = _sel == c ? OroClaro : Oro, StrokeThickness = _sel == c ? 2.6 : 1.4, StrokeDashArray = new DoubleCollection { 4, 3 } });
+            g.Children.Add(new Ellipse { Fill = new SolidColorBrush(Tema.ConAlfa(Tema.Acento, 0x26)), Stroke = _sel == c ? OroClaro : Oro, StrokeThickness = _sel == c ? 2.6 : 1.4, StrokeDashArray = new DoubleCollection { 4, 3 } });
             var txt = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
             txt.Children.Add(new TextBlock { Text = _perfil.TeclaActivar, Foreground = OroClaro, FontSize = 12 * Escala, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center });
-            txt.Children.Add(new TextBlock { Text = "cámara", Foreground = Brushes.White, Opacity = 0.75, FontSize = 9 * Escala, HorizontalAlignment = HorizontalAlignment.Center });
+            txt.Children.Add(new TextBlock { Text = "cámara", Foreground = Congelar(Tema.SobreOscuro), Opacity = 0.75, FontSize = 9 * Escala, HorizontalAlignment = HorizontalAlignment.Center });
             g.Children.Add(txt);
             Poner(g, Centro(c), d);
         }
@@ -236,7 +239,7 @@ public sealed class EditorMapeo : Window
             VerticalAlignment = VerticalAlignment.Center,
             IsHitTestVisible = false,
         });
-        if (resaltado) g.Effect = new DropShadowEffect { BlurRadius = 16, ShadowDepth = 0, Color = Color.FromRgb(0xE7, 0xC9, 0x78), Opacity = 0.9 };
+        if (resaltado) g.Effect = new DropShadowEffect { BlurRadius = 16, ShadowDepth = 0, Color = Tema.AcentoClaro, Opacity = 0.9 };
         Poner(g, centro, d);
     }
 
@@ -384,7 +387,7 @@ public sealed class EditorMapeo : Window
     private void Cabecera(string titulo)
     {
         var g = new Grid { Margin = new Thickness(0, 0, 0, 2) };
-        g.Children.Add(new TextBlock { Text = titulo, FontSize = 15, FontWeight = FontWeights.Bold, Foreground = Negro, VerticalAlignment = VerticalAlignment.Center });
+        g.Children.Add(new TextBlock { Text = titulo, FontSize = 15, FontWeight = FontWeights.Bold, Foreground = TextoTarjeta, VerticalAlignment = VerticalAlignment.Center });
         var acciones = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         acciones.Children.Add(IconoBoton("I.Basura", "Borrar este control (Supr)", Borrar));
         acciones.Children.Add(IconoBoton("I.Cerrar", "Cerrar", () => Seleccionar(null)));

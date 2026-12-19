@@ -15,28 +15,16 @@
                     <CheckBox Style="{StaticResource Interruptor}" Content="Mostrar FPS" IsChecked="{Binding Perfil.MostrarFps}"/>
                 </StackPanel>
             </Border>
-        </StackPanel>
-        <StackPanel Grid.Column="1">
             <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
                 <StackPanel>
-                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Apariencia · fondo con blur" local:Ui.Ico="{StaticResource I.Pantalla}" local:Ui.Desc="Lo que se ve detrás de Ryses, difuminado por Windows"/>
-                    <TextBlock Text="MATERIAL" Style="{StaticResource Txt.Etiqueta}" Margin="0,2,0,8"/>
-                    <Border Style="{StaticResource Segmentos}" HorizontalAlignment="Left">
-                        <StackPanel Orientation="Horizontal">
-                            <RadioButton Style="{StaticResource Segmento}" GroupName="fondo" Content="Blur" IsChecked="{Binding Config.Fondo, Converter={StaticResource Igual}, ConverterParameter=acrilico}"/>
-                            <RadioButton Style="{StaticResource Segmento}" GroupName="fondo" Content="Transparente (sin blur)" IsChecked="{Binding Config.Fondo, Converter={StaticResource Igual}, ConverterParameter=claro}"/>
-                        </StackPanel>
-                    </Border>
-                    <Grid Margin="0,16,0,0">
-                        <TextBlock Text="OPACIDAD DEL FONDO" Style="{StaticResource Txt.Etiqueta}"/>
-                        <TextBlock Text="{Binding Config.OpacidadFondo, StringFormat={}{0} %}" Style="{StaticResource Txt}" FontWeight="Bold" HorizontalAlignment="Right"/>
-                    </Grid>
-                    <Slider Style="{StaticResource Deslizador}" Minimum="0" Maximum="100" SmallChange="5" LargeChange="10" TickFrequency="5" IsSnapToTickEnabled="True" Margin="0,6,0,0"
-                            Value="{Binding Config.OpacidadFondo, Mode=TwoWay}"/>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Notificaciones" local:Ui.Ico="{StaticResource I.Campana}" local:Ui.Desc="Los avisos que aparecen abajo en la ventana de Ryses"/>
+                    <CheckBox Style="{StaticResource Interruptor}" Content="Mostrar avisos" local:Ui.Desc="Conexión, perfiles guardados, capturas y errores" IsChecked="{Binding Config.Notificaciones}" Click="Guardar_Click"/>
                     <TextBlock Style="{StaticResource Txt.Sub}" TextWrapping="Wrap" Margin="0,6,0,0"
-                               Text="0 % = totalmente transparente (solo el blur del escritorio). 100 % = fondo blanco sólido. Si no ves el blur, activa los efectos de transparencia en Configuración › Personalización › Colores."/>
+                               Text="Aunque los apagues, todo queda anotado en la actividad de Inicio."/>
                 </StackPanel>
             </Border>
+        </StackPanel>
+        <StackPanel Grid.Column="1">
             <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
                 <StackPanel>
                     <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Diagnóstico" local:Ui.Ico="{StaticResource I.Info}"/>
@@ -46,8 +34,8 @@
             </Border>
             <Border Style="{StaticResource Tarjeta.Oscura}" Tag="tarjeta">
                 <StackPanel>
-                    <TextBlock Text="Comando completo" Foreground="White" FontSize="15" FontWeight="SemiBold"/>
-                    <TextBlock Foreground="#B3FFFFFF" FontSize="11" Margin="0,3,0,12" Text="Lo que Ryses ejecuta para mostrar la imagen del iPhone."/>
+                    <TextBlock Text="Comando completo" Foreground="{StaticResource Sobre.Oscuro}" FontSize="15" FontWeight="SemiBold"/>
+                    <TextBlock Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="11" Margin="0,3,0,12" Text="Lo que Ryses ejecuta para mostrar la imagen del iPhone."/>
                     <Border Background="#1AFFFFFF" CornerRadius="12" Padding="12">
                         <TextBox Text="{Binding ComandoIphone, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" Background="Transparent" BorderThickness="0"
                                  Foreground="{StaticResource OroClaro}" FontFamily="Cascadia Mono, Consolas" FontSize="11"/>

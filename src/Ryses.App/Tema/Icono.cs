@@ -9,6 +9,13 @@ public class Icono : Control
 {
     static Icono() => DefaultStyleKeyProperty.OverrideMetadata(typeof(Icono), new FrameworkPropertyMetadata(typeof(Icono)));
 
+    // Sin trazo indicado, el icono usa el color de texto del tema (blanco en oscuro, negro en claro).
+    // SetCurrentValue no pisa lo que pongan los estilos, plantillas o disparadores.
+    public Icono()
+    {
+        if (Application.Current?.TryFindResource("Tinta") is Brush tinta) SetCurrentValue(TrazoProperty, tinta);
+    }
+
     public static readonly DependencyProperty DatosProperty = DependencyProperty.Register(nameof(Datos), typeof(Geometry), typeof(Icono));
     public static readonly DependencyProperty TrazoProperty = DependencyProperty.Register(nameof(Trazo), typeof(Brush), typeof(Icono), new FrameworkPropertyMetadata(new SolidColorBrush(Color.FromRgb(0x1A, 0x1A, 0x1F))));
     public static readonly DependencyProperty TamanoProperty = DependencyProperty.Register(nameof(Tamano), typeof(double), typeof(Icono), new FrameworkPropertyMetadata(18.0));
