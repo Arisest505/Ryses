@@ -159,7 +159,7 @@ public partial class BarraJuego : Window
     private void Encajar()
     {
         if (_juego == IntPtr.Zero || _hwnd == IntPtr.Zero || PantallaCompleta(_juego)) return;
-        var barra = AnchoActualPx;
+        var barra = AnchoActualPx + Reserva;   // barra + panel del editor si está abierto
         var trabajo = Win32.Monitor(_juego, trabajo: true);
         if (Win32.IsZoomed(_juego))
         {
@@ -212,14 +212,15 @@ public partial class BarraJuego : Window
             var anchoPx = (int)Math.Round(AnchoExpandida * dpi.DpiScaleX);
             var visiblePx = (int)Math.Round((_expandida ? AnchoExpandida : AnchoCompacta) * dpi.DpiScaleX);
             var mon = Win32.Monitor(_juego, trabajo: false);
-            var dentro = v.Right + visiblePx > mon.Right;
+            var dentro = v.Right + Reserva + visiblePx > mon.Right;
             if (dentro != _ultimoDentro || forzar) AplicarLado(dentro);
             _ultimoDentro = dentro;
-            var x = dentro ? v.Right - anchoPx : v.Right;
+            var x = dentro ? v.Right - anchoPx : v.Right + Reserva;
             var z = arriba ? Win32.HWND_TOPMOST : JustoEncima();
             var flags = Win32.SWP_NOACTIVATE | (z == _hwnd ? Win32.SWP_NOZORDER : 0);
             Win32.SetWindowPos(_hwnd, z == _hwnd ? IntPtr.Zero : z, x, v.Top, anchoPx, Math.Max(1, v.Alto), flags);
             _ultimoArriba = arriba;
+            Movida?.Invoke(v);
             return;
         }
         // Mismo sitio: solo se corrige el orden si cambió el foco
@@ -229,6 +230,30 @@ public partial class BarraJuego : Window
             if (z != _hwnd) Win32.SetWindowPos(_hwnd, z, 0, 0, 0, 0, Win32.SWP_NOMOVE | Win32.SWP_NOSIZE | Win32.SWP_NOACTIVATE);
             _ultimoArriba = arriba;
         }
+    }
+
+    /// <summary>
+    /// Espacio (en píxeles) que se reserva entre la imagen y la barra para el panel de controles.
+    /// Al abrirlo la imagen se encoge o se corre para dejarle sitio, igual que con la barra; al cerrarlo vuelve.
+    /// </summary>
+    public int Reserva { get; private set; }
+
+    /// <summary>Se dispara cada vez que la imagen se mueve o cambia de tamaño (rectángulo visible).</summary>
+    public event Action<Win32.RECT>? Movida;
+
+    public void Reservar(int px)
+    {
+        if (px == Reserva) return;
+        Reserva = Math.Max(0, px);
+        Encajar();
+        Colocar(forzar: true);
+    }
+
+    /// <summary>Rectángulo visible de la imagen del iPhone (sin bordes invisibles).</summary>
+    public bool ZonaVideo(out Win32.RECT v)
+    {
+        v = default;
+        return _juego != IntPtr.Zero && IsVisible && !_ultimoDentro && MarcoVisible(_juego, out v);
     }
 
     /// <summary>Sin foco la barra no flota sobre otras apps: queda justo encima de la imagen, como parte de ella.</summary>

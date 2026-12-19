@@ -76,6 +76,16 @@ Formato: `fecha · tipo · descripción · archivo afectado`.
 |---|---|---|---|
 | 19:58 | `fix` | El disparo ya no se corta al apuntar: si el dedo del disparo llega al borde se queda apretado y la puntería sigue con otro dedo desde el centro de la cámara | `Servicios/MotorMapeo.cs` |
 
+## 2026-12-19 · V 0.0.14 (rama `feature/controls-improvements`)
+
+| Hora | Tipo | Cambio | Archivo |
+|---|---|---|---|
+| 05:40 | `feat` | El panel de controles (lápiz) se acopla entre la imagen y la barra lateral y empuja la imagen: la ventana del video se encoge o se corre para dejarle sitio y lo recupera al cerrarlo | `Ventanas/BarraJuego.xaml.cs`, `Ventanas/PanelMapeo.cs`, `Servicios/SesionJuego*.cs` |
+| 05:40 | `feat` | Ventana principal adaptable: tamaño inicial según el monitor, escala en 4K al 100 %, menú solo con iconos en ventanas angostas, cabecera y título compactos en pantallas bajas, contenido centrado en pantallas muy anchas | `MainWindow.xaml(.cs)`, `Tema/Tokens.xaml`, `Tema/Controles.xaml` |
+| 05:40 | `style` | Inicio rediseñado estilo iPhone: widget oscuro del iPhone, tarjetas de cristal, fondo con luces blanco/oro/negro | `Vistas/InicioVista.xaml`, `MainWindow.xaml` |
+| 05:40 | `feat` | Estado de la conexión más claro: anillo de progreso, titular y consejo de qué hacer en cada paso, pasos como círculos (el que está en curso late) | `Vistas/InicioVista.xaml(.cs)` |
+| 05:40 | `feat` | Controles rápidos de la imagen en Inicio: sonido, siempre encima, sin bordes, pantalla completa, fluidez (espera 0/30/80 ms) y modo de video | `Vistas/InicioVista.xaml(.cs)` |
+
 ## Convención para entradas futuras
 
 ```md

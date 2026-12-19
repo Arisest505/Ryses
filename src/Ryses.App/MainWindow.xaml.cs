@@ -63,6 +63,8 @@ public partial class MainWindow : Window
         };
 
         CargarImagenes();
+        AjustarAPantalla();
+        SizeChanged += (_, e) => Adaptar(e.NewSize);
 
         SourceInitialized += (_, _) => AplicarFondoTransparente();
         // Ventana por capas maximizada: sin esto taparía la barra de tareas
@@ -92,6 +94,67 @@ public partial class MainWindow : Window
         };
         _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); Animar(Toast, OpacityProperty, 0, 220); AnimarTraslado(Toast, 16, 220); };
         ActualizarLed();
+    }
+
+    // ------------------------------------------------------------------ Diseño adaptable (4K, 1080p, 1600×1024, 1600×900, 1440×1080)
+
+    private double _escala = 1;
+    private string _modo = "";
+
+    /// <summary>
+    /// Tamaño inicial según el área libre del monitor. En pantallas muy grandes con escala 100 % (4K)
+    /// todo se agranda para que no quede diminuto.
+    /// </summary>
+    private void AjustarAPantalla()
+    {
+        var wa = SystemParameters.WorkArea;
+        _escala = wa.Width >= 3200 ? 1.5 : wa.Width >= 2400 ? 1.25 : 1;
+        if (_escala > 1) Lienzo.LayoutTransform = new ScaleTransform(_escala, _escala);
+        Width = Math.Min(1320 * _escala, wa.Width - 48);
+        Height = Math.Min(900 * _escala, wa.Height - 40);
+        MinWidth = Math.Min(880 * _escala, wa.Width - 24);
+        MinHeight = Math.Min(600 * _escala, wa.Height - 24);
+    }
+
+    /// <summary>
+    /// Ajusta la ventana a su tamaño: menú solo con iconos cuando es angosta, cabecera sin chips,
+    /// título más chico en pantallas bajas y contenido centrado en pantallas muy anchas.
+    /// </summary>
+    private void Adaptar(Size tam)
+    {
+        var w = tam.Width / _escala;
+        var h = tam.Height / _escala;
+        var compacto = w < 1180;
+        var bajo = h < 800;
+        var modo = $"{compacto}{bajo}{w >= 1180 && w < 1320}{w > 1900}";
+        if (modo == _modo) return;
+        _modo = modo;
+
+        // Menú lateral: solo iconos (con su nombre al pasar el mouse) cuando falta espacio
+        ColMenu.Width = new GridLength(compacto ? 92 : 236);
+        MenuGrid.Margin = compacto ? new Thickness(14, 22, 14, 18) : new Thickness(18, 26, 18, 20);
+        Application.Current.Resources["Nav.Texto"] = compacto ? Visibility.Collapsed : Visibility.Visible;
+        foreach (var rb in Menu.Children.OfType<RadioButton>()) rb.ToolTip = compacto ? rb.Content : null;
+        var v = compacto ? Visibility.Collapsed : Visibility.Visible;
+        MarcaNombre.Visibility = MarcaPunto.Visibility = MarcaVersion.Visibility = v;
+        PerfilTexto.Visibility = PerfilIr.Visibility = v;
+        Marca.Margin = compacto ? new Thickness(8, 0, 0, 26) : new Thickness(12, 0, 0, 34);
+
+        // Cabecera: en ventanas medianas sobran los chips (el estado ya está en Inicio)
+        ChipRendimiento.Visibility = w < 1320 ? Visibility.Collapsed : Visibility.Visible;
+        ChipDispositivo.Visibility = w < 1050 ? Visibility.Collapsed : Visibility.Visible;
+        AvatarCab.Visibility = w < 1000 ? Visibility.Collapsed : Visibility.Visible;
+        FilaCabecera.Height = new GridLength(bajo ? 70 : 84);
+        CabeceraGrid.Margin = compacto ? new Thickness(20, 0, 14, 0) : new Thickness(30, 0, 22, 0);
+
+        // Título y márgenes: más compactos en pantallas bajas (1600×900, 1440×1080 con escala)
+        Titulo.FontSize = bajo ? 32 : (double)FindResource("T.Display");
+        Encabezado.Margin = bajo ? new Thickness(0, 0, 16, 12) : new Thickness(0, 0, 16, 18);
+        Bajada.Visibility = h < 700 ? Visibility.Collapsed : Visibility.Visible;
+        Desplazar.Padding = compacto ? new Thickness(20, 16, 6, 8) : new Thickness(30, 24, 14, 10);
+
+        // Pantallas muy anchas: el contenido no se estira de lado a lado
+        Contenido.MaxWidth = w > 1900 ? 1560 : double.PositiveInfinity;
     }
 
     // ------------------------------------------------------------------ Fondo blur transparente (Windows 11 Acrylic)

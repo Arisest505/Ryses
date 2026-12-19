@@ -108,10 +108,14 @@ public sealed partial class SesionJuego
 
     private async void AlVentana(IntPtr h)
     {
-        _barra ??= new BarraJuego(this);
         _capa ??= new CapaMapeo();
+        if (_barra == null)
+        {
+            _barra = new BarraJuego(this);
+            // El panel de controles se mueve junto con la imagen en el mismo instante que la barra
+            _barra.Movida += v => { if (_editor != null && _panel != null && _panel.IsVisible) _panel.Acoplar(v, _barra.Reserva); };
+        }
         _panel ??= new PanelMapeo(this, _c);
-        _panel.Show();
         AplicarMarcas();
         _idHwnd = h;
         _idIntentos = 25;
@@ -125,7 +129,6 @@ public sealed partial class SesionJuego
         Mapeo.Instalar();
         if (_c.Perfil.SiempreEncima) _encima = true;
         _seguir.Start();
-        _panel.ColocarAlLado(h, _barra.AnchoActualPx);
         _c.Anotar("Imagen del iPhone en pantalla", "ok");
         _c.MarcarImagen();
         RefrescarEstado();
@@ -224,7 +227,12 @@ public sealed partial class SesionJuego
         var offset = _barra?.AnchoVisiblePx ?? 0;
         if (_editor != null)
         {
-            if (visible) { _editor.Seguir(imagen); _panel?.Seguir(h, offset); }
+            if (visible)
+            {
+                _editor.Seguir(imagen);
+                if (_barra != null && _barra.Reserva > 0 && _barra.ZonaVideo(out var zv)) _panel?.Acoplar(zv, _barra.Reserva);
+                else _panel?.Seguir(h, offset);   // pantalla completa: el panel va por dentro
+            }
             else { _editor.Hide(); _panel?.Hide(); }
         }
         else

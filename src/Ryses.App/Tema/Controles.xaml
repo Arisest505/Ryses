@@ -326,7 +326,8 @@
                                 <local:Icono x:Name="IcTinta" Datos="{TemplateBinding local:Ui.Ico}" Trazo="{StaticResource Tinta}" Tamano="14"/>
                                 <local:Icono x:Name="IcOro" Datos="{TemplateBinding local:Ui.Ico}" Trazo="{StaticResource OroClaro}" Tamano="14" Opacity="0"/>
                             </Grid>
-                            <TextBlock x:Name="Texto" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Margin="12,0,0,0" FontSize="14" VerticalAlignment="Center">
+                            <TextBlock x:Name="Texto" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Margin="12,0,0,0" FontSize="14" VerticalAlignment="Center"
+                                       Visibility="{DynamicResource Nav.Texto}">
                                 <TextBlock.Foreground><SolidColorBrush x:Name="TextoColor" Color="#5A5A63"/></TextBlock.Foreground>
                             </TextBlock>
                         </StackPanel>
