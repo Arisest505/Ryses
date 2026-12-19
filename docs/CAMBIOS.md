@@ -56,6 +56,13 @@ Formato: `fecha · tipo · descripción · archivo afectado`.
 | 00:10 | `fix` | La barra nunca tapa la imagen: maximizada, la imagen ocupa todo menos la franja de la barra; al soltarla junto al borde derecho se corre; en pantalla completa la barra se aparta | `Ventanas/BarraJuego.xaml.cs` |
 | 00:10 | `style` | Sin foco la barra queda justo encima de la imagen (no flota sobre otras apps); esquinas rectas en la ventana del iPhone para unirse sin hueco; panel del editor a continuación de la barra | `Servicios/SesionJuego.cs`, `Servicios/Win32.cs`, `Ventanas/PanelMapeo.cs` |
 
+## 2026-12-19 · V 0.0.11 (rama `feature/controls-improvements`)
+
+| Hora | Tipo | Cambio | Archivo |
+|---|---|---|---|
+| 19:40 | `feat` | Cámara con ritmo fijo: la posición se manda cada 4 ms (temporizador de alta precisión) en vez de a saltos según llega el mouse | `Servicios/MotorMapeo.cs`, `Servicios/Win32.cs` |
+| 19:40 | `feat` | Suavizado de la cámara (0–100, por defecto 30) sin cambiar la sensibilidad | `Modelo/PerfilMapeo.cs`, `Ventanas/EditorMapeo.cs` |
+
 ## Convención para entradas futuras
 
 ```md

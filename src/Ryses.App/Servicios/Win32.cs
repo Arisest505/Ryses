@@ -196,4 +196,37 @@ public static class Win32
         dy = *(int*)(m + 16);
         return true;
     }
+
+    // ------------------------------------------------------------------ Temporizador de alta precisión (ritmo de la cámara)
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr CreateWaitableTimerExW(IntPtr attrs, string? name, uint flags, uint access);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool SetWaitableTimer(IntPtr h, ref long due, int period, IntPtr fn, IntPtr arg, bool resume);
+    [DllImport("kernel32.dll")] private static extern uint WaitForSingleObject(IntPtr h, uint ms);
+    [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr h);
+    [DllImport("winmm.dll")] private static extern uint timeBeginPeriod(uint ms);
+    [DllImport("winmm.dll")] private static extern uint timeEndPeriod(uint ms);
+
+    /// <summary>Temporizador de Windows de alta resolución (Windows 10 1803+). Si no existe, se usa timeBeginPeriod(1).</summary>
+    public static IntPtr CrearTemporizadorPreciso()
+    {
+        var h = CreateWaitableTimerExW(IntPtr.Zero, null, 0x2 /* HIGH_RESOLUTION */, 0x1F0003);
+        if (h == IntPtr.Zero) timeBeginPeriod(1);
+        return h;
+    }
+
+    public static void Esperar(IntPtr temporizador, int ms)
+    {
+        if (temporizador == IntPtr.Zero) { Thread.Sleep(ms); return; }
+        long due = -10000L * ms;   // relativo, en unidades de 100 ns
+        if (SetWaitableTimer(temporizador, ref due, 0, IntPtr.Zero, IntPtr.Zero, false)) WaitForSingleObject(temporizador, 1000);
+        else Thread.Sleep(ms);
+    }
+
+    public static void CerrarTemporizador(IntPtr temporizador)
+    {
+        if (temporizador == IntPtr.Zero) timeEndPeriod(1);
+        else CloseHandle(temporizador);
+    }
 }
