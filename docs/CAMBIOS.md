@@ -153,3 +153,14 @@ Toda entrada nueva se añade al final de esta tabla.
 | `feat` | El puente cuenta los cuadros que el iPhone manda de verdad (antes de decodificar) y los avisa cada segundo (`fps_iphone`, con paquetes perdidos) | `engine/puente_iphone.py`, `engine/video_iphone.py` |
 | `feat` | La barra del juego muestra «PC X · iPhone Y fps»; el detalle (al pasar el ratón) dice cuadros saltados por la PC y paquetes perdidos | `Ventanas/BarraJuego.xaml.cs`, `Servicios/MotorIphone.cs`, `Servicios/Transmision.cs`, `Controlador.cs` |
 | `release` | Paso a **V 0.1.4** | `Ryses.App.csproj`, `Vistas/InfoVista.xaml` |
+
+## 2026-12-19 · V 0.1.5 (versión, actualizaciones y línea de tiempo)
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `feat` | Tarjeta «Versión actual» en Inicio: muestra V 0.1.5 y abre Información al pulsarla | `Vistas/InicioVista.xaml/.cs`, `MainWindow.xaml.cs` |
+| `feat` | Tarjeta «Actualizaciones»: busca en GitHub Releases, dice si ya estás al día y ofrece instalar con confirmación | `Servicios/Actualizador.cs`, `Vistas/InicioVista.xaml/.cs` |
+| `feat` | Notas de versión como línea de tiempo en Información: badge dorado, resumen, fecha y tooltip con lo que añade la versión actual | `Modelo/NotaVersion.cs`, `Controlador.cs`, `versiones.json`, `Vistas/InfoVista.xaml` |
+| `docs` | Regla obligatoria de nota por versión y formato de `versiones.json` | `docs/REGLAS_VERSIONADO.md` |
+| `docs` | Guía de empaquetado: publish self-contained, Inno Setup, firma de código, SHA256 y flujo de release | `docs/EMPAQUETADO.md` |
+| `release` | Paso a **V 0.1.5** | `Ryses.App.csproj`, `versiones.json` |
