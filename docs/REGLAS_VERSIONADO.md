@@ -34,7 +34,7 @@ Reglas:
 
 ## 3. Comparación automática
 
-Al cargar, Ryses calcula `Comparacion` para cada entrada: las novedades de las versiones posteriores (máximo 3). El tooltip de cada tarjeta de la línea de tiempo muestra **qué tiene la versión actual que esa versión no tenía**. La versión actual dice *"Esta es la versión actual."*
+La línea de tiempo es una línea vertical con un punto por versión. Solo la **versión instalada** aparece abierta con sus cambios en viñetas; las anteriores muestran únicamente el número y se despliegan al pulsarlo, sin tooltips. Así se evita scroll innecesario. Cada punto es un `NotaVersion` con `EsActual` y `Expandido`.
 
 ## 4. Checklist para publicar una versión
 

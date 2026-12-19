@@ -26,6 +26,22 @@
             </Border>
             <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
                 <StackPanel>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Versión y actualizaciones" local:Ui.Ico="{StaticResource I.Recargar}" local:Ui.Desc="Comprueba si hay una versión nueva en GitHub"/>
+                    <TextBlock x:Name="TxtVersionActual" Text="{Binding Version}" Foreground="{StaticResource OroClaro}"
+                               FontSize="16" FontWeight="Bold" Margin="0,10,0,0"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button x:Name="BotonBuscar" Style="{StaticResource Boton.Sec}" Content="Buscar actualización"
+                                local:Ui.Ico="{StaticResource I.Lupa}" Click="Buscar_Click" IsEnabled="False"/>
+                        <Button x:Name="BotonInstalar" Style="{StaticResource Boton.Oro}" Content="Instalar" Margin="10,0,0,0"
+                                local:Ui.Ico="{StaticResource I.Descarga}" Click="Instalar_Click" Visibility="Collapsed" IsEnabled="False"/>
+                    </StackPanel>
+                    <TextBlock x:Name="EstadoActualizacion" Style="{StaticResource Txt.Sub}" FontSize="11.5" Margin="0,10,0,0"
+                               Text="Comprobando versión…" TextWrapping="Wrap"/>
+                    <ProgressBar x:Name="ProgresoDescarga" Height="4" Margin="0,8,0,0" Minimum="0" Maximum="1" Value="0" Visibility="Collapsed"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
+                <StackPanel>
                     <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Componentes detectados" local:Ui.Ico="{StaticResource I.Lupa}"/>
                     <HeaderedContentControl Style="{StaticResource Ajuste}" Header="Python (motor iPhone)" local:Ui.Desc="{Binding RutaPython}"/>
                     <HeaderedContentControl Style="{StaticResource Ajuste}" Header="scrcpy (Android)" local:Ui.Desc="{Binding RutaScrcpy}"/>
@@ -38,29 +54,47 @@
         <StackPanel Grid.Column="1">
             <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
                 <StackPanel>
-                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Línea de tiempo" local:Ui.Ico="{StaticResource I.Rayo}" local:Ui.Desc="Pasa el mouse sobre una versión para compararla con la actual"/>
-                    <ItemsControl ItemsSource="{Binding Notas}" Margin="0,14,0,0">
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Línea de tiempo" local:Ui.Ico="{StaticResource I.Rayo}" local:Ui.Desc="Pulsa una versión para ver sus cambios"/>
+                    <ItemsControl ItemsSource="{Binding Notas}" Margin="0,12,0,0">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="{StaticResource Vidrio.99}" BorderBrush="{StaticResource Borde.Claro}" BorderThickness="1"
-                                        CornerRadius="14" Padding="12,10" Margin="0,0,0,9"
-                                        ToolTipService.ToolTip="{Binding Comparacion}" ToolTipService.InitialShowDelay="250">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Border Width="56" Height="34" CornerRadius="10" Background="{StaticResource Negro}" VerticalAlignment="Top" Margin="0,0,12,0">
-                                            <TextBlock Text="{Binding Version}" Foreground="{StaticResource OroClaro}" FontSize="11"
-                                                       FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="28"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <!-- Línea continua y punto de cada versión -->
+                                    <Rectangle Width="2" Fill="{StaticResource Oro}" Opacity="0.45"
+                                               HorizontalAlignment="Center" VerticalAlignment="Stretch"/>
+                                    <Ellipse Width="10" Height="10" Fill="{StaticResource Oro}" Stroke="{StaticResource OroClaro}"
+                                             StrokeThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0"/>
+                                    <StackPanel Grid.Column="1" Margin="0,0,0,4">
+                                        <Button Content="{Binding Version}" Tag="{Binding}" Click="Version_Click"
+                                                HorizontalAlignment="Left" Background="Transparent" BorderThickness="0"
+                                                Padding="6,3" Cursor="Hand" Foreground="{StaticResource OroClaro}"
+                                                FontSize="12.5" FontWeight="Bold"/>
+                                        <Border Background="{StaticResource Vidrio.99}" BorderBrush="{StaticResource Borde.Claro}"
+                                                BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,2,8,0"
+                                                Visibility="{Binding Expandido, Converter={StaticResource Vis}}">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Titulo}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Tinta}"/>
+                                                <ItemsControl ItemsSource="{Binding Cambios}" Margin="4,4,0,0">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <StackPanel Orientation="Horizontal" Margin="0,2">
+                                                                <Path Data="{StaticResource I.Check}" Stroke="{StaticResource Oro}" StrokeThickness="2"
+                                                                      Width="10" Height="10" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"
+                                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                                                <TextBlock Text="{Binding}" Style="{StaticResource Txt.Sub}" FontSize="11" TextWrapping="Wrap"/>
+                                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <TextBlock Text="{Binding Fecha}" FontSize="10" Foreground="{StaticResource Oro}" Margin="0,5,0,0"/>
+                                            </StackPanel>
                                         </Border>
-                                        <StackPanel Grid.Column="1">
-                                            <TextBlock Text="{Binding Titulo}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Tinta}"/>
-                                            <TextBlock Text="{Binding Resumen}" Style="{StaticResource Txt.Sub}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                                            <TextBlock Text="{Binding Fecha}" Style="{StaticResource Txt.Sub}" FontSize="10" Foreground="{StaticResource Oro}" Margin="0,4,0,0"/>
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
+                                    </StackPanel>
+                                </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>

@@ -135,7 +135,7 @@
     "cambios": [
       "Tarjeta de versión en Inicio que abre Información",
       "Buscar actualización contra GitHub Releases con opción de instalar",
-      "Notas de versión como línea de tiempo con comparación al pasar el mouse",
+      "Notas de versión como línea de tiempo expandible con un clic",
       "Guías de empaquetado, firma de código y reglas de versionado"
     ]
   },
