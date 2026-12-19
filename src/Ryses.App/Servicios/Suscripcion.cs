@@ -21,6 +21,10 @@ public sealed class Suscripcion : Observable
     private string _correo = "";
     private DateTime? _vence;
     private string _mensaje = "Estás usando Ryses gratis.";
+    private DateTime? _inicioPrueba;
+
+    /// <summary>Días de Ryses Plus completo al instalar.</summary>
+    public const int DiasPrueba = 7;
 
     /// <summary>True si hay una clave válida y sin vencer.</summary>
     public bool Activa { get => _activa; private set { if (Set(ref _activa, value)) { Avisar(nameof(Etiqueta)); Avisar(nameof(Inactiva)); } } }
@@ -29,18 +33,33 @@ public sealed class Suscripcion : Observable
     public string Correo { get => _correo; private set => Set(ref _correo, value); }
     public DateTime? Vence { get => _vence; private set { if (Set(ref _vence, value)) Avisar(nameof(VenceTexto)); } }
     public string Mensaje { get => _mensaje; private set => Set(ref _mensaje, value); }
-    public string Etiqueta => _activa ? "PLUS" : "GRATIS";
+    public string Etiqueta => !_activa ? "GRATIS" : EsPrueba ? "PRUEBA" : "PLUS";
+    /// <summary>True mientras dura la prueba gratis (sin clave).</summary>
+    public bool EsPrueba => _activa && _plan == "prueba";
     public string VenceTexto => _vence is { } v ? v.ToString("dd/MM/yyyy") : "—";
 
     /// <summary>Comprueba una clave. Devuelve true y deja la suscripción activa si es válida.</summary>
     public bool Comprobar(string? clave)
     {
         var r = Validar(clave);
+        if (!r.ok && _inicioPrueba is { } ini && DateTime.Today < ini.AddDays(DiasPrueba))
+        {
+            // Sin clave válida pero dentro de la prueba: Plus completo hasta que termine
+            var fin = ini.AddDays(DiasPrueba);
+            var dias = (int)Math.Ceiling((fin - DateTime.Today).TotalDays);
+            var error = (clave ?? "").Trim().Length > 0 ? r.mensaje + " " : "";
+            r = (true, "prueba", "Prueba gratis", fin, $"{error}Prueba gratis de Ryses Plus: te quedan {dias} día{(dias == 1 ? "" : "s")} (hasta el {fin:dd/MM/yyyy}).");
+            Plan = "prueba";
+            Activa = true; Correo = r.correo; Vence = r.vence; Mensaje = r.mensaje;
+            Avisar(nameof(Etiqueta)); Avisar(nameof(EsPrueba));
+            return false;   // la clave escrita no es válida, aunque Plus siga activo por la prueba
+        }
         Activa = r.ok;
         Plan = r.ok ? r.plan : "gratis";
         Correo = r.ok ? r.correo : "";
         Vence = r.ok ? r.vence : null;
         Mensaje = r.mensaje;
+        Avisar(nameof(Etiqueta)); Avisar(nameof(EsPrueba));
         return r.ok;
     }
 
@@ -48,6 +67,25 @@ public sealed class Suscripcion : Observable
     {
         Activa = false; Plan = "gratis"; Correo = ""; Vence = null;
         Mensaje = "Clave quitada. Estás usando Ryses gratis.";
+        Comprobar("");   // si la prueba sigue vigente, vuelve a ella
+    }
+
+    /// <summary>
+    /// Fija el inicio de la prueba: el más antiguo entre el registro de Windows y la configuración
+    /// (así borrar la configuración no reinicia la prueba). La primera vez empieza hoy.
+    /// </summary>
+    public void PrepararPrueba(Config cfg)
+    {
+        DateTime? Leer(string? t) => DateTime.TryParseExact(t, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.None, out var d) ? d.Date : null;
+        string? registro = null;
+        try { using var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Ryses"); registro = k?.GetValue("PruebaInicio") as string; } catch { }
+        var fechas = new[] { Leer(registro), Leer(cfg.PruebaInicio) }.Where(d => d != null && d <= DateTime.Today).Select(d => d!.Value).ToList();
+        var inicio = fechas.Count > 0 ? fechas.Min() : DateTime.Today;
+        var texto = inicio.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        cfg.PruebaInicio = texto;
+        try { using var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Ryses"); k?.SetValue("PruebaInicio", texto); } catch { }
+        _inicioPrueba = inicio;
     }
 
     private static (bool ok, string plan, string correo, DateTime? vence, string mensaje) Validar(string? clave)

@@ -28,6 +28,7 @@ public class Config : Observable
     private string _colorOscuro = Tema.OscuroPredeterminado;
     private bool _notificaciones = true;
     private string _ventanaVideoV = "";
+    private string _pruebaInicio = "";
     private string _licencia = "";
     private string _degradado = "#E0313B,#3B0A2A,#0D0D0F";
     private string _imagenFondo = "";
@@ -75,6 +76,8 @@ public class Config : Observable
     public string VentanaVideoV { get => _ventanaVideoV; set => Set(ref _ventanaVideoV, value ?? ""); }
     /// <summary>Clave de Ryses Plus (RYS1.…). Se comprueba sin internet al abrir.</summary>
     public string Licencia { get => _licencia; set => Set(ref _licencia, value ?? ""); }
+    /// <summary>Día en que empezó la prueba de 7 días de Ryses Plus (yyyy-MM-dd). También queda en el registro de Windows.</summary>
+    public string PruebaInicio { get => _pruebaInicio; set => Set(ref _pruebaInicio, value ?? ""); }
     /// <summary>Plus: imagen delante del blur (PNG sin fondo). Ruta a la copia en %LOCALAPPDATA%\Ryses\fondos.</summary>
     public string ImagenFondo { get => _imagenFondo; set => Set(ref _imagenFondo, value ?? ""); }
     public int ImagenFondoOpacidad { get => _imagenFondoOpacidad; set => Set(ref _imagenFondoOpacidad, Math.Clamp(value, 10, 100)); }

@@ -110,6 +110,7 @@ public sealed partial class SesionJuego
     public void ElegirPerfilEditor(string nombre)
     {
         if (nombre == _c.Config.MapeadorPerfilIphone) return;
+        if (!_c.PuedeCambiarMapeo(nombre)) return;
         if (_editor?.Modificado == true) GuardarEditor();   // no se pierden cambios al cambiar de perfil
         _c.Config.MapeadorPerfilIphone = nombre;
         _c.Guardar();
@@ -120,6 +121,7 @@ public sealed partial class SesionJuego
 
     public void NuevoPerfilEditor(string nombre)
     {
+        if (!_c.PuedeCrearMapeo()) return;
         if (_editor?.Modificado == true) GuardarEditor();
         nombre = Controlador.NombreMapeoLibre(nombre);
         var p = PerfilMapeo.Nuevo(nombre);

@@ -22,6 +22,14 @@ public sealed class CapaMapeo : Window
     private bool _transparente = true;
     private readonly Border _aviso;
     private readonly TextBlock _avisoTexto;
+    private readonly Border _marca;
+
+    /// <summary>Muestra la marca Ryses en una esquina de la imagen (Ryses gratis).</summary>
+    public bool ConMarca
+    {
+        get => _marca.Visibility == Visibility.Visible;
+        set => _marca.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     private static readonly Brush Oro = new SolidColorBrush(Tema.Acento);
     private static readonly Brush OroClaro = new SolidColorBrush(Tema.AcentoClaro);
@@ -45,9 +53,18 @@ public sealed class CapaMapeo : Window
             Margin = new Thickness(0, 18, 0, 0), Opacity = 0, IsHitTestVisible = false,
             Child = _avisoTexto = new TextBlock { Foreground = OroClaro, FontSize = 13, FontWeight = FontWeights.SemiBold },
         };
+        // Ryses gratis: marca pequeña abajo a la izquierda de la imagen (no recibe clics)
+        _marca = new Border
+        {
+            Background = Fondo, BorderBrush = Oro, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
+            Padding = new Thickness(8, 3, 8, 3), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom,
+            Margin = new Thickness(12), Opacity = 0.7, IsHitTestVisible = false, Visibility = Visibility.Collapsed,
+            Child = new TextBlock { Text = "RYSES", Foreground = OroClaro, FontSize = 11, FontWeight = FontWeights.Bold },
+        };
         var raiz = new Grid();
         raiz.Children.Add(_lienzo);
         raiz.Children.Add(_aviso);
+        raiz.Children.Add(_marca);
         Content = raiz;
         _lienzo.IsHitTestVisible = false;
         SourceInitialized += (_, _) =>
@@ -83,9 +100,10 @@ public sealed class CapaMapeo : Window
     public void Seguir(Win32.RECT imagen, bool visible)
     {
         // Con "ver marcas" encendido se ven siempre (en vertical y en horizontal), para saber qué tecla está dónde
-        var mostrar = visible && imagen.Ancho > 0 && (_activo || MostrarMarcas);
+        var mostrar = visible && imagen.Ancho > 0 && (_activo || MostrarMarcas || ConMarca);
         if (!mostrar) { if (IsVisible) Hide(); return; }
         if (!IsVisible) Show();
+        _lienzo.Visibility = _activo || MostrarMarcas ? Visibility.Visible : Visibility.Hidden;   // solo la marca si las teclas están ocultas
         if (imagen.Left == _ultimo.Left && imagen.Top == _ultimo.Top && imagen.Ancho == _ultimo.Ancho && imagen.Alto == _ultimo.Alto) return;
         _ultimo = imagen;
         Win32.SetWindowPos(_hwnd, Win32.HWND_TOPMOST, imagen.Left, imagen.Top, imagen.Ancho, imagen.Alto, Win32.SWP_NOACTIVATE);

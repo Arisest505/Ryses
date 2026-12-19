@@ -37,6 +37,7 @@ public partial class MapeadorVista : UserControl
     private void Lista_Selected(object sender, SelectionChangedEventArgs e)
     {
         if (Lista.SelectedItem is not string nombre) return;
+        if (!_c.PuedeCambiarMapeo(nombre)) { Lista.SelectedItem = _c.MapeoActual; return; }
         _c.Config.MapeadorPerfilIphone = nombre;
         _c.Guardar();
         if (_c.Juego.Abierta) _c.Juego.RecargarPerfil();

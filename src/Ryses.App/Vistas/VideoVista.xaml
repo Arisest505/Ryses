@@ -91,22 +91,6 @@
                     </HeaderedContentControl>
                 </StackPanel>
             </Border>
-
-            <!-- Motor de video -->
-            <Border Style="{StaticResource Tarjeta.Oscura}" Tag="tarjeta">
-                <StackPanel>
-                    <TextBlock Text="Motor de video" Foreground="{StaticResource Sobre.Oscuro}" FontSize="15" FontWeight="SemiBold"/>
-                    <TextBlock Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="11" Margin="0,3,0,12" Text="El comando que Ryses ejecuta para mostrar la imagen del iPhone."/>
-                    <Border Background="{StaticResource Tinte.1A}" CornerRadius="12" Padding="12">
-                        <TextBlock Text="{Binding ComandoIphone}" TextWrapping="Wrap"
-                                   Foreground="{StaticResource OroClaro}" FontFamily="Cascadia Mono, Consolas" FontSize="11"/>
-                    </Border>
-                    <TextBlock Foreground="{StaticResource Sobre.Oscuro.99}" FontSize="11" Margin="0,8,0,0" TextWrapping="Wrap">
-                        <Run Text="Ruta: "/><Run Text="{Binding RutaScrcpy, Mode=OneWay}"/>
-                    </TextBlock>
-                    <Button Style="{StaticResource Boton.Oro}" Content="Copiar comando" local:Ui.Ico="{StaticResource I.Copiar}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="Copiar_Click"/>
-                </StackPanel>
-            </Border>
         </StackPanel>
     </Grid>
 </UserControl>

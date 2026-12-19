@@ -194,7 +194,7 @@ public sealed partial class Android
 
     public bool IniciarScrcpy(Perfil p, Config c)
     {
-        if (Rutas.Scrcpy == null) { Salida?.Invoke("scrcpy no encontrado: falta Ryses\\bin\\scrcpy\\scrcpy.exe."); return false; }
+        if (Rutas.Scrcpy == null) { Salida?.Invoke("No se encontró el motor de Android. Vuelve a instalar Ryses."); return false; }
         DetenerScrcpy();
         var psi = new ProcessStartInfo(Rutas.Scrcpy)
         {
@@ -220,7 +220,7 @@ public sealed partial class Android
             Salida?.Invoke(Comando(p, c));
             return true;
         }
-        catch (Exception ex) { Salida?.Invoke("No se pudo iniciar scrcpy: " + ex.Message); return false; }
+        catch (Exception ex) { Salida?.Invoke("No se pudo iniciar el motor de Android: " + ex.Message); return false; }
     }
 
     private void Linea(string? l)

@@ -345,7 +345,7 @@ public sealed class EditorMapeo : Window
                 Fila("Sensibilidad X", Numero(c.SensX, v => c.SensX = Math.Clamp(v, 0.05, 5)));
                 Fila("Sensibilidad Y", Numero(c.SensY, v => c.SensY = Math.Clamp(v, 0.05, 5)));
                 Fila("DPI del mouse", Numero(c.Dpi, v => c.Dpi = (int)Math.Clamp(v, 100, 32000), "0"));
-                Deslizador("Suavizado", 0, 100, c.Suavizado, v => c.Suavizado = (int)Math.Round(v));
+                Deslizador(App.Ctl.Plus.Activa ? "Suavizado" : "Suavizado · Plus", 0, 100, c.Suavizado, v => c.Suavizado = (int)Math.Round(v));
                 Deslizador("Zona", 0.05, 0.6, c.Zona, v => c.Zona = v);
                 Seccion("Disparo");
                 var disparo = _perfil.Botones.FirstOrDefault(x => x.Tecla == "mouse_left");
