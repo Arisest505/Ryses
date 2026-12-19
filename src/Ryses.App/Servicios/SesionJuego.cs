@@ -166,7 +166,10 @@ public sealed partial class SesionJuego
     {
         var ruta = Rutas.ArchivoMapeo(_c.Config.MapeadorPerfilIphone)
                    ?? Rutas.MapeoActivoRyses;
-        return PerfilMapeo.Cargar(ruta);
+        var p = PerfilMapeo.Cargar(ruta);
+        if (p == null && PerfilMapeo.UltimoError != null)
+            _c.Anotar("No se pudo leer el perfil " + PerfilMapeo.UltimoError + " · no se modificó el archivo; hay copias en mapeos\\respaldos", "aviso");
+        return p;
     }
 
     // ------------------------------------------------------------------ Seguimiento de la ventana

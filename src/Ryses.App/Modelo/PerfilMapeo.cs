@@ -32,17 +32,48 @@ public sealed class PerfilMapeo
     /// <summary>Campos que esta versión de Ryses no usa: se conservan tal cual al guardar.</summary>
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; set; }
 
-    private static readonly JsonSerializerOptions Opciones = new() { PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true, NumberHandling = JsonNumberHandling.AllowReadingFromString, WriteIndented = true };
+    private static readonly JsonSerializerOptions Opciones = new()
+    {
+        PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true,
+        NumberHandling = JsonNumberHandling.AllowReadingFromString, WriteIndented = true,
+        Converters = { new EnteroFlexible(), new BoolFlexible() },
+    };
+
+    /// <summary>Último error al leer un perfil (para avisar en vez de seguir con un perfil vacío).</summary>
+    public static string? UltimoError { get; private set; }
 
     public static PerfilMapeo? Cargar(string ruta)
     {
+        UltimoError = null;
         try { return File.Exists(ruta) ? JsonSerializer.Deserialize<PerfilMapeo>(File.ReadAllText(ruta), Opciones) : null; }
-        catch { return null; }
+        catch (Exception ex)
+        {
+            UltimoError = $"{Path.GetFileName(ruta)}: {ex.Message}";
+            try { App.Registrar(new InvalidDataException("No se pudo leer el perfil " + ruta, ex)); } catch { }
+            return null;
+        }
     }
 
+    /// <summary>
+    /// Guarda el perfil. Antes de sobrescribir, deja una copia del archivo anterior en la carpeta "respaldos"
+    /// (se conservan las 20 más nuevas de cada perfil): así ningún perfil se pierde por un error.
+    /// </summary>
     public void Guardar(string ruta)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
+        try
+        {
+            if (File.Exists(ruta))
+            {
+                var carpeta = Path.Combine(Path.GetDirectoryName(ruta)!, "respaldos");
+                Directory.CreateDirectory(carpeta);
+                var nombre = Path.GetFileNameWithoutExtension(ruta);
+                File.Copy(ruta, Path.Combine(carpeta, $"{nombre}_{DateTime.Now:yyyyMMdd_HHmmss}.json"), overwrite: true);
+                foreach (var viejo in Directory.GetFiles(carpeta, nombre + "_*.json").OrderByDescending(f => f).Skip(20))
+                    File.Delete(viejo);
+            }
+        }
+        catch { }
         var tmp = ruta + ".tmp";
         File.WriteAllText(tmp, JsonSerializer.Serialize(this, Opciones));
         File.Move(tmp, ruta, overwrite: true);
@@ -98,7 +129,14 @@ public sealed class CamaraMapeo
     /// <summary>DPI del mouse: la sensibilidad se calcula para 800 DPI y se ajusta sola a tu mouse.</summary>
     [JsonPropertyName("mouse_dpi")] public int Dpi { get; set; } = 800;
     /// <summary>Suavizado de la cámara 0–100 (0 = crudo). Reparte los saltos del mouse entre cuadros sin cambiar la sensibilidad.</summary>
-    [JsonPropertyName("smoothing")] public int Suavizado { get; set; } = 30;
+    [JsonPropertyName("smoothing")] public double SuavizadoGuardado { get; set; } = 30;
+    /// <summary>0–100. Los perfiles de otros programas lo guardan como fracción (0.1 = 10).</summary>
+    [JsonIgnore]
+    public int Suavizado
+    {
+        get => (int)Math.Round(Math.Clamp(SuavizadoGuardado is > 0 and < 1 ? SuavizadoGuardado * 100 : SuavizadoGuardado, 0, 100));
+        set => SuavizadoGuardado = Math.Clamp(value, 0, 100);
+    }
     [JsonPropertyName("free_mouse_toggle")] public bool MouseLibreAlternar { get; set; }
     /// <summary>Tecla de la mira (ADS). La tecla sigue tocando su botón; además cambia la sensibilidad.</summary>
     [JsonPropertyName("ads_key")] public string TeclaMira { get; set; } = "mouse_right";
@@ -145,4 +183,33 @@ public sealed class BotonMapeo
         "leftshift" or "shift" => "Shift",
         _ => Tecla.Length > 5 ? Tecla[..5] : Tecla,
     };
+}
+
+/// <summary>Lee enteros aunque vengan con decimales o como texto ("0.1", 30.0): un perfil nunca debe fallar por eso.</summary>
+internal sealed class EnteroFlexible : JsonConverter<int>
+{
+    public override int Read(ref Utf8JsonReader r, Type t, JsonSerializerOptions o)
+    {
+        if (r.TokenType == JsonTokenType.Number) return r.TryGetInt32(out var i) ? i : (int)Math.Round(Math.Clamp(r.GetDouble(), int.MinValue, int.MaxValue));
+        if (r.TokenType == JsonTokenType.String && double.TryParse(r.GetString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var d)) return (int)Math.Round(d);
+        if (r.TokenType is JsonTokenType.True or JsonTokenType.False) return r.GetBoolean() ? 1 : 0;
+        if (r.TokenType == JsonTokenType.Null) return 0;
+        r.Skip();
+        return 0;
+    }
+    public override void Write(Utf8JsonWriter w, int v, JsonSerializerOptions o) => w.WriteNumberValue(v);
+}
+
+/// <summary>Lee true/false aunque venga como 0/1 o como texto.</summary>
+internal sealed class BoolFlexible : JsonConverter<bool>
+{
+    public override bool Read(ref Utf8JsonReader r, Type t, JsonSerializerOptions o) => r.TokenType switch
+    {
+        JsonTokenType.True => true,
+        JsonTokenType.False => false,
+        JsonTokenType.Number => r.GetDouble() != 0,
+        JsonTokenType.String => r.GetString() is "1" or "true" or "True" or "sí" or "si",
+        _ => false,
+    };
+    public override void Write(Utf8JsonWriter w, bool v, JsonSerializerOptions o) => w.WriteBooleanValue(v);
 }
