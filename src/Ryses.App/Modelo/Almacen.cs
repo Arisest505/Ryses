@@ -72,9 +72,9 @@ public static class Almacen
         new Perfil { Nombre = "Predeterminado", Oficial = true },
         new Perfil { Nombre = "Gama Baja", Oficial = true, Fps = 60, Bitrate = 3, MaxSize = 720, VideoCodec = "h264", AudioCodec = "opus", AudioBitrate = 96, AudioBuffer = 50, PantallaCompleta = false, MantenerActivo = true },
         new Perfil { Nombre = "Gama Media", Oficial = true, Fps = 60, Bitrate = 6, MaxSize = 1080, VideoCodec = "h264", AudioCodec = "opus", AudioBitrate = 128, AudioBuffer = 50, MantenerActivo = true },
-        new Perfil { Nombre = "Gama Alta", Oficial = true, Fps = 120, Bitrate = 12, MaxSize = 1440, VideoCodec = "h265", AudioCodec = "opus", AudioBitrate = 128, AudioBuffer = 40, MantenerActivo = true },
+        new Perfil { Nombre = "Gama Alta", Oficial = true, Fps = 120, Bitrate = 12, MaxSize = 1440, VideoCodec = "h265", AudioCodec = "opus", AudioBitrate = 128, AudioBuffer = 40, VideoBuffer = 0, MantenerActivo = true },
         new Perfil { Nombre = "Modo Ligero", Oficial = true, Fps = 30, Bitrate = 2, MaxSize = 720, VideoCodec = "h264", Audio = false, MantenerActivo = true },
-        new Perfil { Nombre = "Máxima Calidad", Oficial = true, Fps = 120, Bitrate = 24, VideoCodec = "h265", AudioCodec = "flac", AudioBuffer = 60, MantenerActivo = true },
+        new Perfil { Nombre = "Máxima Calidad", Oficial = true, Fps = 120, Bitrate = 24, VideoCodec = "h265", AudioCodec = "flac", AudioBuffer = 60, VideoBuffer = 30, MantenerActivo = true },
     };
 
     private static Dictionary<string, Dictionary<string, string>> LeerIni(string ruta)

@@ -15,12 +15,14 @@ public sealed record Actualizacion
     public string Descarga { get; init; } = "";
     public string Mensaje { get; init; } = "";
     public string Error { get; init; } = "";
+    /// <summary>Versión más nueva que por ahora es solo para Ryses Plus (acceso anticipado).</summary>
+    public string Anticipada { get; init; } = "";
 }
 
 /// <summary>Busca versiones nuevas y descarga el instalador desde GitHub Releases.</summary>
 public static class Actualizador
 {
-    private const string Api = "https://api.github.com/repos/Arisest505/Ryses/releases/latest";
+    private const string Api = "https://api.github.com/repos/Arisest505/Ryses/releases?per_page=15";
 
     private static Version? Parsear(string texto)
     {
@@ -32,7 +34,11 @@ public static class Actualizador
         return Version.TryParse(normalizado, out var v) ? v : null;
     }
 
-    public static async Task<Actualizacion> BuscarAsync(string versionActual)
+    /// <summary>
+    /// Busca la versión que le toca a este usuario. La más nueva es primero para Ryses Plus
+    /// (acceso anticipado); los demás reciben la anterior, hasta que salga otra.
+    /// </summary>
+    public static async Task<Actualizacion> BuscarAsync(string versionActual, bool plus)
     {
         var actual = Parsear(versionActual);
         try
@@ -44,42 +50,46 @@ public static class Actualizador
 
             if (respuesta.StatusCode == System.Net.HttpStatusCode.NotFound)
                 return new Actualizacion { Actual = versionActual, Mensaje = "Aún no hay versiones publicadas en GitHub." };
-
             if (!respuesta.IsSuccessStatusCode)
                 return new Actualizacion { Actual = versionActual, Error = $"GitHub respondió {(int)respuesta.StatusCode}", Mensaje = "No se pudo comprobar la versión." };
 
             using var doc = JsonDocument.Parse(await respuesta.Content.ReadAsStringAsync());
-            var r = doc.RootElement;
-            var tag = r.TryGetProperty("tag_name", out var t) ? t.GetString() ?? "" : "";
-            var remota = Parsear(tag);
-            var titulo = r.TryGetProperty("name", out var n) ? n.GetString() ?? tag : tag;
-            var url = r.TryGetProperty("html_url", out var h) ? h.GetString() ?? "" : "";
-
-            string asset = "";
-            if (r.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
+            var lanzadas = new List<(Version v, string tag, string titulo, string url, string exe)>();
+            foreach (var r in doc.RootElement.EnumerateArray())
             {
-                foreach (var a in assets.EnumerateArray())
-                {
-                    var nombre = a.TryGetProperty("name", out var nm) ? nm.GetString() ?? "" : "";
-                    if (!nombre.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) continue;
-                    asset = a.TryGetProperty("browser_download_url", out var u) ? u.GetString() ?? "" : "";
-                    break;
-                }
+                if (r.TryGetProperty("draft", out var d) && d.GetBoolean()) continue;
+                if (r.TryGetProperty("prerelease", out var pr) && pr.GetBoolean()) continue;
+                var tag = r.TryGetProperty("tag_name", out var t) ? t.GetString() ?? "" : "";
+                if (Parsear(tag) is not { } v) continue;
+                var titulo = r.TryGetProperty("name", out var n) ? n.GetString() ?? tag : tag;
+                var url = r.TryGetProperty("html_url", out var h) ? h.GetString() ?? "" : "";
+                var exe = "";
+                if (r.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
+                    foreach (var a in assets.EnumerateArray())
+                    {
+                        var nombre = a.TryGetProperty("name", out var nm) ? nm.GetString() ?? "" : "";
+                        if (!nombre.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) continue;
+                        exe = a.TryGetProperty("browser_download_url", out var u) ? u.GetString() ?? "" : "";
+                        break;
+                    }
+                lanzadas.Add((v, tag, titulo, url, exe));
             }
+            if (lanzadas.Count == 0) return new Actualizacion { Actual = versionActual, Mensaje = "Aún no hay versiones publicadas en GitHub." };
+            lanzadas.Sort((a, b) => b.v.CompareTo(a.v));
 
-            if (remota == null) return new Actualizacion { Actual = versionActual, Remota = tag, Titulo = titulo, Url = url, Descarga = asset, Mensaje = "La versión publicada no se pudo comparar." };
-            if (actual != null && remota <= actual)
-                return new Actualizacion { Actual = versionActual, Remota = tag, Titulo = titulo, Url = url, Mensaje = $"Ya tienes la versión más reciente ({versionActual})." };
+            // Plus recibe la más nueva; los demás, la anterior (si solo hay una, es para todos)
+            var anticipada = !plus && lanzadas.Count > 1 ? lanzadas[0].tag : "";
+            var r0 = plus || lanzadas.Count == 1 ? lanzadas[0] : lanzadas[1];
+            var avisoPlus = anticipada.Length > 0 ? $" {anticipada} ya salió para Ryses Plus." : "";
+
+            if (actual != null && r0.v <= actual)
+                return new Actualizacion { Actual = versionActual, Remota = r0.tag, Titulo = r0.titulo, Url = r0.url, Anticipada = anticipada,
+                                           Mensaje = $"Ya tienes la versión más reciente para ti ({versionActual}).{avisoPlus}" };
 
             return new Actualizacion
             {
-                Hay = true,
-                Actual = versionActual,
-                Remota = tag,
-                Titulo = titulo,
-                Url = url,
-                Descarga = asset,
-                Mensaje = $"Hay una versión nueva: {tag} · {titulo}",
+                Hay = true, Actual = versionActual, Remota = r0.tag, Titulo = r0.titulo, Url = r0.url, Descarga = r0.exe, Anticipada = anticipada,
+                Mensaje = $"Hay una versión nueva: {r0.tag} · {r0.titulo}.{avisoPlus}",
             };
         }
         catch (Exception ex)

@@ -17,9 +17,10 @@ public partial class PlusVista : UserControl
         Geometry I(string k) => (Geometry)FindResource(k);
         Beneficios.ItemsSource = new[]
         {
-            new Ventaja(I("I.Imagen"), "Fondo con imagen", "", "Pon tu personaje o arte favorito (PNG sin fondo) delante del blur, en Apariencia."),
-            new Ventaja(I("I.Velocimetro"), "Perfiles de FPS altos", "  · pronto", "Modos Competitivo y Fluido 120/144 para monitores rápidos."),
-            new Ventaja(I("I.Pincel"), "Temas y acentos exclusivos", "  · pronto", "Paletas y estilos extra para la app y la ventana del juego."),
+            new Ventaja(I("I.Rayo"), "Versiones nuevas primero", "", "Cada versión nueva llega antes a Plus; la anterior pasa a todos cuando sale la siguiente."),
+            new Ventaja(I("I.Velocimetro"), "Perfiles Gama Alta, Ligero y Máxima Calidad", "", "Modo juego: el motor de video va con prioridad alta para sostener los FPS."),
+            new Ventaja(I("I.Imagen"), "Fondo con imagen", "", "Tu personaje o arte (PNG sin fondo) delante del blur, nítido."),
+            new Ventaja(I("I.Pincel"), "Degradado y colores propios", "", "Fondo con hasta 3 colores y cualquier color de borde, no solo los de la lista."),
             new Ventaja(I("I.Corona"), "Apoyas a Ryses", "", "Tu suscripción paga el desarrollo de Android y nuevas funciones."),
         };
     }
@@ -45,6 +46,7 @@ public partial class PlusVista : UserControl
     {
         _c.Config.Licencia = "";
         _c.Plus.Quitar();
+        if (_c.Perfil.EsPlus && _c.Perfiles.FirstOrDefault(p => !p.EsPlus) is { } libre) _c.Perfil = libre;
         Clave.Text = "";
         _c.Guardar();
         _c.Anotar("Clave de Plus quitada de esta PC", "info");

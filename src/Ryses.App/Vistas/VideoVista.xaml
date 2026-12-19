@@ -29,8 +29,8 @@
                             <TextBlock Text="{Binding Latencia}" Foreground="{StaticResource Sobre.Oscuro}" FontSize="20" FontWeight="Bold" Margin="0,2,0,0"/>
                         </StackPanel>
                     </UniformGrid>
-                    <CheckBox Style="{StaticResource Interruptor}" Content="Mostrar FPS en la barra del juego" IsChecked="{Binding Perfil.MostrarFps}"
-                              Foreground="{StaticResource Sobre.Oscuro}" Margin="0,14,0,0"/>
+                    <TextBlock Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="11" TextWrapping="Wrap" Margin="0,14,0,0"
+                               Text="En el juego, FPS y ms se ven siempre: abajo en la barra lateral y, en pantalla completa, arriba a la izquierda."/>
                 </StackPanel>
             </Border>
 
