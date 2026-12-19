@@ -132,3 +132,10 @@ Toda entrada nueva se añade al final de esta tabla.
 | Tipo | Cambio | Archivo |
 |---|---|---|
 | `fix` | El tema elegido ahora llega a todos los botones, buscador, selectores, campos, menú y títulos (los estilos se cargan después de aplicar los colores) | `App.xaml(.cs)`, `Tema/Controles.xaml`, `Servicios/Tema.cs` |
+
+## 2026-12-19 · V 0.1.2 (PR #2)
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `fix` | Letras según el fondo: blancas en oscuro, negras en claro (ventana, iconos sin color, cursor de texto, tarjeta del editor de controles) | `Servicios/Tema.cs`, `Tema/Icono.cs`, `MainWindow.xaml`, `Ventanas/EditorMapeo.cs` |
+| `feat` | Texto sobre componentes oscuros y sobre el color de acento elegido por contraste (si eliges un acento o un «negro» claro, el texto pasa a oscuro) | `Tema/Tokens.xaml`, vistas |

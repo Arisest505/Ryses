@@ -34,8 +34,8 @@
             </Border>
             <Border Style="{StaticResource Tarjeta.Oscura}" Tag="tarjeta">
                 <StackPanel>
-                    <TextBlock Text="Comando completo" Foreground="White" FontSize="15" FontWeight="SemiBold"/>
-                    <TextBlock Foreground="#B3FFFFFF" FontSize="11" Margin="0,3,0,12" Text="Lo que Ryses ejecuta para mostrar la imagen del iPhone."/>
+                    <TextBlock Text="Comando completo" Foreground="{StaticResource Sobre.Oscuro}" FontSize="15" FontWeight="SemiBold"/>
+                    <TextBlock Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="11" Margin="0,3,0,12" Text="Lo que Ryses ejecuta para mostrar la imagen del iPhone."/>
                     <Border Background="#1AFFFFFF" CornerRadius="12" Padding="12">
                         <TextBox Text="{Binding ComandoIphone, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" Background="Transparent" BorderThickness="0"
                                  Foreground="{StaticResource OroClaro}" FontFamily="Cascadia Mono, Consolas" FontSize="11"/>

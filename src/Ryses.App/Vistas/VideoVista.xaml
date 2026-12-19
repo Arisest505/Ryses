@@ -13,9 +13,9 @@
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                         <local:Icono Datos="{StaticResource I.Apple}" Trazo="{StaticResource OroClaro}" Tamano="18" Margin="0,0,10,0"/>
-                        <TextBlock Text="Modo de video del iPhone" Foreground="White" FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock Text="Modo de video del iPhone" Foreground="{StaticResource Sobre.Oscuro}" FontSize="15" FontWeight="SemiBold"/>
                     </StackPanel>
-                    <TextBlock Foreground="#B3FFFFFF" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,14"
+                    <TextBlock Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,14"
                                Text="New: iOS 27 o más nuevo, el más estable. Legacy: iOS 17 a 26 por cable. Si Legacy falla 2 veces en 90 s, Ryses cambia solo a New."/>
                     <Border Background="#1AFFFFFF" CornerRadius="{StaticResource R.Pildora}" Padding="4" HorizontalAlignment="Left">
                         <StackPanel Orientation="Horizontal">

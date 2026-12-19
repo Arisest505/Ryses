@@ -13,8 +13,8 @@
                     <StackPanel Orientation="Horizontal">
                         <Image x:Name="Zorro" Width="54" Height="54" Margin="0,0,14,0"/>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Version}" Foreground="White" FontSize="20" FontWeight="Bold"/>
-                            <TextBlock Text="Muestra y controla tu teléfono desde la PC" Foreground="#B3FFFFFF" FontSize="12"/>
+                            <TextBlock Text="{Binding Version}" Foreground="{StaticResource Sobre.Oscuro}" FontSize="20" FontWeight="Bold"/>
+                            <TextBlock Text="Muestra y controla tu teléfono desde la PC" Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="12"/>
                         </StackPanel>
                     </StackPanel>
                     <TextBlock Foreground="{StaticResource OroClaro}" FontSize="11" Margin="0,16,0,0" Text="Ryses · @Arisest505 · software libre GPL-3.0"/>

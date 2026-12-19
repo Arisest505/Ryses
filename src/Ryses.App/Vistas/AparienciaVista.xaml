@@ -15,7 +15,7 @@
                                 <Ellipse x:Name="Anillo" Stroke="{StaticResource Tinta}" StrokeThickness="2" Opacity="0"/>
                                 <Ellipse x:Name="Hover" Stroke="{StaticResource Borde.Claro}" StrokeThickness="1"/>
                                 <Ellipse Margin="5" Fill="{TemplateBinding Background}" Stroke="{StaticResource Tinte.26}" StrokeThickness="1"/>
-                                <Path x:Name="Ok" Data="{StaticResource I.Check}" Stroke="White" StrokeThickness="2.2" Width="14" Height="14" Stretch="Uniform" Opacity="0"
+                                <Path x:Name="Ok" Data="{StaticResource I.Check}" Stroke="{TemplateBinding Foreground}" StrokeThickness="2.2" Width="14" Height="14" Stretch="Uniform" Opacity="0"
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
                                 <Grid.RenderTransform><ScaleTransform x:Name="Esc"/></Grid.RenderTransform>
                             </Grid>
@@ -96,8 +96,8 @@
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Listo para aplicar" Foreground="White" FontSize="15" FontWeight="SemiBold"/>
-                        <TextBlock Foreground="#B3FFFFFF" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" Text="Ryses se cierra y se abre solo en un segundo con los colores nuevos."/>
+                        <TextBlock Text="Listo para aplicar" Foreground="{StaticResource Sobre.Oscuro}" FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" Text="Ryses se cierra y se abre solo en un segundo con los colores nuevos."/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
                         <Button Style="{StaticResource Boton.Sec}" Content="Deshacer" Margin="0,0,8,0" Click="Deshacer_Click"/>

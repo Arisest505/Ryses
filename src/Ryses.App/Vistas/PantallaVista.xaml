@@ -73,8 +73,8 @@
             <Border x:Name="Confirmar" Style="{StaticResource Tarjeta.Oscura}" Visibility="Collapsed">
                 <Grid>
                     <StackPanel>
-                        <TextBlock Text="¿Se ve bien la pantalla?" Foreground="White" FontWeight="SemiBold" FontSize="14"/>
-                        <TextBlock x:Name="Cuenta" Foreground="#B3FFFFFF" FontSize="11" Margin="0,3,0,0"/>
+                        <TextBlock Text="¿Se ve bien la pantalla?" Foreground="{StaticResource Sobre.Oscuro}" FontWeight="SemiBold" FontSize="14"/>
+                        <TextBlock x:Name="Cuenta" Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="11" Margin="0,3,0,0"/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button Style="{StaticResource Boton.Oro}" Content="Conservar" Click="Conservar_Click"/>

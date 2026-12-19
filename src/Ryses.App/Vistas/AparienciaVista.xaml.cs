@@ -42,6 +42,7 @@ public partial class AparienciaVista : UserControl
             Content = nombre,
             Tag = hex,
             Background = new SolidColorBrush(Tema.Hex(hex)),
+            Foreground = new SolidColorBrush(Tema.Contraste(Tema.Hex(hex), Color.FromRgb(0x0D, 0x0D, 0x0F))),
             ToolTip = hex,
         };
         rb.Checked += (_, _) =>
@@ -107,7 +108,7 @@ public partial class AparienciaVista : UserControl
         _cargando = false;
 
         Brush B(Color c) => new SolidColorBrush(c);
-        var texto = modoOscuro ? Color.FromRgb(0xF4, 0xF4, 0xF6) : oscuro;
+        var texto = modoOscuro ? Color.FromRgb(0xF4, 0xF4, 0xF6) : (Tema.Luz(oscuro) < 0.2 ? oscuro : Color.FromRgb(0x1A, 0x1A, 0x1F));
         PrevFondo.Background = B(modoOscuro ? Color.FromArgb(0xE6, 0x1C, 0x1C, 0x21) : Color.FromArgb(0xE6, 0xF6, 0xF6, 0xF8));
         PrevFondo.BorderBrush = B(Tema.ConAlfa(acento, 0x59));
         PrevCirculo.Background = B(oscuro);
@@ -121,7 +122,7 @@ public partial class AparienciaVista : UserControl
         PrevBoton.Background = B(oscuro);
         PrevBoton.BorderBrush = B(acento);
         PrevBoton.BorderThickness = new Thickness(1);
-        PrevBotonTexto.Foreground = B(Tema.Aclarar(acento, 0.35));
+        PrevBotonTexto.Foreground = B(Tema.Contraste(oscuro, Color.FromRgb(0x0D, 0x0D, 0x0F)) == Colors.White ? Tema.Aclarar(acento, 0.35) : acento);
 
         var cambio = cfg.Apariencia != _apOriginal
                      || !string.Equals(Tema.AHex(acento), _acentoOriginal, StringComparison.OrdinalIgnoreCase)
