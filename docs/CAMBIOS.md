@@ -217,4 +217,5 @@ Toda entrada nueva se añade al final de esta tabla.
 | `feat` | Gratis: sesiones de 60 minutos con aviso a los 55 y marca «RYSES» en una esquina de la imagen | `Servicios/SesionJuego.cs`, `Ventanas/CapaMapeo.cs` |
 | `feat` | Plus: suavizado de cámara a medida; gratis usa el básico fijo | `Servicios/MotorMapeo.cs`, `Ventanas/EditorMapeo.cs` |
 | `change` | Información y Video sin nombres de tecnologías, rutas ni comando del motor; licencia en una línea; avisos del registro con términos genéricos | `Vistas/InfoVista.xaml`, `Vistas/VideoVista.xaml`, `Controlador.cs` |
+| `feat` | Claves de Plus ligadas a la PC: Ryses Plus muestra el «Código de esta PC» (RYS-XXXX-…, sale del identificador de Windows resumido con SHA-256) y una clave con otro código no se activa | `Servicios/Suscripcion.cs`, `Vistas/PlusVista.xaml/.cs` |
 | `release` | Paso a **V 0.1.9** | `Ryses.App.csproj`, `versiones.json` |
