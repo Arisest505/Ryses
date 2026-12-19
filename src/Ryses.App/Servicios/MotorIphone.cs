@@ -37,6 +37,8 @@ public sealed class MotorIphone
     public event Action<EventoMotor>? Evento;
     public event Action<string>? Aviso;
     public event Action<double>? Latencia;
+    /// <summary>Cuadros por segundo que el iPhone mandó de verdad (antes de decodificar) y paquetes perdidos en ese segundo.</summary>
+    public event Action<int, int>? FpsIphone;
     /// <summary>Se rindió tras varios intentos seguidos: Ryses queda en pausa hasta que el usuario reanude.</summary>
     public event Action? Agotado;
     private const int MaxIntentos = 6;
@@ -156,6 +158,10 @@ public sealed class MotorIphone
             case "pong":
                 if (double.TryParse(ev["t"], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var t0))
                     Latencia?.Invoke(_reloj.Elapsed.TotalMilliseconds - t0);
+                break;
+            case "fps_iphone":
+                if (int.TryParse(ev["fps"], out var fps))
+                    FpsIphone?.Invoke(fps, int.TryParse(ev["perdidos"], out var perdidos) ? perdidos : 0);
                 break;
             case "desconectado":
             case "error":

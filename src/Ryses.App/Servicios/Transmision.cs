@@ -20,7 +20,8 @@ public sealed partial class Transmision
     public int Puerto { get; private set; }
 
     public event Action<string>? Salida;
-    public event Action<int>? Fps;
+    /// <summary>Cuadros mostrados por segundo en la PC y cuadros que llegaron pero se saltaron (la PC no alcanzó a dibujarlos).</summary>
+    public event Action<int, int>? Fps;
     public event Action<IntPtr>? VentanaLista;
     public event Action? Cerrada;
 
@@ -107,7 +108,7 @@ public sealed partial class Transmision
     {
         if (string.IsNullOrWhiteSpace(l)) return;
         var m = RxFps().Match(l);
-        if (m.Success) { Fps?.Invoke(int.Parse(m.Groups[1].Value)); return; }
+        if (m.Success) { Fps?.Invoke(int.Parse(m.Groups[1].Value), m.Groups[2].Success ? int.Parse(m.Groups[2].Value) : 0); return; }
         Salida?.Invoke(l.Trim());
     }
 
@@ -130,6 +131,6 @@ public sealed partial class Transmision
         Cerrada?.Invoke();
     }
 
-    [GeneratedRegex(@"(\d+)\s*fps", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"(\d+)\s*fps(?:\s*\(\+(\d+)\s*frames? skipped\))?", RegexOptions.IgnoreCase)]
     private static partial Regex RxFps();
 }

@@ -139,3 +139,11 @@ Toda entrada nueva se añade al final de esta tabla.
 |---|---|---|
 | `fix` | Letras según el fondo: blancas en oscuro, negras en claro (ventana, iconos sin color, cursor de texto, tarjeta del editor de controles) | `Servicios/Tema.cs`, `Tema/Icono.cs`, `MainWindow.xaml`, `Ventanas/EditorMapeo.cs` |
 | `feat` | Texto sobre componentes oscuros y sobre el color de acento elegido por contraste (si eliges un acento o un «negro» claro, el texto pasa a oscuro) | `Tema/Tokens.xaml`, vistas |
+
+## 2026-12-19 · V 0.1.3
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `feat` | El puente cuenta los cuadros que el iPhone manda de verdad (antes de decodificar) y los avisa cada segundo (`fps_iphone`, con paquetes perdidos) | `engine/puente_iphone.py`, `engine/video_iphone.py` |
+| `feat` | La barra del juego muestra «PC X · iPhone Y fps»; el detalle (al pasar el ratón) dice cuadros saltados por la PC y paquetes perdidos | `Ventanas/BarraJuego.xaml.cs`, `Servicios/MotorIphone.cs`, `Servicios/Transmision.cs`, `Controlador.cs` |
+| `release` | Paso a **V 0.1.3** | `Ryses.App.csproj`, `Vistas/InfoVista.xaml` |
