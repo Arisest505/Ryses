@@ -23,6 +23,10 @@ public class Config : Observable
     private int _opacidadFondo = 30;
     private bool _barraExpandida;
     private string _ventanaVideoH = "";
+    private string _apariencia = "oscuro";
+    private string _colorAcento = Tema.AcentoPredeterminado;
+    private string _colorOscuro = Tema.OscuroPredeterminado;
+    private bool _notificaciones = true;
     private string _ventanaVideoV = "";
 
     public string Plataforma { get => _plataforma; set => Set(ref _plataforma, value); }
@@ -50,6 +54,14 @@ public class Config : Observable
     public int OpacidadFondo { get => _opacidadFondo; set => Set(ref _opacidadFondo, Math.Clamp(value, 0, 100)); }
     /// <summary>Barra lateral de la transmisión: expandida (iconos + nombres) o compacta (solo iconos).</summary>
     public bool BarraExpandida { get => _barraExpandida; set => Set(ref _barraExpandida, value); }
+    /// <summary>Fondo de la app: "oscuro" (cristal oscuro tipo iPhone) o "claro" (cristal blanco).</summary>
+    public string Apariencia { get => _apariencia; set => Set(ref _apariencia, value == "claro" ? "claro" : "oscuro"); }
+    /// <summary>Color de los bordes, la selección y los iconos (antes dorado; ahora rojo por defecto).</summary>
+    public string ColorAcento { get => _colorAcento; set => Set(ref _colorAcento, Tema.EsHex(value) ? value.Trim() : Tema.AcentoPredeterminado); }
+    /// <summary>Color de los componentes oscuros: cuadritos de iconos, tarjeta del iPhone, barra del video.</summary>
+    public string ColorOscuro { get => _colorOscuro; set => Set(ref _colorOscuro, Tema.EsHex(value) ? value.Trim() : Tema.OscuroPredeterminado); }
+    /// <summary>Avisos flotantes (toast) en la ventana principal.</summary>
+    public bool Notificaciones { get => _notificaciones; set => Set(ref _notificaciones, value); }
     /// <summary>Dónde quedó la imagen del iPhone (horizontal / vertical): "x,y,ancho,alto,llena" en píxeles.</summary>
     public string VentanaVideoH { get => _ventanaVideoH; set => Set(ref _ventanaVideoH, value ?? ""); }
     public string VentanaVideoV { get => _ventanaVideoV; set => Set(ref _ventanaVideoV, value ?? ""); }

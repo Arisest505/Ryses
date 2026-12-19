@@ -113,3 +113,15 @@ Toda entrada nueva se añade al final de esta tabla.
 | 02:00 | `feat` | 9 secciones: Inicio, Video y audio, Pantalla, Conexión, Controles, Mapeador, Perfiles, Opciones extras, Información | `src/Ryses.App/Vistas/*` |
 | 02:00 | `feat` | Android con scrcpy/adb (perfiles, Wi-Fi, resolución, DPI, cursor) | `src/Ryses.App/Servicios/Android.cs`, `Modelo/Almacen.cs` |
 | 02:00 | `fix` | Motor iPhone con backoff 1→30 s real, circuit breaker, latencia medida por ping y cierre sin bloquear la ventana | `src/Ryses.App/Servicios/MotorIphone.cs` |
+
+## 2026-12-19 · V 0.0.16 (PR #2)
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `feat` | Icono oficial nuevo (alas en V, rojo sobre negro) en la app, la ventana del video, el menú y scrcpy | `assets/img/`, `bin/scrcpy/iconos/` |
+| `feat` | Módulo **Apariencia**: fondo Oscuro (cristal oscuro tipo iPhone) o Claro, color de bordes/acentos, color de los negros, blur y opacidad, vista previa y «Aplicar y reiniciar» | `Vistas/AparienciaVista.*`, `Servicios/Tema.cs` |
+| `style` | Colores de la app salen del tema: por defecto oscuro con bordes rojos | `Tema/Tokens.xaml`, `Tema/Controles.xaml`, ventanas |
+| `refactor` | Se quita la sección Controles (los atajos pasan al Mapeador) | `MainWindow.*` |
+| `feat` | Mapeador: sin vista previa; tarjetas «¿Qué hace cada control?» y atajos | `Vistas/MapeadorVista.*` |
+| `feat` | Perfiles: nuevo diseño, (i) por perfil con cuándo usarlo y tarjeta «¿Qué es un perfil?» | `Vistas/PerfilesVista.xaml`, `Modelo/Perfil.cs` |
+| `feat` | Opciones extras: notificaciones (activar/desactivar avisos), comportamiento y diagnóstico | `Vistas/ExtrasVista.xaml` |

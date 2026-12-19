@@ -156,8 +156,8 @@ public partial class BarraJuego : Window
 
         string estado; string recurso; Color brillo;
         if (!conectado) { estado = "Control sin conexión"; recurso = "Error"; brillo = Color.FromRgb(0xC0, 0x39, 0x2B); }
-        else if (_fpsBajos >= 3) { estado = "Imagen lenta"; recurso = "Oro"; brillo = Color.FromRgb(0xC8, 0xA2, 0x4B); }
-        else if (_latAltas >= 3) { estado = "Control con retraso"; recurso = "Oro"; brillo = Color.FromRgb(0xC8, 0xA2, 0x4B); }
+        else if (_fpsBajos >= 3) { estado = "Imagen lenta"; recurso = "Oro"; brillo = Tema.Acento; }
+        else if (_latAltas >= 3) { estado = "Control con retraso"; recurso = "Oro"; brillo = Tema.Acento; }
         else { estado = "Todo fluido"; recurso = "Ok"; brillo = Color.FromRgb(0x2E, 0x9E, 0x6B); }
         TxEstado.Text = estado;
         Led.Fill = (Brush)FindResource(recurso);

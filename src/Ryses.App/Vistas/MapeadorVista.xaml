@@ -48,18 +48,139 @@
                 </HeaderedContentControl>
             </StackPanel>
         </Border>
-        <Border Grid.Column="1" Style="{StaticResource Tarjeta.Oscura}" Tag="tarjeta" VerticalAlignment="Top">
-            <StackPanel>
-                <TextBlock Text="Vista previa del mapeo" Foreground="White" FontSize="15" FontWeight="SemiBold"/>
-                <TextBlock x:Name="Info" Foreground="#B3FFFFFF" FontSize="11" Margin="0,4,0,14" TextWrapping="Wrap" Text="Selecciona un perfil para ver dónde caen sus controles."/>
-                <Border CornerRadius="16" Background="#14FFFFFF" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1">
-                    <Viewbox Stretch="Uniform">
-                        <Canvas x:Name="Previa" Width="433" Height="200"/>
-                    </Viewbox>
-                </Border>
-                <TextBlock Foreground="#80FFFFFF" FontSize="10.5" Margin="0,12,0,0" TextWrapping="Wrap"
-                           Text="En la ventana de juego pulsa F1 (o el botón del teclado en la barra dorada) para usar este mapeo."/>
-            </StackPanel>
-        </Border>
+        <StackPanel Grid.Column="1">
+            <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
+                <StackPanel>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="¿Qué hace cada control?" local:Ui.Ico="{StaticResource I.Info}" local:Ui.Desc="Los tipos de control que puedes poner sobre la imagen con el lápiz"/>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Width="36" Height="36" CornerRadius="18" Background="{StaticResource Negro}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" VerticalAlignment="Top" Margin="0,0,12,0">
+                            <Path Data="{StaticResource I.Toque}" Stroke="{StaticResource Oro}" StrokeThickness="1.7" Stretch="Uniform" Width="17" Height="17" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Border>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Toque" Style="{StaticResource Txt}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Un toque en ese punto al pulsar la tecla. Para saltar, agacharse, recargar o abrir la mochila." Style="{StaticResource Txt.Sub}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Width="36" Height="36" CornerRadius="18" Background="{StaticResource Negro}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" VerticalAlignment="Top" Margin="0,0,12,0">
+                            <Path Data="{StaticResource I.ToqueRep}" Stroke="{StaticResource Oro}" StrokeThickness="1.7" Stretch="Uniform" Width="17" Height="17" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Border>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Toque repetido" Style="{StaticResource Txt}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Toca muchas veces seguidas mientras mantienes la tecla. Útil para recoger objetos o disparar en ráfaga." Style="{StaticResource Txt.Sub}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Width="36" Height="36" CornerRadius="18" Background="{StaticResource Negro}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" VerticalAlignment="Top" Margin="0,0,12,0">
+                            <Path Data="{StaticResource I.Mantener}" Stroke="{StaticResource Oro}" StrokeThickness="1.7" Stretch="Uniform" Width="17" Height="17" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Border>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Mantener" Style="{StaticResource Txt}" FontWeight="SemiBold"/>
+                            <TextBlock Text="El dedo se queda apoyado mientras sostienes la tecla. Para correr, apuntar con mira o cargar una habilidad." Style="{StaticResource Txt.Sub}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Width="36" Height="36" CornerRadius="18" Background="{StaticResource Negro}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" VerticalAlignment="Top" Margin="0,0,12,0">
+                            <Path Data="{StaticResource I.Dpad}" Stroke="{StaticResource Oro}" StrokeThickness="1.7" Stretch="Uniform" Width="17" Height="17" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Border>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Joystick (WASD)" Style="{StaticResource Txt}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Mueve al personaje: el dedo se desliza desde el centro del joystick hacia donde pulses. Shift o Ctrl lo hacen caminar." Style="{StaticResource Txt.Sub}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Width="36" Height="36" CornerRadius="18" Background="{StaticResource Negro}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" VerticalAlignment="Top" Margin="0,0,12,0">
+                            <Path Data="{StaticResource I.Mira}" Stroke="{StaticResource Oro}" StrokeThickness="1.7" Stretch="Uniform" Width="17" Height="17" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Border>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Apuntar y disparar" Style="{StaticResource Txt}" FontWeight="SemiBold"/>
+                            <TextBlock Text="El clic izquierdo dispara y el mouse mueve la mira. La sensibilidad se cambia con RePág y AvPág." Style="{StaticResource Txt.Sub}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Width="36" Height="36" CornerRadius="18" Background="{StaticResource Negro}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" VerticalAlignment="Top" Margin="0,0,12,0">
+                            <Path Data="{StaticResource I.Ojo}" Stroke="{StaticResource Oro}" StrokeThickness="1.7" Stretch="Uniform" Width="17" Height="17" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Border>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Vista libre" Style="{StaticResource Txt}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Mientras mantienes la tecla miras alrededor sin cambiar hacia dónde corre el personaje." Style="{StaticResource Txt.Sub}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Width="36" Height="36" CornerRadius="18" Background="{StaticResource Negro}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" VerticalAlignment="Top" Margin="0,0,12,0">
+                            <Path Data="{StaticResource I.Deslizar}" Stroke="{StaticResource Oro}" StrokeThickness="1.7" Stretch="Uniform" Width="17" Height="17" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Border>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Deslizar" Style="{StaticResource Txt}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Hace un gesto de deslizar entre dos puntos. Para gestos como arrastrar o lanzar objetos." Style="{StaticResource Txt.Sub}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Width="36" Height="36" CornerRadius="18" Background="{StaticResource Negro}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" VerticalAlignment="Top" Margin="0,0,12,0">
+                            <Path Data="{StaticResource I.Mando}" Stroke="{StaticResource Oro}" StrokeThickness="1.7" Stretch="Uniform" Width="17" Height="17" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Border>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Cámara (mouse)" Style="{StaticResource Txt}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Con el mapeador activo el mouse gira la cámara deslizando un dedo por la pantalla, como en el móvil." Style="{StaticResource Txt.Sub}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
+                <StackPanel>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Atajos en la ventana de juego" local:Ui.Ico="{StaticResource I.Teclado}" local:Ui.Desc="Funcionan mientras la imagen del iPhone está abierta"/>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="112"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Background="{StaticResource Negro}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" CornerRadius="8" Padding="10,4" HorizontalAlignment="Left">
+                            <TextBlock Text="F1" Foreground="{StaticResource OroClaro}" FontSize="11" FontWeight="SemiBold"/>
+                        </Border>
+                        <TextBlock Grid.Column="1" Text="Activa o desactiva el mapeador y la cámara" Style="{StaticResource Txt}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    </Grid>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="112"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Background="{StaticResource Negro}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" CornerRadius="8" Padding="10,4" HorizontalAlignment="Left">
+                            <TextBlock Text="Esc" Foreground="{StaticResource OroClaro}" FontSize="11" FontWeight="SemiBold"/>
+                        </Border>
+                        <TextBlock Grid.Column="1" Text="Sale del mapeador y suelta el mouse" Style="{StaticResource Txt}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    </Grid>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="112"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Background="{StaticResource Negro}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" CornerRadius="8" Padding="10,4" HorizontalAlignment="Left">
+                            <TextBlock Text="Alt" Foreground="{StaticResource OroClaro}" FontSize="11" FontWeight="SemiBold"/>
+                        </Border>
+                        <TextBlock Grid.Column="1" Text="Mouse libre mientras la mantienes" Style="{StaticResource Txt}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    </Grid>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="112"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Background="{StaticResource Negro}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" CornerRadius="8" Padding="10,4" HorizontalAlignment="Left">
+                            <TextBlock Text="RePág / AvPág" Foreground="{StaticResource OroClaro}" FontSize="11" FontWeight="SemiBold"/>
+                        </Border>
+                        <TextBlock Grid.Column="1" Text="Sube o baja la sensibilidad de la cámara" Style="{StaticResource Txt}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    </Grid>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="112"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Background="{StaticResource Negro}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" CornerRadius="8" Padding="10,4" HorizontalAlignment="Left">
+                            <TextBlock Text="Alt + F" Foreground="{StaticResource OroClaro}" FontSize="11" FontWeight="SemiBold"/>
+                        </Border>
+                        <TextBlock Grid.Column="1" Text="Pantalla completa" Style="{StaticResource Txt}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    </Grid>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="112"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Background="{StaticResource Negro}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" CornerRadius="8" Padding="10,4" HorizontalAlignment="Left">
+                            <TextBlock Text="Clic" Foreground="{StaticResource OroClaro}" FontSize="11" FontWeight="SemiBold"/>
+                        </Border>
+                        <TextBlock Grid.Column="1" Text="Sin mapeador, toca la pantalla del iPhone" Style="{StaticResource Txt}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
     </Grid>
 </UserControl>

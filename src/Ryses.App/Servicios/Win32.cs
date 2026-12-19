@@ -132,9 +132,9 @@ public static class Win32
         try
         {
             int oscuro = 1; DwmSetWindowAttribute(hwnd, 20, ref oscuro, 4);              // modo oscuro
-            int barra = 0x000F0D0D; DwmSetWindowAttribute(hwnd, 35, ref barra, 4);       // barra negra
-            int texto = 0x0078C9E7; DwmSetWindowAttribute(hwnd, 36, ref texto, 4);       // título dorado claro
-            int borde = 0x004BA2C8; DwmSetWindowAttribute(hwnd, 34, ref borde, 4);       // borde dorado
+            int barra = Tema.Bgr(Tema.Oscuro); DwmSetWindowAttribute(hwnd, 35, ref barra, 4);   // barra con el negro del tema
+            int texto = Tema.Bgr(Tema.AcentoClaro); DwmSetWindowAttribute(hwnd, 36, ref texto, 4);   // título con el color del tema
+            int borde = Tema.Bgr(Tema.Acento); DwmSetWindowAttribute(hwnd, 34, ref borde, 4);   // borde con el color del tema
             int esquinas = 1; DwmSetWindowAttribute(hwnd, 33, ref esquinas, 4);   // rectas: la barra lateral se une sin hueco
         }
         catch { }

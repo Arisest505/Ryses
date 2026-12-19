@@ -99,4 +99,18 @@ public class Perfil : Observable
     public string Resumen =>
         $"{(Video ? (Fps > 0 ? Fps + " fps" : "fps auto") : "sin video")} · " +
         $"{(Bitrate > 0 ? Bitrate + " Mb" : "bitrate auto")} · {(string.IsNullOrEmpty(VideoCodec) ? "h264" : VideoCodec)}";
+
+    /// <summary>Explica en palabras simples cuándo conviene usar este perfil.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string Uso => Nombre switch
+    {
+        "Predeterminado" => "El punto de partida. Úsalo si no sabes cuál elegir: Ryses decide los valores según tu iPhone y tu PC.",
+        "Gama Baja" => "Para PC o iPhone antiguos, o si la imagen se traba. Baja la calidad a 720p y 60 fps para que todo vaya fluido.",
+        "Gama Media" => "Equilibrio entre calidad y fluidez. Bueno para la mayoría de PC y para jugar por cable o buen Wi-Fi.",
+        "Gama Alta" => "Para PC potentes y iPhone recientes. 120 fps y más nitidez: ideal para juegos competitivos.",
+        "Modo Ligero" => "Para ahorrar recursos o red lenta: 30 fps, sin sonido. Útil para usar apps, chatear o dejar el iPhone en pantalla.",
+        "Máxima Calidad" => "La mejor imagen y sonido posibles. Pide una PC fuerte y buena conexión; úsalo para grabar o ver videos.",
+        _ when Oficial => "Perfil oficial de Ryses.",
+        _ => "Perfil creado por ti. Guarda tus propios ajustes de imagen, sonido y controles para volver a ellos cuando quieras.",
+    };
 }

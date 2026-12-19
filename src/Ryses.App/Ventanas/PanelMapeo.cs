@@ -58,7 +58,7 @@ public sealed class PanelMapeo : Window
         var titulos = new StackPanel { Margin = new Thickness(42, 0, 0, 0) };
         var logoRyses = new Image
         {
-            Source = new BitmapImage(new Uri(Rutas.Img("zorro-ryes.png"))),
+            Source = new BitmapImage(new Uri(Rutas.Img("ryses-icono-512.png"))),
             Width = 34, Height = 34, Margin = new Thickness(0, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Top,
             HorizontalAlignment = HorizontalAlignment.Left,
@@ -143,7 +143,7 @@ public sealed class PanelMapeo : Window
         // ---- Visibilidad
         var vis = new Grid { Margin = new Thickness(0, 16, 0, 0) };
         vis.Children.Add(Etiqueta("VISIBILIDAD DE LAS TECLAS", 0));
-        var pct = new TextBlock { FontWeight = FontWeights.Bold, FontSize = 12, Foreground = R<Brush>("Negro"), HorizontalAlignment = HorizontalAlignment.Right };
+        var pct = new TextBlock { FontWeight = FontWeights.Bold, FontSize = 12, Foreground = R<Brush>("Tinta"), HorizontalAlignment = HorizontalAlignment.Right };
         pct.SetBinding(TextBlock.TextProperty, new Binding("Config.OpacidadMarcas") { StringFormat = "{0} %" });
         vis.Children.Add(pct);
         pila.Children.Add(vis);
@@ -170,7 +170,8 @@ public sealed class PanelMapeo : Window
 
         Content = new Border
         {
-            Background = new SolidColorBrush(Color.FromArgb(0xF5, 0xF6, 0xF6, 0xF8)),
+            // Sigue al tema: cristal oscuro (texto claro) o claro (texto oscuro)
+            Background = new SolidColorBrush(Tema.FondoOscuro ? Color.FromArgb(0xF5, 0x16, 0x16, 0x1B) : Color.FromArgb(0xF5, 0xF6, 0xF6, 0xF8)),
             BorderBrush = R<Brush>("Oro"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(18),

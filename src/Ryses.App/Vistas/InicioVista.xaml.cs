@@ -164,7 +164,7 @@ public partial class InicioVista : UserControl
         FaseTexto.Text = fase;
         FaseLed.Fill = led;
         Titular.Text = titular;
-        Titular.Foreground = (Brush)FindResource(falla != null && _c.Fase == "conectando" ? "Error" : "Negro");
+        Titular.Foreground = (Brush)FindResource(falla != null && _c.Fase == "conectando" ? "Error" : "Tinta");
         Consejo.Text = consejo;
     }
 
