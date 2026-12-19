@@ -173,10 +173,12 @@ public partial class InicioVista : UserControl
     {
         var rot = (RotateTransform)Aro.RenderTransform;
         if (_c.Fase == "conectando")
-            rot.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, 360, TimeSpan.FromSeconds(2.4)) { RepeatBehavior = RepeatBehavior.Forever });
+            rot.BeginAnimation(RotateTransform.AngleProperty, Lento(new DoubleAnimation(0, 360, TimeSpan.FromSeconds(2.4)) { RepeatBehavior = RepeatBehavior.Forever }));
         else
             rot.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(500)) { EasingFunction = new CubicEase() });
     }
+
+    private static DoubleAnimation Lento(DoubleAnimation a) { Timeline.SetDesiredFrameRate(a, 40); return a; }
 
     // ------------------------------------------------------------------ Acciones
 

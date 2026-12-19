@@ -264,7 +264,7 @@
                                         <Setter TargetName="Etq" Property="Foreground" Value="{StaticResource Oro}"/>
                                         <DataTrigger.EnterActions>
                                             <BeginStoryboard x:Name="Late">
-                                                <Storyboard RepeatBehavior="Forever">
+                                                <Storyboard RepeatBehavior="Forever" Timeline.DesiredFrameRate="30">
                                                     <DoubleAnimation Storyboard.TargetName="Pulso" Storyboard.TargetProperty="Opacity" From="0.9" To="0" Duration="0:0:1.2"/>
                                                     <DoubleAnimation Storyboard.TargetName="Pulso" Storyboard.TargetProperty="RenderTransform.ScaleX" From="1" To="1.5" Duration="0:0:1.2"/>
                                                     <DoubleAnimation Storyboard.TargetName="Pulso" Storyboard.TargetProperty="RenderTransform.ScaleY" From="1" To="1.5" Duration="0:0:1.2"/>

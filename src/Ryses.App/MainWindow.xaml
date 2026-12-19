@@ -20,8 +20,12 @@
     <Grid x:Name="Raiz">
         <!-- ===== Fondo: velo claro + manchas difuminadas (cacheadas, no se repintan) ===== -->
         <Border x:Name="Velo" Background="#8CF3F3F6"/>
-        <Grid x:Name="Manchas" IsHitTestVisible="False" ClipToBounds="True">
-            <Grid.CacheMode><BitmapCache RenderAtScale="0.5"/></Grid.CacheMode>
+        <!-- Las manchas se dibujan una sola vez como imagen (y otra vez solo si cambia el tamaño):
+             el blur de radio 80 ya no se recalcula en cada cuadro de una animación o del desplazamiento -->
+        <Grid x:Name="Manchas" IsHitTestVisible="False">
+            <Image x:Name="ManchasFoto" Stretch="Fill"/>
+            <Border x:Name="ManchasFuente">
+            <Grid ClipToBounds="True">
             <Grid.Effect><BlurEffect Radius="80" KernelType="Gaussian"/></Grid.Effect>
             <!-- Luces del fondo (como el fondo difuminado del iPhone): blanco arriba, oro y negro abajo -->
             <Ellipse Fill="{StaticResource Vidrio.FF}" Opacity="0.8" Width="760" Height="760" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-240,-320,0,0"/>
@@ -29,6 +33,8 @@
             <Ellipse Fill="{StaticResource Negro}" Opacity="0.22" Width="680" Height="680" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-200,0,0,-360"/>
             <Ellipse Fill="{StaticResource Oro}" Opacity="0.30" Width="620" Height="620" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-160,-260"/>
             <Ellipse Fill="{StaticResource OroClaro}" Opacity="0.18" Width="420" Height="420" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="200,0,0,0"/>
+            </Grid>
+            </Border>
         </Grid>
 
         <!-- Fondo con imagen (Ryses Plus): va encima del blur y de las manchas, sin efecto, así se ve nítida -->

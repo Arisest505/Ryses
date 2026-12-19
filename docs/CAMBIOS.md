@@ -196,3 +196,14 @@ Toda entrada nueva se añade al final de esta tabla.
 | `feat` | Plus: perfiles Gama Alta, Modo Ligero y Máxima Calidad; Gama Alta y Máxima Calidad ponen el motor de video en prioridad alta | `Modelo/Perfil.cs`, `Controlador.cs`, `Servicios/Transmision.cs`, `Vistas/PerfilesVista.xaml` |
 | `feat` | Actualizaciones: la versión más nueva es primero para Plus; el resto recibe la anterior | `Servicios/Actualizador.cs`, `Vistas/InfoVista.xaml/.cs` |
 | `release` | Paso a **V 0.1.7** | `Ryses.App.csproj`, `versiones.json` |
+
+## 2026-12-19 · V 0.1.8 · FPS bajo los ms y app más fluida
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `fix` | Los FPS se ven siempre bajo los ms en el cuadro del estado, también con la barra compacta | `Ventanas/BarraJuego.xaml/.cs` |
+| `fix` | La caja de FPS/ms de abajo medía lo mismo que la barra expandida y quedaba recortada en la compacta; ahora sigue el ancho visible | `Ventanas/BarraJuego.xaml/.cs` |
+| `perf` | Las manchas difuminadas del fondo se pintan una vez como imagen (y otra solo si cambia el tamaño); el blur de radio 80 ya no se recalcula en cada cuadro de la ventana por capas | `MainWindow.xaml/.cs` |
+| `perf` | Los módulos se crean en segundo plano cuando la app está libre, así abrir cada uno es inmediato | `MainWindow.xaml.cs` |
+| `perf` | Animaciones sin fin (pulso y aro de conexión) a 30–40 cuadros: se ven igual y la ventana trabaja menos | `MainWindow.xaml.cs`, `Vistas/InicioVista.xaml/.cs` |
+| `release` | Paso a **V 0.1.8** | `Ryses.App.csproj`, `versiones.json` |

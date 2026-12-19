@@ -236,19 +236,20 @@
             </Button>
 
             <!-- Estado de la conexión: led + latencia + FPS -->
-            <Grid DockPanel.Dock="Top" Height="44" Margin="8,2,8,4" ToolTip="Latencia del control y cuadros por segundo">
+            <Grid DockPanel.Dock="Top" Height="58" Margin="8,2,8,4" ToolTip="Latencia del control y cuadros por segundo">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="48"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Border Width="40" Height="38" HorizontalAlignment="Left" Margin="4,0,0,0" CornerRadius="8" Background="#0AFFFFFF" BorderBrush="{StaticResource Acento.26}" BorderThickness="1">
-                    <Grid>
-                        <Ellipse x:Name="Led" Width="7" Height="7" Fill="{StaticResource Ok}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,7,0,0">
+                <Border Width="40" Height="54" HorizontalAlignment="Left" Margin="4,0,0,0" CornerRadius="8" Background="#0AFFFFFF" BorderBrush="{StaticResource Acento.26}" BorderThickness="1">
+                    <StackPanel VerticalAlignment="Center">
+                        <Ellipse x:Name="Led" Width="7" Height="7" Fill="{StaticResource Ok}" HorizontalAlignment="Center" Margin="0,0,0,3">
                             <Ellipse.Effect><DropShadowEffect x:Name="LedBrillo" BlurRadius="8" ShadowDepth="0" Opacity="0.8" Color="#2E9E6B"/></Ellipse.Effect>
                         </Ellipse>
-                        <TextBlock x:Name="TxLatencia" Text="—" Foreground="{StaticResource OroClaro}" FontSize="10.5" FontWeight="SemiBold"
-                                   HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,5"/>
-                    </Grid>
+                        <TextBlock x:Name="TxLatencia" Text="—" Foreground="{StaticResource OroClaro}" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                        <!-- FPS siempre a la vista bajo los ms, también con la barra compacta -->
+                        <TextBlock x:Name="TxFpsMini" Text="—" Foreground="{StaticResource Sobre.Oscuro}" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                    </StackPanel>
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="6,0,0,0" Opacity="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}">
                     <TextBlock x:Name="TxEstado" Text="Control conectado" FontSize="11.5" Foreground="{StaticResource Sobre.Oscuro}"/>
@@ -268,15 +269,15 @@
             <Rectangle DockPanel.Dock="Top" Height="1" Fill="{StaticResource Acento.33}" Margin="14,2,14,0"/>
 
             <!-- FPS y ms siempre visibles abajo (también con la barra compacta) -->
-            <Border DockPanel.Dock="Bottom" Margin="8,4,8,10" Padding="0,8" CornerRadius="10" Background="{StaticResource Tinte.0D}"
+            <Border x:Name="CajaCifras" DockPanel.Dock="Bottom" Width="48" HorizontalAlignment="Left" Margin="8,4,8,10" Padding="0,8" CornerRadius="10" Background="{StaticResource Tinte.0D}"
                     BorderBrush="{StaticResource Acento.26}" BorderThickness="1" ToolTip="Cuadros por segundo de la imagen y retraso del control">
                 <UniformGrid x:Name="Cifras" Rows="2">
                     <StackPanel HorizontalAlignment="Center" Margin="0,0,0,6">
-                        <TextBlock x:Name="TxFpsGrande" Text="—" FontSize="20" FontWeight="Bold" Foreground="{StaticResource OroClaro}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="TxFpsGrande" Text="—" FontSize="17" FontWeight="Bold" Foreground="{StaticResource OroClaro}" HorizontalAlignment="Center"/>
                         <TextBlock Text="FPS" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource Sobre.Oscuro.99}" HorizontalAlignment="Center"/>
                     </StackPanel>
                     <StackPanel HorizontalAlignment="Center">
-                        <TextBlock x:Name="TxMsGrande" Text="—" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Sobre.Oscuro}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="TxMsGrande" Text="—" FontSize="17" FontWeight="Bold" Foreground="{StaticResource Sobre.Oscuro}" HorizontalAlignment="Center"/>
                         <TextBlock Text="MS" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource Sobre.Oscuro.99}" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </UniformGrid>
