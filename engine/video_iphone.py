@@ -391,6 +391,7 @@ class Receptor:
         self.plis = 0
         self.perdidas = 0
         self.paquetes = 0
+        self.cuadros = 0
         self.parametros: dict[int, bytes] = {}
 
     def _con_parametros(self, au: list[bytes]) -> list[bytes]:
@@ -465,6 +466,7 @@ class Receptor:
                 au.append(nal)
             if (datos[1] >> 7) & 1:
                 if au:
+                    self.cuadros += 1
                     self._guardar(au, int.from_bytes(datos[4:8], "big"), clave, corrupta)
                 if au and emisor is not None:
                     ts = int.from_bytes(datos[4:8], "big")

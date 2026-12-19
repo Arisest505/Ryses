@@ -103,9 +103,10 @@ public partial class BarraJuego : Window
         catch { return null; }
     }
 
-    public void Estado(string latencia, string fps, bool mapeo, bool marcas, bool encima, bool conectado, bool editando = false, int opacidad = 60, string? dispositivo = null)
+    public void Estado(string latencia, string fps, bool mapeo, bool marcas, bool encima, bool conectado, bool editando = false, int opacidad = 60, string? dispositivo = null, int fpsIphone = -1, int saltados = 0, int perdidos = 0)
     {
         TxLatencia.Text = latencia;
+        _fpsIphone = fpsIphone; _saltados = saltados; _perdidos = perdidos;
         Medir(latencia, fps, conectado);
         BtnMapeo.IsChecked = mapeo;
         BtnMarcas.IsChecked = marcas;
@@ -124,6 +125,7 @@ public partial class BarraJuego : Window
     private readonly List<int> _historial = new();   // un valor de FPS por muestra (~1 por segundo), último minuto
     private DateTime _ultimaMuestra;
     private int _fpsBajos, _latAltas;
+    private int _fpsIphone = -1, _saltados, _perdidos;
 
     private static int Numero(string? t)
     {
@@ -153,6 +155,13 @@ public partial class BarraJuego : Window
         var minimo = _historial.Count > 0 ? _historial.Min() : 0;
         var promedio = _historial.Count > 0 ? (int)Math.Round(_historial.Average()) : 0;
         TxFps.Text = f < 0 ? "" : _historial.Count > 3 ? $"{f} fps · prom {promedio} · mín {minimo}" : $"{f} fps";
+        if (f >= 0 && _fpsIphone >= 0) TxFps.Text = $"PC {f} · iPhone {_fpsIphone} fps" + (_historial.Count > 3 ? $" · mín {minimo}" : "");
+        TxFps.ToolTip = _fpsIphone < 0 ? null :
+            $"iPhone: {_fpsIphone} cuadros por segundo enviados (medido antes de decodificar)\n" +
+            $"PC: {Math.Max(f, 0)} cuadros por segundo dibujados en la ventana\n" +
+            (_saltados > 0 ? $"Saltados por la PC: {_saltados} (llegaron pero no dio tiempo a dibujarlos)\n" : "") +
+            (_perdidos > 0 ? $"Paquetes perdidos en el último segundo: {_perdidos}\n" : "") +
+            "El iPhone transmite como máximo 60 FPS aunque el juego vaya a 120.";
 
         string estado; string recurso; Color brillo;
         if (!conectado) { estado = "Control sin conexión"; recurso = "Error"; brillo = Color.FromRgb(0xC0, 0x39, 0x2B); }
