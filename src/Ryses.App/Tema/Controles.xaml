@@ -307,9 +307,9 @@
                 <ControlTemplate TargetType="RadioButton">
                     <Grid x:Name="Raiz" Background="Transparent">
                         <!-- Hover: velo blanco muy suave -->
-                        <Border x:Name="Hover" Background="#66FFFFFF" CornerRadius="14" Opacity="0"/>
+                        <Border x:Name="Hover" Background="{StaticResource Vidrio.66}" CornerRadius="14" Opacity="0"/>
                         <!-- Seleccionado: solo borde dorado, fondo transparente -->
-                        <Border x:Name="Marco" CornerRadius="14" BorderBrush="{StaticResource Oro}" BorderThickness="1.4" Background="#14C8A24B" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                        <Border x:Name="Marco" CornerRadius="14" BorderBrush="{StaticResource Oro}" BorderThickness="1.4" Background="{StaticResource Acento.14}" Opacity="0" RenderTransformOrigin="0.5,0.5">
                             <Border.RenderTransform><ScaleTransform ScaleX="0.96" ScaleY="0.96"/></Border.RenderTransform>
                         </Border>
                         <StackPanel x:Name="Fila" Orientation="Horizontal" Margin="8,0,0,0" VerticalAlignment="Center">
@@ -321,14 +321,14 @@
                                 </Border>
                                 <!-- Aro dorado: mismo color siempre -->
                                 <Ellipse x:Name="Aro" Width="28" Height="28" Stroke="{StaticResource Oro}" StrokeThickness="1.2">
-                                    <Ellipse.Fill><SolidColorBrush x:Name="AroColor" Color="#B3FFFFFF"/></Ellipse.Fill>
+                                    <Ellipse.Fill><SolidColorBrush x:Name="AroColor" Color="{StaticResource C.Vidrio}"/></Ellipse.Fill>
                                 </Ellipse>
                                 <local:Icono x:Name="IcTinta" Datos="{TemplateBinding local:Ui.Ico}" Trazo="{StaticResource Tinta}" Tamano="14"/>
                                 <local:Icono x:Name="IcOro" Datos="{TemplateBinding local:Ui.Ico}" Trazo="{StaticResource OroClaro}" Tamano="14" Opacity="0"/>
                             </Grid>
                             <TextBlock x:Name="Texto" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Margin="12,0,0,0" FontSize="14" VerticalAlignment="Center"
                                        Visibility="{DynamicResource Nav.Texto}">
-                                <TextBlock.Foreground><SolidColorBrush x:Name="TextoColor" Color="#5A5A63"/></TextBlock.Foreground>
+                                <TextBlock.Foreground><SolidColorBrush x:Name="TextoColor" Color="{StaticResource C.TextoSuave}"/></TextBlock.Foreground>
                             </TextBlock>
                         </StackPanel>
                     </Grid>
@@ -365,8 +365,8 @@
                                         <DoubleAnimation Storyboard.TargetName="IcOro" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Lenta}"/>
                                         <DoubleAnimation Storyboard.TargetName="IcTinta" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Lenta}"/>
                                         <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
-                                        <ColorAnimation Storyboard.TargetName="AroColor" Storyboard.TargetProperty="Color" To="#FF0D0D0F" Duration="{StaticResource D.Lenta}"/>
-                                        <ColorAnimation Storyboard.TargetName="TextoColor" Storyboard.TargetProperty="Color" To="#FF0D0D0F" Duration="{StaticResource D.Lenta}"/>
+                                        <ColorAnimation Storyboard.TargetName="AroColor" Storyboard.TargetProperty="Color" To="{StaticResource C.Negro}" Duration="{StaticResource D.Lenta}"/>
+                                        <ColorAnimation Storyboard.TargetName="TextoColor" Storyboard.TargetProperty="Color" To="{StaticResource C.Texto}" Duration="{StaticResource D.Lenta}"/>
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.EnterActions>
@@ -381,8 +381,8 @@
                                         <DoubleAnimation Storyboard.TargetName="Cuadro" Storyboard.TargetProperty="RenderTransform.ScaleY" To="0.6" Duration="{StaticResource D.Normal}"/>
                                         <DoubleAnimation Storyboard.TargetName="IcOro" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
                                         <DoubleAnimation Storyboard.TargetName="IcTinta" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Normal}"/>
-                                        <ColorAnimation Storyboard.TargetName="AroColor" Storyboard.TargetProperty="Color" To="#B3FFFFFF" Duration="{StaticResource D.Normal}"/>
-                                        <ColorAnimation Storyboard.TargetName="TextoColor" Storyboard.TargetProperty="Color" To="#5A5A63" Duration="{StaticResource D.Normal}"/>
+                                        <ColorAnimation Storyboard.TargetName="AroColor" Storyboard.TargetProperty="Color" To="{StaticResource C.Vidrio}" Duration="{StaticResource D.Normal}"/>
+                                        <ColorAnimation Storyboard.TargetName="TextoColor" Storyboard.TargetProperty="Color" To="{StaticResource C.TextoSuave}" Duration="{StaticResource D.Normal}"/>
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
@@ -412,10 +412,10 @@
                         <Border x:Name="Sel" CornerRadius="{StaticResource R.Pildora}" BorderBrush="{StaticResource Oro}" BorderThickness="1.4" Opacity="0"/>
                         <StackPanel Orientation="Horizontal" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center">
                             <local:Icono x:Name="Ic" Datos="{TemplateBinding local:Ui.Ico}" Tamano="15" Margin="0,0,7,0">
-                                <local:Icono.Trazo><SolidColorBrush x:Name="IcColor" Color="#4C4C55"/></local:Icono.Trazo>
+                                <local:Icono.Trazo><SolidColorBrush x:Name="IcColor" Color="{StaticResource C.TextoSuave}"/></local:Icono.Trazo>
                             </local:Icono>
                             <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" VerticalAlignment="Center">
-                                <TextBlock.Foreground><SolidColorBrush x:Name="Tx" Color="#4C4C55"/></TextBlock.Foreground>
+                                <TextBlock.Foreground><SolidColorBrush x:Name="Tx" Color="{StaticResource C.TextoSuave}"/></TextBlock.Foreground>
                             </TextBlock>
                         </StackPanel>
                     </Grid>
@@ -461,9 +461,9 @@
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <ColorAnimation Storyboard.TargetName="Fd" Storyboard.TargetProperty="Color" To="#1AC8A24B" Duration="{StaticResource D.Lenta}" EasingFunction="{StaticResource E.Suave}"/>
-                                        <ColorAnimation Storyboard.TargetName="Tx" Storyboard.TargetProperty="Color" To="#0D0D0F" Duration="{StaticResource D.Lenta}"/>
-                                        <ColorAnimation Storyboard.TargetName="IcColor" Storyboard.TargetProperty="Color" To="#C8A24B" Duration="{StaticResource D.Lenta}"/>
+                                        <ColorAnimation Storyboard.TargetName="Fd" Storyboard.TargetProperty="Color" To="{StaticResource C.Acento.1A}" Duration="{StaticResource D.Lenta}" EasingFunction="{StaticResource E.Suave}"/>
+                                        <ColorAnimation Storyboard.TargetName="Tx" Storyboard.TargetProperty="Color" To="{StaticResource C.Negro}" Duration="{StaticResource D.Lenta}"/>
+                                        <ColorAnimation Storyboard.TargetName="IcColor" Storyboard.TargetProperty="Color" To="{StaticResource C.Oro}" Duration="{StaticResource D.Lenta}"/>
                                         <DoubleAnimation Storyboard.TargetName="Sel" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Lenta}"/>
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -472,8 +472,8 @@
                                 <BeginStoryboard>
                                     <Storyboard>
                                         <ColorAnimation Storyboard.TargetName="Fd" Storyboard.TargetProperty="Color" To="#000D0D0F" Duration="{StaticResource D.Lenta}" EasingFunction="{StaticResource E.Suave}"/>
-                                        <ColorAnimation Storyboard.TargetName="Tx" Storyboard.TargetProperty="Color" To="#4C4C55" Duration="{StaticResource D.Lenta}"/>
-                                        <ColorAnimation Storyboard.TargetName="IcColor" Storyboard.TargetProperty="Color" To="#4C4C55" Duration="{StaticResource D.Lenta}"/>
+                                        <ColorAnimation Storyboard.TargetName="Tx" Storyboard.TargetProperty="Color" To="{StaticResource C.TextoSuave}" Duration="{StaticResource D.Lenta}"/>
+                                        <ColorAnimation Storyboard.TargetName="IcColor" Storyboard.TargetProperty="Color" To="{StaticResource C.TextoSuave}" Duration="{StaticResource D.Lenta}"/>
                                         <DoubleAnimation Storyboard.TargetName="Sel" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -517,12 +517,12 @@
                             <TextBlock x:Name="Desc" Text="{TemplateBinding local:Ui.Desc}" Style="{StaticResource Txt.Sub}" Margin="0,2,0,0"/>
                         </StackPanel>
                         <Grid Grid.Column="1" Width="44" Height="24" VerticalAlignment="Center">
-                            <Border x:Name="Pista" CornerRadius="8" BorderThickness="1" BorderBrush="#33000000">
-                                <Border.Background><SolidColorBrush x:Name="PistaColor" Color="#D9FFFFFF"/></Border.Background>
+                            <Border x:Name="Pista" CornerRadius="8" BorderThickness="1" BorderBrush="{StaticResource Borde.Claro}">
+                                <Border.Background><SolidColorBrush x:Name="PistaColor" Color="{StaticResource C.Vidrio.D9}"/></Border.Background>
                             </Border>
                             <Border x:Name="AroOro" CornerRadius="8" BorderThickness="1.5" BorderBrush="{StaticResource Oro}" Opacity="0"/>
                             <Rectangle x:Name="Perilla" Width="18" Height="18" RadiusX="5" RadiusY="5" HorizontalAlignment="Left" Margin="3,0,0,0">
-                                <Rectangle.Fill><SolidColorBrush x:Name="PerillaColor" Color="#0D0D0F"/></Rectangle.Fill>
+                                <Rectangle.Fill><SolidColorBrush x:Name="PerillaColor" Color="{StaticResource C.Perilla}"/></Rectangle.Fill>
                                 <Rectangle.RenderTransform><TranslateTransform x:Name="Mover" X="0"/></Rectangle.RenderTransform>
                             </Rectangle>
                         </Grid>
@@ -552,8 +552,8 @@
                                 <BeginStoryboard>
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="Mover" Storyboard.TargetProperty="X" To="20" Duration="{StaticResource D.Lenta}" EasingFunction="{StaticResource E.Salida}"/>
-                                        <ColorAnimation Storyboard.TargetName="PistaColor" Storyboard.TargetProperty="Color" To="#FF0D0D0F" Duration="{StaticResource D.Lenta}"/>
-                                        <ColorAnimation Storyboard.TargetName="PerillaColor" Storyboard.TargetProperty="Color" To="#E7C978" Duration="{StaticResource D.Lenta}"/>
+                                        <ColorAnimation Storyboard.TargetName="PistaColor" Storyboard.TargetProperty="Color" To="{StaticResource C.Negro}" Duration="{StaticResource D.Lenta}"/>
+                                        <ColorAnimation Storyboard.TargetName="PerillaColor" Storyboard.TargetProperty="Color" To="{StaticResource C.OroClaro}" Duration="{StaticResource D.Lenta}"/>
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.EnterActions>
@@ -561,8 +561,8 @@
                                 <BeginStoryboard>
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="Mover" Storyboard.TargetProperty="X" To="0" Duration="{StaticResource D.Lenta}" EasingFunction="{StaticResource E.Salida}"/>
-                                        <ColorAnimation Storyboard.TargetName="PistaColor" Storyboard.TargetProperty="Color" To="#D9FFFFFF" Duration="{StaticResource D.Lenta}"/>
-                                        <ColorAnimation Storyboard.TargetName="PerillaColor" Storyboard.TargetProperty="Color" To="#0D0D0F" Duration="{StaticResource D.Lenta}"/>
+                                        <ColorAnimation Storyboard.TargetName="PistaColor" Storyboard.TargetProperty="Color" To="{StaticResource C.Vidrio.D9}" Duration="{StaticResource D.Lenta}"/>
+                                        <ColorAnimation Storyboard.TargetName="PerillaColor" Storyboard.TargetProperty="Color" To="{StaticResource C.Perilla}" Duration="{StaticResource D.Lenta}"/>
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
@@ -641,12 +641,12 @@
                     <Grid x:Name="Raiz">
                         <Grid.RenderTransform><TranslateTransform/></Grid.RenderTransform>
                         <Border CornerRadius="16" BorderThickness="1" BorderBrush="{StaticResource Borde.Claro}">
-                            <Border.Background><SolidColorBrush x:Name="Fd" Color="#B3FFFFFF"/></Border.Background>
+                            <Border.Background><SolidColorBrush x:Name="Fd" Color="{StaticResource C.Vidrio}"/></Border.Background>
                         </Border>
                         <Border x:Name="Aro" CornerRadius="16" BorderThickness="1.3" BorderBrush="{StaticResource Oro}" Opacity="0"/>
                         <Border x:Name="Sel" CornerRadius="16" BorderThickness="1.6" BorderBrush="{StaticResource Oro}" Opacity="0"/>
                         <ContentPresenter x:Name="Cp" Margin="14,10">
-                            <TextElement.Foreground><SolidColorBrush x:Name="Tx" Color="#1A1A1F"/></TextElement.Foreground>
+                            <TextElement.Foreground><SolidColorBrush x:Name="Tx" Color="{StaticResource C.Texto}"/></TextElement.Foreground>
                         </ContentPresenter>
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -672,7 +672,7 @@
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <ColorAnimation Storyboard.TargetName="Fd" Storyboard.TargetProperty="Color" To="#24C8A24B" Duration="{StaticResource D.Lenta}"/>
+                                        <ColorAnimation Storyboard.TargetName="Fd" Storyboard.TargetProperty="Color" To="{StaticResource C.Acento.24}" Duration="{StaticResource D.Lenta}"/>
                                         <DoubleAnimation Storyboard.TargetName="Sel" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource D.Lenta}"/>
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -680,7 +680,7 @@
                             <Trigger.ExitActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <ColorAnimation Storyboard.TargetName="Fd" Storyboard.TargetProperty="Color" To="#B3FFFFFF" Duration="{StaticResource D.Lenta}"/>
+                                        <ColorAnimation Storyboard.TargetName="Fd" Storyboard.TargetProperty="Color" To="{StaticResource C.Vidrio}" Duration="{StaticResource D.Lenta}"/>
                                         <DoubleAnimation Storyboard.TargetName="Sel" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource D.Normal}"/>
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -803,9 +803,9 @@
     <ControlTemplate x:Key="Plantilla.Juego" TargetType="ButtonBase">
         <Grid x:Name="Raiz" Width="42" Height="42" Background="Transparent" RenderTransformOrigin="0.5,0.5">
             <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
-            <Border x:Name="Marco" CornerRadius="12" BorderBrush="{StaticResource Oro}" BorderThickness="1.3" Background="#14C8A24B" Opacity="0"/>
+            <Border x:Name="Marco" CornerRadius="12" BorderBrush="{StaticResource Oro}" BorderThickness="1.3" Background="{StaticResource Acento.14}" Opacity="0"/>
             <Border x:Name="Sel" CornerRadius="12" BorderBrush="{StaticResource Oro}" BorderThickness="1.4" Opacity="0"/>
-            <Border x:Name="Cuadro" Width="30" Height="30" CornerRadius="9" Background="{StaticResource Negro}" BorderBrush="#59C8A24B" BorderThickness="1" Opacity="0"/>
+            <Border x:Name="Cuadro" Width="30" Height="30" CornerRadius="9" Background="{StaticResource Negro}" BorderBrush="{StaticResource Acento.59}" BorderThickness="1" Opacity="0"/>
             <local:Icono x:Name="Ic" Datos="{TemplateBinding local:Ui.Ico}" Trazo="#E6FFFFFF" Tamano="17"/>
             <local:Icono x:Name="IcOro" Datos="{TemplateBinding local:Ui.Ico}" Trazo="{StaticResource OroClaro}" Tamano="17" Opacity="0"/>
         </Grid>
@@ -881,13 +881,13 @@
                 <ControlTemplate TargetType="Button">
                     <Grid x:Name="Raiz" RenderTransformOrigin="0.5,0.5" Background="Transparent">
                         <Grid.RenderTransform><TranslateTransform/></Grid.RenderTransform>
-                        <Border CornerRadius="16" Background="#B3FFFFFF" BorderBrush="{StaticResource Borde.Claro}" BorderThickness="1"/>
+                        <Border CornerRadius="16" Background="{StaticResource Vidrio.B3}" BorderBrush="{StaticResource Borde.Claro}" BorderThickness="1"/>
                         <Border x:Name="Aro" CornerRadius="16" BorderBrush="{StaticResource Oro}" BorderThickness="1.4" Opacity="0"/>
                         <StackPanel Margin="14,14,14,12">
                             <Border Width="38" Height="38" CornerRadius="11" Background="{StaticResource Negro}" HorizontalAlignment="Left">
                                 <local:Icono Datos="{TemplateBinding local:Ui.Ico}" Trazo="{StaticResource OroClaro}" Tamano="17"/>
                             </Border>
-                            <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Margin="0,10,0,0" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Negro}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Margin="0,10,0,0" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Tinta}" TextTrimming="CharacterEllipsis"/>
                             <TextBlock Text="{TemplateBinding local:Ui.Desc}" FontSize="11" Foreground="{StaticResource Gris}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Grid>
@@ -929,7 +929,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Slider">
                     <Grid Height="26">
-                        <Border Height="4" CornerRadius="2" Background="#260D0D0F" VerticalAlignment="Center"/>
+                        <Border Height="4" CornerRadius="2" Background="{StaticResource Tinte.26}" VerticalAlignment="Center"/>
                         <Track x:Name="PART_Track">
                             <Track.DecreaseRepeatButton>
                                 <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
@@ -991,14 +991,14 @@
                 <ControlTemplate TargetType="Button">
                     <Grid x:Name="Raiz" RenderTransformOrigin="0.5,0.5" Background="Transparent">
                         <Grid.RenderTransform><TranslateTransform/></Grid.RenderTransform>
-                        <Border CornerRadius="12" Background="#CCFFFFFF" BorderBrush="{StaticResource Borde.Claro}" BorderThickness="1"/>
+                        <Border CornerRadius="12" Background="{StaticResource Vidrio.CC}" BorderBrush="{StaticResource Borde.Claro}" BorderThickness="1"/>
                         <Border x:Name="Aro" CornerRadius="12" BorderBrush="{StaticResource Oro}" BorderThickness="1.4" Opacity="0"/>
                         <StackPanel VerticalAlignment="Center" Margin="6,8">
                             <Border Width="30" Height="30" CornerRadius="9" Background="{StaticResource Negro}" HorizontalAlignment="Center">
                                 <local:Icono Datos="{TemplateBinding local:Ui.Ico}" Trazo="{StaticResource OroClaro}" Tamano="15"/>
                             </Border>
                             <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Margin="0,7,0,0" FontSize="11" FontWeight="SemiBold"
-                                       Foreground="{StaticResource Negro}" TextAlignment="Center" TextWrapping="Wrap" LineHeight="12"/>
+                                       Foreground="{StaticResource Tinta}" TextAlignment="Center" TextWrapping="Wrap" LineHeight="12"/>
                         </StackPanel>
                     </Grid>
                     <ControlTemplate.Triggers>

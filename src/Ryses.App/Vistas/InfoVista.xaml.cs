@@ -10,7 +10,7 @@ public partial class InfoVista : UserControl
     public InfoVista()
     {
         InitializeComponent();
-        var r = Rutas.Img("zorro-ryes.png");
+        var r = Rutas.Img("ryses-icono-512.png");
         if (File.Exists(r)) Zorro.Source = new BitmapImage(new Uri(r));
     }
 

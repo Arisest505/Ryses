@@ -24,11 +24,11 @@
             <Grid.CacheMode><BitmapCache RenderAtScale="0.5"/></Grid.CacheMode>
             <Grid.Effect><BlurEffect Radius="80" KernelType="Gaussian"/></Grid.Effect>
             <!-- Luces del fondo (como el fondo difuminado del iPhone): blanco arriba, oro y negro abajo -->
-            <Ellipse Fill="#FFFFFF" Opacity="0.8" Width="760" Height="760" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-240,-320,0,0"/>
+            <Ellipse Fill="{StaticResource Vidrio.FF}" Opacity="0.8" Width="760" Height="760" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-240,-320,0,0"/>
             <Ellipse Fill="#F4EBD6" Opacity="0.75" Width="780" Height="780" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-320,-260,0"/>
             <Ellipse Fill="#0D0D0F" Opacity="0.22" Width="680" Height="680" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-200,0,0,-360"/>
-            <Ellipse Fill="#C8A24B" Opacity="0.30" Width="620" Height="620" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-160,-260"/>
-            <Ellipse Fill="#E7C978" Opacity="0.18" Width="420" Height="420" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="200,0,0,0"/>
+            <Ellipse Fill="{StaticResource Oro}" Opacity="0.30" Width="620" Height="620" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-160,-260"/>
+            <Ellipse Fill="{StaticResource OroClaro}" Opacity="0.18" Width="420" Height="420" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="200,0,0,0"/>
         </Grid>
 
         <Grid x:Name="Lienzo">
@@ -50,7 +50,7 @@
                     <!-- Marca -->
                     <StackPanel x:Name="Marca" Orientation="Horizontal" Margin="12,0,0,34">
                         <Image x:Name="Logo" Width="40" Height="40" RenderOptions.BitmapScalingMode="HighQuality"/>
-                        <TextBlock x:Name="MarcaNombre" Text="Ryses" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Negro}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="MarcaNombre" Text="Ryses" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Tinta}" Margin="10,0,0,0" VerticalAlignment="Center"/>
                         <Ellipse x:Name="MarcaPunto" Width="6" Height="6" Fill="{StaticResource Oro}" VerticalAlignment="Top" Margin="3,8,0,0"/>
                         <TextBlock x:Name="MarcaVersion" Text="{Binding VersionCorta, Mode=OneWay}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Oro}" VerticalAlignment="Bottom" Margin="6,0,0,6"/>
                     </StackPanel>
@@ -60,9 +60,9 @@
                         <StackPanel x:Name="Menu">
                             <RadioButton Style="{StaticResource Nav}" Content="Inicio" Tag="inicio" local:Ui.Ico="{StaticResource I.Casa}" Checked="Nav_Checked" IsChecked="True"/>
                             <RadioButton Style="{StaticResource Nav}" Content="Transmisión" Tag="video" local:Ui.Ico="{StaticResource I.Video}" Checked="Nav_Checked"/>
-                            <RadioButton Style="{StaticResource Nav}" Content="Controles" Tag="controles" local:Ui.Ico="{StaticResource I.Teclado}" Checked="Nav_Checked"/>
                             <RadioButton Style="{StaticResource Nav}" Content="Mapeador" Tag="mapeador" local:Ui.Ico="{StaticResource I.Mando}" Checked="Nav_Checked"/>
                             <RadioButton Style="{StaticResource Nav}" Content="Perfiles" Tag="perfiles" local:Ui.Ico="{StaticResource I.Capas}" Checked="Nav_Checked"/>
+                            <RadioButton Style="{StaticResource Nav}" Content="Apariencia" Tag="apariencia" local:Ui.Ico="{StaticResource I.Paleta}" Checked="Nav_Checked"/>
                             <RadioButton Style="{StaticResource Nav}" Content="Opciones extras" Tag="extras" local:Ui.Ico="{StaticResource I.Ajuste}" Checked="Nav_Checked"/>
                             <RadioButton Style="{StaticResource Nav}" Content="Información" Tag="info" local:Ui.Ico="{StaticResource I.Info}" Checked="Nav_Checked"/>
                         </StackPanel>
@@ -77,13 +77,13 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <Grid Width="48" Height="48">
-                                <Ellipse Stroke="{StaticResource Oro}" StrokeThickness="2" Fill="White"/>
+                                <Ellipse Stroke="{StaticResource Oro}" StrokeThickness="2" Fill="{StaticResource Vidrio.FF}"/>
                                 <Ellipse Margin="3">
                                     <Ellipse.Fill><ImageBrush x:Name="AvatarGrande" Stretch="UniformToFill"/></Ellipse.Fill>
                                 </Ellipse>
                             </Grid>
                             <StackPanel x:Name="PerfilTexto" Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Config.NombreUsuario}" FontWeight="Bold" FontSize="14" Foreground="{StaticResource Negro}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding Config.NombreUsuario}" FontWeight="Bold" FontSize="14" Foreground="{StaticResource Tinta}" TextTrimming="CharacterEllipsis"/>
                                 <TextBlock Style="{StaticResource Txt.Sub}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
                                     <Run Text="Perfil · "/><Run Text="{Binding Perfil.Nombre, Mode=OneWay}"/>
                                 </TextBlock>
@@ -141,7 +141,7 @@
                             <local:Icono Datos="{StaticResource I.Lupa}" Tamano="16" Trazo="{StaticResource Gris}" HorizontalAlignment="Left" Margin="16,0,0,0"/>
                             <TextBlock x:Name="BuscarPista" Text="Buscar una sección o ajuste…" Style="{StaticResource Txt.Sub}" IsHitTestVisible="False" Margin="42,0,0,0"/>
                             <Popup x:Name="Sugerencias" PlacementTarget="{Binding ElementName=Buscar}" Placement="Bottom" AllowsTransparency="True" StaysOpen="False" PopupAnimation="Fade">
-                                <Border Background="#F5FFFFFF" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" CornerRadius="18" Padding="8" Margin="0,6,0,0" MinWidth="320">
+                                <Border Background="{StaticResource Vidrio.F5}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" CornerRadius="18" Padding="8" Margin="0,6,0,0" MinWidth="320">
                                     <ListBox x:Name="ListaSugerencias" Style="{StaticResource Lista}" ItemContainerStyle="{StaticResource Fila}" MouseLeftButtonUp="Sugerencia_Click"/>
                                 </Border>
                             </Popup>
@@ -160,7 +160,7 @@
                                 </Border>
                             </Grid>
                             <Grid x:Name="AvatarCab" Width="42" Height="42" Margin="0,0,14,0">
-                                <Ellipse Stroke="{StaticResource Oro}" StrokeThickness="2" Fill="White"/>
+                                <Ellipse Stroke="{StaticResource Oro}" StrokeThickness="2" Fill="{StaticResource Vidrio.FF}"/>
                                 <Ellipse Margin="3">
                                     <Ellipse.Fill><ImageBrush x:Name="AvatarCabecera" Stretch="UniformToFill"/></Ellipse.Fill>
                                 </Ellipse>
@@ -183,7 +183,7 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock x:Name="Titulo" Text="Inicio" FontSize="{StaticResource T.Display}" FontWeight="Bold" Foreground="{StaticResource Negro}"
+                                <TextBlock x:Name="Titulo" Text="Inicio" FontSize="{StaticResource T.Display}" FontWeight="Bold" Foreground="{StaticResource Tinta}"
                                            Margin="0,0,0,6" RenderTransformOrigin="0,0.5">
                                     <TextBlock.RenderTransform><TranslateTransform/></TextBlock.RenderTransform>
                                 </TextBlock>

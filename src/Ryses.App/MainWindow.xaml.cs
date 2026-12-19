@@ -27,10 +27,10 @@ public partial class MainWindow : Window
     {
         ("inicio", "Inicio", "Todo lo que importa de Ryses, en una sola pantalla."),
         ("video", "Transmisión", "Modo de video, ventana de juego, audio y fluidez del iPhone."),
-        ("controles", "Controles", "Teclado, mouse, gamepad y panel táctil."),
         ("mapeador", "Mapeador", "Teclas y mouse convertidos en toques sobre la pantalla."),
         ("perfiles", "Perfiles", "Guarda, cambia y comparte tus configuraciones."),
-        ("extras", "Opciones extras", "Comportamiento, atajos y diagnóstico."),
+        ("apariencia", "Apariencia", "Fondo oscuro o claro, color de los bordes, negros y blur."),
+        ("extras", "Opciones extras", "Notificaciones, comportamiento y diagnóstico."),
         ("info", "Información", "Versión, componentes, rutas y licencias."),
     };
 
@@ -39,10 +39,10 @@ public partial class MainWindow : Window
     {
         ["inicio"] = "iniciar detener estado pasos registros botones captura volumen",
         ["video"] = "transmision video imagen fps buffer audio legacy new pantalla completa ventana render siempre encima bordes",
-        ["controles"] = "teclado mouse raton gamepad uhid sdk aoa clics tactil toque",
-        ["mapeador"] = "mapeo teclas joystick free fire perfiles mapeador",
+        ["mapeador"] = "mapeo teclas joystick free fire perfiles mapeador controles atajos f1 toque mantener deslizar camara",
         ["perfiles"] = "perfil importar exportar duplicar restaurar oficial",
-        ["extras"] = "suspension bloqueo apagar fps mod atajo cursor debug registros comando",
+        ["apariencia"] = "tema apariencia color colores fondo oscuro claro blur transparente bordes rojo dorado negro acento opacidad",
+        ["extras"] = "notificaciones avisos suspension bloqueo apagar fps mod atajo cursor debug registros comando",
         ["info"] = "version licencias rutas python scrcpy creditos",
     };
 
@@ -55,9 +55,9 @@ public partial class MainWindow : Window
         {
             ["inicio"] = () => new Vistas.InicioVista(),
             ["video"] = () => new Vistas.VideoVista(),
-            ["controles"] = () => new Vistas.ControlesVista(),
             ["mapeador"] = () => new Vistas.MapeadorVista(),
             ["perfiles"] = () => new Vistas.PerfilesVista(),
+            ["apariencia"] = () => new Vistas.AparienciaVista(),
             ["extras"] = () => new Vistas.ExtrasVista(),
             ["info"] = () => new Vistas.InfoVista(),
         };
@@ -90,7 +90,7 @@ public partial class MainWindow : Window
         };
         _c.Registros.CollectionChanged += (_, e) =>
         {
-            if (e.NewItems?.Count > 0 && e.NewItems[0] is Registro r && r.Tipo is "ok" or "aviso") MostrarToast(r.Texto);
+            if (_c.Config.Notificaciones && e.NewItems?.Count > 0 && e.NewItems[0] is Registro r && r.Tipo is "ok" or "aviso") MostrarToast(r.Texto);
         };
         _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); Animar(Toast, OpacityProperty, 0, 220); AnimarTraslado(Toast, 16, 220); };
         ActualizarLed();
@@ -180,7 +180,7 @@ public partial class MainWindow : Window
         SetWindowLongPtr(hwnd, -16, new IntPtr(estilo & ~0x00080000L));
         try
         {
-            int claro = 0; DwmSetWindowAttribute(hwnd, 20, ref claro, sizeof(int));          // modo claro
+            int claro = Tema.FondoOscuro ? 1 : 0; DwmSetWindowAttribute(hwnd, 20, ref claro, sizeof(int));   // modo claro u oscuro
             int esquinas = 2; DwmSetWindowAttribute(hwnd, 33, ref esquinas, sizeof(int));     // esquinas redondeadas
         }
         catch { }
@@ -207,22 +207,26 @@ public partial class MainWindow : Window
         finally { Marshal.FreeHGlobal(ptr); }
     }
 
-    /// <summary>Aplica el material (blur acrílico / Mica) y la opacidad elegidos en Opciones extras.</summary>
+    /// <summary>Aplica el material (blur acrílico / Mica) y la opacidad elegidos en Apariencia.</summary>
     public void AplicarMaterial()
     {
         if (_hwnd == IntPtr.Zero) return;
         // "claro" = transparente sin difuminar; cualquier otro valor = blur detrás de la ventana
-        var acento = _c.Config.Fondo == "claro" ? PonerAcento(0, 0) : PonerAcento(4, 0x01F6F3F3);
+        var oscuro = Tema.FondoOscuro;
+        var acento = _c.Config.Fondo == "claro" ? PonerAcento(0, 0) : PonerAcento(4, oscuro ? 0x01100D0Du : 0x01F6F3F3u);
         _sinAcrilico = !acento;
         RegistrarFondo(acento, 0);
 
         // 0 % = solo lo que hay detrás; 100 % = blanco sólido. Barra y tarjetas siguen al fondo.
         // El velo nunca llega a alfa 0: en una ventana por capas eso dejaría pasar los clics al escritorio.
         var o = _c.Config.OpacidadFondo / 100.0;
-        Velo.Background = new SolidColorBrush(Color.FromArgb((byte)Math.Max(1, Math.Round(230 * o)), 0xF3, 0xF3, 0xF6));
-        Manchas.Opacity = Math.Clamp(o * 0.9, 0, 0.9);
-        Application.Current.Resources["Sup.Barra"] = new SolidColorBrush(Color.FromArgb((byte)Math.Round(30 + 166 * o), 0xFF, 0xFF, 0xFF));
-        Application.Current.Resources["Sup.Tarjeta"] = new SolidColorBrush(Color.FromArgb((byte)Math.Round(70 + 162 * o), 0xFF, 0xFF, 0xFF));
+        // Oscuro (tipo iPhone): velo negro translúcido sobre el blur; claro: velo blanco
+        var baseVelo = oscuro ? Color.FromRgb(0x0B, 0x0B, 0x0E) : Color.FromRgb(0xF3, 0xF3, 0xF6);
+        var baseSup = oscuro ? Color.FromRgb(0x22, 0x22, 0x28) : Colors.White;
+        Velo.Background = new SolidColorBrush(Tema.ConAlfa(baseVelo, (byte)Math.Max(1, Math.Round((oscuro ? 90 : 0) + (oscuro ? 150 : 230) * o))));
+        Manchas.Opacity = Math.Clamp((oscuro ? 0.35 : 0) + o * 0.9, 0, 0.9);
+        Application.Current.Resources["Sup.Barra"] = new SolidColorBrush(Tema.ConAlfa(baseSup, (byte)Math.Round((oscuro ? 60 : 30) + 140 * o)));
+        Application.Current.Resources["Sup.Tarjeta"] = new SolidColorBrush(Tema.ConAlfa(baseSup, (byte)Math.Round((oscuro ? 90 : 70) + 140 * o)));
     }
 
     private void RegistrarFondo(bool acento, int r38)
@@ -249,11 +253,11 @@ public partial class MainWindow : Window
             b.BeginInit(); b.UriSource = new Uri(r); b.CacheOption = BitmapCacheOption.OnLoad; b.DecodePixelWidth = 160; b.EndInit(); b.Freeze();
             return b;
         }
-        Logo.Source = Img("zorro-ryes.png");
+        Logo.Source = Img("ryses-icono-512.png");
         var avatar = Img("perfil-ryes.png");
         AvatarGrande.ImageSource = avatar;
         AvatarCabecera.ImageSource = avatar;
-        var ico = Rutas.Img("ryes.ico");
+        var ico = Rutas.Img("ryses-app.ico");
         if (File.Exists(ico)) Icon = BitmapFrame.Create(new Uri(ico));
     }
 

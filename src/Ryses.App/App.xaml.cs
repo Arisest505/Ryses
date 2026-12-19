@@ -19,6 +19,27 @@ public partial class App : Application
         TaskScheduler.UnobservedTaskException += (_, e) => { Registrar(e.Exception); e.SetObserved(); };
     }
 
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        // Colores del tema elegido en Apariencia, antes de que se cree cualquier ventana
+        try { Tema.Aplicar(Ctl.Config); } catch (Exception ex) { Registrar(ex); }
+        base.OnStartup(e);
+    }
+
+    /// <summary>Reinicia Ryses para aplicar un tema nuevo (los estilos toman los colores al abrir).</summary>
+    public static void Reiniciar()
+    {
+        var exe = Environment.ProcessPath;
+        if (exe == null) return;
+        // Se abre la nueva copia cuando esta ya cerró todo (motor del iPhone, video, configuración guardada)
+        Current.Exit += (_, _) =>
+        {
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(exe)! }); }
+            catch (Exception ex) { Registrar(ex); }
+        };
+        Current.Shutdown();
+    }
+
     public static void Registrar(Exception? ex)
     {
         if (ex == null) return;

@@ -32,6 +32,45 @@
     <SolidColorBrush x:Key="Ok" Color="{StaticResource C.Ok}"/>
     <SolidColorBrush x:Key="Error" Color="{StaticResource C.Error}"/>
 
+
+    <!-- ===== Tema (Apariencia): estos valores se reemplazan al abrir Ryses según el tema elegido ===== -->
+    <Color x:Key="C.Texto">#FF0D0D0F</Color>
+    <Color x:Key="C.TextoSuave">#FF5A5A63</Color>
+    <Color x:Key="C.Vidrio">#B3FFFFFF</Color>
+    <Color x:Key="C.Vidrio.D9">#D9FFFFFF</Color>
+    <Color x:Key="C.Perilla">#FF0D0D0F</Color>
+    <Color x:Key="C.Acento.1A">#1AC8A24B</Color>
+    <Color x:Key="C.Acento.24">#24C8A24B</Color>
+    <SolidColorBrush x:Key="Sup.Lateral" Color="#F20D0D0F"/>
+    <SolidColorBrush x:Key="Acento.14" Color="#14C8A24B"/>
+    <SolidColorBrush x:Key="Acento.17" Color="#17C8A24B"/>
+    <SolidColorBrush x:Key="Acento.1F" Color="#1FC8A24B"/>
+    <SolidColorBrush x:Key="Acento.26" Color="#26C8A24B"/>
+    <SolidColorBrush x:Key="Acento.33" Color="#33C8A24B"/>
+    <SolidColorBrush x:Key="Acento.40" Color="#40C8A24B"/>
+    <SolidColorBrush x:Key="Acento.59" Color="#59C8A24B"/>
+    <SolidColorBrush x:Key="Acento.80" Color="#80C8A24B"/>
+    <SolidColorBrush x:Key="Acento.8C" Color="#8CC8A24B"/>
+    <SolidColorBrush x:Key="Acento.99" Color="#99C8A24B"/>
+    <SolidColorBrush x:Key="Acento.B3" Color="#B3C8A24B"/>
+    <SolidColorBrush x:Key="Acento.CC" Color="#CCC8A24B"/>
+    <SolidColorBrush x:Key="Acento.E6" Color="#E6C8A24B"/>
+    <SolidColorBrush x:Key="Vidrio.66" Color="#66FFFFFF"/>
+    <SolidColorBrush x:Key="Vidrio.99" Color="#99FFFFFF"/>
+    <SolidColorBrush x:Key="Vidrio.B3" Color="#B3FFFFFF"/>
+    <SolidColorBrush x:Key="Vidrio.CC" Color="#CCFFFFFF"/>
+    <SolidColorBrush x:Key="Vidrio.D9" Color="#D9FFFFFF"/>
+    <SolidColorBrush x:Key="Vidrio.E6" Color="#E6FFFFFF"/>
+    <SolidColorBrush x:Key="Vidrio.F2" Color="#F2FFFFFF"/>
+    <SolidColorBrush x:Key="Vidrio.F5" Color="#F5FFFFFF"/>
+    <SolidColorBrush x:Key="Vidrio.FF" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="Tinte.0D" Color="#0D0D0D0F"/>
+    <SolidColorBrush x:Key="Tinte.1A" Color="#1A0D0D0F"/>
+    <SolidColorBrush x:Key="Tinte.1F" Color="#1F0D0D0F"/>
+    <SolidColorBrush x:Key="Tinte.26" Color="#260D0D0F"/>
+    <SolidColorBrush x:Key="Tinte.33" Color="#330D0D0F"/>
+    <SolidColorBrush x:Key="Tinte.40" Color="#400D0D0F"/>
+
     <!-- Superficies translúcidas (el fondo difuminado se ve a través) -->
     <SolidColorBrush x:Key="Sup.App" Color="#59FFFFFF"/>
     <SolidColorBrush x:Key="Sup.Barra" Color="#73FFFFFF"/>
