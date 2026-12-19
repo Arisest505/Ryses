@@ -43,7 +43,7 @@ public sealed partial class SesionJuego
         Mapeo.SensibilidadCambiada += v => _ui.BeginInvoke(() => _c.Config.SensibilidadMapeo = v);
         Canal.Aviso += t => _ui.BeginInvoke(() => _c.Anotar(t, "aviso"));
         Video.Salida += t => _ui.BeginInvoke(() => AlSalida(t));
-        Video.Fps += f => _ui.BeginInvoke(() => _c.AlFps(f));
+        Video.Fps += (f, saltados) => _ui.BeginInvoke(() => _c.AlFps(f, saltados));
         Video.VentanaLista += h => _ui.BeginInvoke(() => AlVentana(h));
         Video.Cerrada += () => _ui.BeginInvoke(AlCerrarse);
         _seguir = new DispatcherTimer(DispatcherPriority.Render, _ui) { Interval = TimeSpan.FromMilliseconds(30) };
@@ -250,7 +250,7 @@ public sealed partial class SesionJuego
         RefrescarBarra();
     }
 
-    public void RefrescarBarra() => _barra?.Estado(_c.Latencia, _c.Fps, Mapeo.Activo, _c.Config.VerMarcas, _encima, Canal.Conectado, Editando, _c.Config.OpacidadMarcas, _c.Dispositivo);
+    public void RefrescarBarra() => _barra?.Estado(_c.Latencia, _c.Fps, Mapeo.Activo, _c.Config.VerMarcas, _encima, Canal.Conectado, Editando, _c.Config.OpacidadMarcas, _c.Dispositivo, _c.FpsIphone, _c.FpsSaltados, _c.PaquetesPerdidos);
 
     /// <summary>Posición y tamaño de la imagen guardados para la orientación actual ("x,y,ancho,alto,llena").</summary>
     public string VentanaGuardada() => _vertical ? _c.Config.VentanaVideoV : _c.Config.VentanaVideoH;

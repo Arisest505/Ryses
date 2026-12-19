@@ -145,3 +145,11 @@ Toda entrada nueva se añade al final de esta tabla.
 | Tipo | Cambio | Archivo |
 |---|---|---|
 | `fix` | Cámara estable: el gancho bloqueaba el movimiento y con eso Windows no generaba Raw Input; la cámara usaba siempre el respaldo (píxeles con aceleración de Windows y recortados al borde = saltos y pegadas). Ahora el cursor se encierra en 1 píxel y el movimiento pasa, así llega Raw Input lineal. Si no llega, cambia solo al modo compatible | `Servicios/MotorMapeo.cs` |
+
+## 2026-12-19 · V 0.1.4 (une la cámara de la 0.1.3 con el contador de FPS)
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `feat` | El puente cuenta los cuadros que el iPhone manda de verdad (antes de decodificar) y los avisa cada segundo (`fps_iphone`, con paquetes perdidos) | `engine/puente_iphone.py`, `engine/video_iphone.py` |
+| `feat` | La barra del juego muestra «PC X · iPhone Y fps»; el detalle (al pasar el ratón) dice cuadros saltados por la PC y paquetes perdidos | `Ventanas/BarraJuego.xaml.cs`, `Servicios/MotorIphone.cs`, `Servicios/Transmision.cs`, `Controlador.cs` |
+| `release` | Paso a **V 0.1.4** | `Ryses.App.csproj`, `Vistas/InfoVista.xaml` |

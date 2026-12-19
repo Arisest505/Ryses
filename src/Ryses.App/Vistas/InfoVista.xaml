@@ -41,6 +41,10 @@
                     <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Novedades" local:Ui.Ico="{StaticResource I.Rayo}" local:Ui.Desc="{Binding Version}"/>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,9">
                         <Path Data="{StaticResource I.Check}" Stroke="{StaticResource Oro}" StrokeThickness="2" Width="12" Height="12" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                        <TextBlock Text="FPS reales en la barra: los que manda el iPhone y los que dibuja la PC" Style="{StaticResource Txt}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,9">
+                        <Path Data="{StaticResource I.Check}" Stroke="{StaticResource Oro}" StrokeThickness="2" Width="12" Height="12" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
                         <TextBlock Text="Nuevo icono de Ryses" Style="{StaticResource Txt}" TextWrapping="Wrap" VerticalAlignment="Center"/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,9">

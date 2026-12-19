@@ -86,6 +86,7 @@ public sealed class Controlador : Observable
         Iphone.Evento += ev => _ui.BeginInvoke(() => AlEvento(ev));
         Iphone.Aviso += t => _ui.BeginInvoke(() => Anotar(t, "motor"));
         Iphone.Latencia += ms => _ui.BeginInvoke(() => AlLatencia(ms));
+        Iphone.FpsIphone += (f, perdidos) => _ui.BeginInvoke(() => AlFpsIphone(f, perdidos));
         Iphone.Agotado += () => _ui.BeginInvoke(() =>
         {
             _pausado = true; _abrirPendiente = false;
@@ -328,10 +329,23 @@ public sealed class Controlador : Observable
 
     public void MarcarImagen() => RegistrarTiempo("IMAGEN en pantalla");
 
-    public void AlFps(int f)
+    public void AlFps(int f, int saltados = 0)
     {
         if (f > 0) _ultimoCuadro = DateTime.Now;
         Fps = f + " fps";
+        FpsSaltados = saltados;
+        _juego?.RefrescarBarra();
+    }
+
+    /// <summary>Cuadros que manda el iPhone (medidos en el puente, antes de decodificar). Con FPS de la PC dice dónde se pierden.</summary>
+    public int FpsIphone { get; private set; } = -1;
+    public int FpsSaltados { get; private set; }
+    public int PaquetesPerdidos { get; private set; }
+
+    private void AlFpsIphone(int f, int perdidos)
+    {
+        FpsIphone = f;
+        PaquetesPerdidos = perdidos;
         _juego?.RefrescarBarra();
     }
 
@@ -435,6 +449,7 @@ public sealed class Controlador : Observable
                 break;
             case "desconectado":
             case "error":
+                FpsIphone = -1;
                 if (_pausado) break;
                 _puertoVideo = 0;
                 if (_juego?.Abierta == true) { _juego.Cerrar(); _abrirPendiente = true; }

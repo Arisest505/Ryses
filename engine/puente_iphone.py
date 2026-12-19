@@ -177,6 +177,34 @@ def poner_registro(activo: bool) -> None:
     log.info("puente %s, python %s, registro %s", VERSION, sys.version.split()[0], archivo.name)
 
 
+def emitir_callado(evento: str, **datos) -> None:
+    """Como emitir, pero sin pasar por el registro (para medidas de cada segundo)."""
+    sys.stdout.write(json.dumps({"e": evento, **datos}, ensure_ascii=False) + "\n")
+    sys.stdout.flush()
+
+
+class MedidorFps:
+    """Cuenta los cuadros que el iPhone manda de verdad (antes de decodificar) y los avisa cada segundo."""
+
+    def __init__(self, receptor) -> None:
+        self.receptor = receptor
+        self.t = time.monotonic()
+        self.cuadros = receptor.cuadros
+        self.perdidas = receptor.perdidas
+
+    def tal_vez_emitir(self) -> None:
+        ahora = time.monotonic()
+        dt = ahora - self.t
+        if dt < 1.0:
+            return
+        cuadros, perdidas = self.receptor.cuadros, self.receptor.perdidas
+        fps = round((cuadros - self.cuadros) / dt)
+        perdidos = perdidas - self.perdidas
+        self.t, self.cuadros, self.perdidas = ahora, cuadros, perdidas
+        if cuadros:
+            emitir_callado("fps_iphone", fps=fps, perdidos=perdidos)
+
+
 def emitir(evento: str, **datos) -> None:
     datos = {"e": evento, **datos}
     sys.stdout.write(json.dumps(datos, ensure_ascii=False) + "\n")
@@ -817,6 +845,7 @@ async def jugar(rsd, entrada: Entrada, pasos: Pasos, datos: dict, legado: Option
             capturas = Capturas(rsd)
             botones = Botones(rsd)
             proximo_resumen = time.monotonic() + CADA_RESUMEN
+            medidor = MedidorFps(video.receptor)
             try:
                 while True:
                     if vigia.done():
@@ -855,6 +884,7 @@ async def jugar(rsd, entrada: Entrada, pasos: Pasos, datos: dict, legado: Option
                         toques.soltar_todo()
                         await toques.enviar()
                         return
+                    medidor.tal_vez_emitir()
                     if time.monotonic() >= proximo_resumen:
                         log.info("toques: %s", toques.resumen())
                         log.info("video: %s", video.resumen())
