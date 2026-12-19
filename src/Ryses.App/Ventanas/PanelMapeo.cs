@@ -27,6 +27,7 @@ public sealed class PanelMapeo : Window
     private readonly Button _btnEliminar, _btnGuardar;
     private IntPtr _hwnd;
     private Win32.RECT _ultimo;
+    private int _ultimoOffset;
     private bool _cargando;
     private DateTime _confirmarEliminar;
 
@@ -216,37 +217,38 @@ public sealed class PanelMapeo : Window
     }
 
     /// <summary>Se pega al borde derecho de la ventana del iPhone; si no hay sitio, va por dentro.</summary>
-    public void Seguir(IntPtr juego)
+    public void Seguir(IntPtr juego, int offset = 0)
     {
         if (_hwnd == IntPtr.Zero || !Win32.GetWindowRect(juego, out var v)) return;
-        if (v.Left == _ultimo.Left && v.Top == _ultimo.Top && v.Right == _ultimo.Right && v.Bottom == _ultimo.Bottom) return;
+        if (v.Left == _ultimo.Left && v.Top == _ultimo.Top && v.Right == _ultimo.Right && v.Bottom == _ultimo.Bottom && offset == _ultimoOffset) return;
         _ultimo = v;
+        _ultimoOffset = offset;
         var dpi = VisualTreeHelper.GetDpi(this);
         var mon = Win32.Monitor(juego, trabajo: true);
         var anchoPx = (int)Math.Round(Ancho * dpi.DpiScaleX);
         var altoPx = Math.Min(Math.Max(v.Alto, (int)(640 * dpi.DpiScaleY)), mon.Alto);
-        int x = v.Right + 2;
+        int x = v.Right + 2 + offset;   // después de la barra lateral
         if (x + anchoPx > mon.Right) x = v.Right - anchoPx - 4;   // pantalla completa: por dentro
         var y = Math.Clamp(v.Top, mon.Top, Math.Max(mon.Top, mon.Bottom - altoPx));
         Win32.SetWindowPos(_hwnd, Win32.HWND_TOPMOST, x, y, anchoPx, altoPx, Win32.SWP_NOACTIVATE);
     }
 
     /// <summary>Coloca el video y el panel uno al lado del otro, aunque la ventana del video sea pequeña.</summary>
-    public void ColocarAlLado(IntPtr juego)
+    public void ColocarAlLado(IntPtr juego, int offset = 0)
     {
         if (_hwnd == IntPtr.Zero || !Win32.GetWindowRect(juego, out var v)) return;
         var mon = Win32.Monitor(juego, trabajo: true);
         var dpi = VisualTreeHelper.GetDpi(this);
         var anchoPx = (int)Math.Round(Ancho * dpi.DpiScaleX);
-        int x = v.Right + 2;
+        int x = v.Right + 2 + offset;
         if (x + anchoPx > mon.Right)
         {
-            var nuevoX = mon.Right - anchoPx - 6 - v.Ancho;
+            var nuevoX = mon.Right - anchoPx - 6 - offset - v.Ancho;
             if (nuevoX >= mon.Left)
             {
                 Win32.SetWindowPos(juego, IntPtr.Zero, nuevoX, v.Top, v.Ancho, v.Alto,
                     Win32.SWP_NOSIZE | Win32.SWP_NOACTIVATE);
-                v.Left = nuevoX; v.Right = nuevoX + v.Ancho; x = v.Right + 2;
+                v.Left = nuevoX; v.Right = nuevoX + v.Ancho; x = v.Right + 2 + offset;
             }
             else x = v.Right - anchoPx - 4;
         }

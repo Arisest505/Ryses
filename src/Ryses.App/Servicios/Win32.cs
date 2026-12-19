@@ -135,7 +135,7 @@ public static class Win32
             int barra = 0x000F0D0D; DwmSetWindowAttribute(hwnd, 35, ref barra, 4);       // barra negra
             int texto = 0x0078C9E7; DwmSetWindowAttribute(hwnd, 36, ref texto, 4);       // título dorado claro
             int borde = 0x004BA2C8; DwmSetWindowAttribute(hwnd, 34, ref borde, 4);       // borde dorado
-            int esquinas = 2; DwmSetWindowAttribute(hwnd, 33, ref esquinas, 4);
+            int esquinas = 1; DwmSetWindowAttribute(hwnd, 33, ref esquinas, 4);   // rectas: la barra lateral se une sin hueco
         }
         catch { }
     }
