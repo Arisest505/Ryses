@@ -146,17 +146,11 @@ public sealed class Controlador : Observable
             var ruta = Path.Combine(Rutas.Raiz, "versiones.json");
             if (!File.Exists(ruta)) return Array.Empty<NotaVersion>();
             var lista = JsonSerializer.Deserialize<List<NotaVersion>>(File.ReadAllText(ruta)) ?? new();
+            var actual = typeof(Controlador).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
             foreach (var nota in lista)
             {
-                if (!System.Version.TryParse(nota.Version, out var v)) continue;
-                var posteriores = lista.Where(n => System.Version.TryParse(n.Version, out var pv) && pv > v)
-                                       .SelectMany(n => n.Cambios)
-                                       .Distinct()
-                                       .Take(3)
-                                       .ToList();
-                nota.Comparacion = posteriores.Count == 0
-                    ? "Esta es la versión actual."
-                    : "La versión actual añade: " + string.Join(" · ", posteriores);
+                nota.EsActual = string.Equals(nota.Version, actual, StringComparison.OrdinalIgnoreCase);
+                nota.Expandido = nota.EsActual;   // la versión instalada se ve siempre abierta
             }
             return lista.OrderByDescending(n => System.Version.TryParse(n.Version, out var v) ? v : new System.Version(0, 0)).ToList();
         }

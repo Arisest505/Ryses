@@ -3,16 +3,17 @@ using System.Text.Json.Serialization;
 namespace Ryses.App;
 
 /// <summary>Una entrada de la línea de tiempo de versiones de Ryses.</summary>
-public sealed class NotaVersion
+public sealed class NotaVersion : Observable
 {
     [JsonPropertyName("version")] public string Version { get; set; } = "";
     [JsonPropertyName("fecha")] public string Fecha { get; set; } = "";
     [JsonPropertyName("titulo")] public string Titulo { get; set; } = "";
     [JsonPropertyName("cambios")] public List<string> Cambios { get; set; } = new();
 
-    /// <summary>Lo que esta versión añadió respecto a la anterior.</summary>
-    public string Resumen => string.Join(" · ", Cambios);
+    /// <summary>True solo en la versión instalada: se muestra abierta.</summary>
+    public bool EsActual { get; set; }
 
-    /// <summary>Para el tooltip: qué tiene la versión actual que esta no tenía.</summary>
-    public string Comparacion { get; set; } = "";
+    private bool _expandido;
+    /// <summary>Las versiones anteriores empiezan cerradas; se abren al pulsar el punto.</summary>
+    public bool Expandido { get => _expandido; set => Set(ref _expandido, value); }
 }

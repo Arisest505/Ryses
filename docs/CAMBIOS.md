@@ -160,7 +160,14 @@ Toda entrada nueva se añade al final de esta tabla.
 |---|---|---|
 | `feat` | Tarjeta «Versión actual» en Inicio: muestra V 0.1.5 y abre Información al pulsarla | `Vistas/InicioVista.xaml/.cs`, `MainWindow.xaml.cs` |
 | `feat` | Tarjeta «Actualizaciones»: busca en GitHub Releases, dice si ya estás al día y ofrece instalar con confirmación | `Servicios/Actualizador.cs`, `Vistas/InicioVista.xaml/.cs` |
-| `feat` | Notas de versión como línea de tiempo en Información: badge dorado, resumen, fecha y tooltip con lo que añade la versión actual | `Modelo/NotaVersion.cs`, `Controlador.cs`, `versiones.json`, `Vistas/InfoVista.xaml` |
+| `feat` | Notas de versión como línea de tiempo en Información: línea con puntos, versión actual abierta y anteriores desplegables al pulsar (sin tooltip) | `Modelo/NotaVersion.cs`, `Controlador.cs`, `versiones.json`, `Vistas/InfoVista.xaml` |
 | `docs` | Regla obligatoria de nota por versión y formato de `versiones.json` | `docs/REGLAS_VERSIONADO.md` |
 | `docs` | Guía de empaquetado: publish self-contained, Inno Setup, firma de código, SHA256 y flujo de release | `docs/EMPAQUETADO.md` |
 | `release` | Paso a **V 0.1.5** | `Ryses.App.csproj`, `versiones.json` |
+
+## 2026-12-19 · Ajuste de información
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `fix` | Módulo de versión y actualizaciones movido a Información; en Inicio queda solo el acceso | `Vistas/InicioVista.xaml/.cs`, `Vistas/InfoVista.xaml/.cs` |
+| `style` | Línea de tiempo sin tooltip: línea vertical con puntos, versión actual abierta, anteriores desplegables al pulsar | `Modelo/NotaVersion.cs`, `Controlador.cs`, `Vistas/InfoVista.xaml/.cs` |
