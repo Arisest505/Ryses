@@ -216,5 +216,18 @@
       "Primera versión que llega desde Información → Instalar, sin descargar nada a mano",
       "Aviso al abrir con la versión a la que se actualizó"
     ]
+  },
+  {
+    "version": "0.2.2",
+    "fecha": "2026-12-20",
+    "titulo": "Actualizador con diseño Ryses y fin de Plus",
+    "cambios": [
+      "Instalador propio con el diseño de Ryses: progreso, respaldo y vuelta atrás si algo falla",
+      "Solo puede haber una ventana de Ryses abierta; abrirla otra vez trae la que ya está",
+      "Avisos y preguntas con el diseño de Ryses en lugar de los cuadros de Windows",
+      "Cuando Ryses Plus termina, sus beneficios se quitan al momento y te avisa qué cambió",
+      "Atrasar el reloj de Windows ya no devuelve Plus; la prueba gratis no vuelve tras usar una clave",
+      "Al actualizar, Ryses te muestra las novedades de la versión nueva"
+    ]
   }
 ]

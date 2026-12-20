@@ -108,6 +108,71 @@ public sealed class Controlador : Observable
         // Legacy (alta calidad) es de Plus en iOS 27 o más nuevo
         if (Config.VideoIphone == "legacy" && !LegacyPermitido) Config.VideoIphone = "nuevo";
         _ = RevisarLegacyAsync();
+
+        // Plus se revisa también con la app abierta: si vence (o se quita la clave) los beneficios se van al momento
+        _plusAntes = Plus.Activa;
+        Plus.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(Suscripcion.Activa)) _ui.BeginInvoke(AlCambiarPlus); };
+        var revisarPlus = new DispatcherTimer(DispatcherPriority.Background, _ui) { Interval = TimeSpan.FromMinutes(5) };
+        revisarPlus.Tick += (_, _) => RevisarPlus();
+        revisarPlus.Start();
+        Microsoft.Win32.SystemEvents.TimeChanged += (_, _) => _ui.BeginInvoke(RevisarPlus);
+        Microsoft.Win32.SystemEvents.PowerModeChanged += (_, e) => { if (e.Mode == Microsoft.Win32.PowerModes.Resume) _ui.BeginInvoke(RevisarPlus); };
+    }
+
+    private bool _plusAntes;
+
+    /// <summary>Se avisa cuando Plus termina con la app abierta, con la lista de lo que cambió.</summary>
+    public event Action<List<string>, bool>? PlusTerminado;
+
+    /// <summary>Vuelve a comprobar la clave (o la prueba) con la fecha de hoy.</summary>
+    public void RevisarPlus()
+    {
+        if (Plus.Activa) Plus.Comprobar(Config.Licencia);
+    }
+
+    private void AlCambiarPlus()
+    {
+        var antes = _plusAntes;
+        _plusAntes = Plus.Activa;
+        if (Plus.Activa || !antes) return;
+        var cambios = QuitarBeneficiosPlus(out var reiniciar);
+        Anotar(Plus.Mensaje.Length > 0 ? Plus.Mensaje : "Tu Ryses Plus terminó. Estás usando Ryses gratis.", "aviso");
+        PlusTerminado?.Invoke(cambios, reiniciar);
+    }
+
+    /// <summary>
+    /// Sin Plus: todo vuelve a lo de Ryses gratis (perfil, Legacy, colores, fondo, mapeos).
+    /// Devuelve qué cambió; reiniciar = los colores necesitan volver a abrir Ryses.
+    /// </summary>
+    public List<string> QuitarBeneficiosPlus(out bool reiniciar)
+    {
+        var cambios = new List<string>();
+        reiniciar = false;
+        if (_perfil.EsPlus)
+        {
+            var normal = Perfiles.FirstOrDefault(p => !p.EsPlus) ?? _perfil;
+            _perfil = normal; Config.PerfilActivo = normal.Nombre;
+            Avisar(nameof(Perfil)); Avisar(nameof(Comando));
+            cambios.Add($"Perfil de rendimiento: vuelve a «{normal.Nombre}»");
+        }
+        if (Config.VideoIphone == "legacy" && !LegacyPermitido)
+        {
+            CambiarModoIphone("nuevo");
+            cambios.Add("Conexión: Legacy (alta calidad) pasa a Main");
+        }
+        if (!Tema.EsDeLista(Config.ColorAcento, true) || !Tema.EsDeLista(Config.ColorOscuro, false))
+        {
+            if (!Tema.EsDeLista(Config.ColorAcento, true)) Config.ColorAcento = Tema.AcentoPredeterminado;
+            if (!Tema.EsDeLista(Config.ColorOscuro, false)) Config.ColorOscuro = Tema.OscuroPredeterminado;
+            reiniciar = true;
+            cambios.Add("Colores propios: vuelven a los de Ryses (al reiniciar)");
+        }
+        if (Config.Fondo == "degradado") cambios.Add("Fondo degradado: vuelve al fondo normal");
+        if (!string.IsNullOrWhiteSpace(Config.ImagenFondo)) cambios.Add("Imagen de fondo: se oculta");
+        if (PerfilesMapeador.Count > 1) cambios.Add($"Mapeo: te quedas con «{MapeoActual}»; cambiar a otro pide Plus");
+        cambios.Add("Imagen: sesiones de 60 minutos, marca Ryses y suavizado básico");
+        Guardar();
+        return cambios;
     }
 
     /// <summary>Legacy da ~4 veces más calidad que Main. Es de Ryses Plus, salvo en iOS 17–26,

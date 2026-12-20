@@ -19,8 +19,61 @@ public partial class App : Application
         TaskScheduler.UnobservedTaskException += (_, e) => { Registrar(e.Exception); e.SetObserved(); };
     }
 
+    private static Mutex? _unica;
+    private static EventWaitHandle? _mostrar;
+
+    /// <summary>Suelta el candado de «una sola ventana» (para reiniciar Ryses sin que la copia nueva se cierre).</summary>
+    public static void SoltarInstancia()
+    {
+        try { _unica?.ReleaseMutex(); } catch { }
+        _unica?.Dispose(); _unica = null;
+    }
+
     protected override void OnStartup(StartupEventArgs e)
     {
+        // Modo instalador: la versión nueva, desde su carpeta temporal, instala encima de la actual
+        if (e.Args.Length >= 3 && e.Args[0] == "--instalar")
+        {
+            StartupUri = null;
+            ShutdownMode = ShutdownMode.OnLastWindowClose;
+            var dic = Resources.MergedDictionaries;
+            dic.Add(Cargar("Tema/Tokens.xaml"));
+            try { Tema.Aplicar(Almacen.CargarConfig(), true); } catch (Exception ex) { Registrar(ex); }
+            dic.Add(Cargar("Tema/Iconos.xaml"));
+            dic.Add(Cargar("Tema/Controles.xaml"));
+            base.OnStartup(e);
+            var pid = e.Args.Length >= 5 && int.TryParse(e.Args[4], out var n) ? n : 0;
+            new Ventanas.Instalador(e.Args[1], e.Args[2], e.Args.Length >= 4 ? e.Args[3] : "", pid).Show();
+            return;
+        }
+
+        // Una sola ventana de Ryses: si ya hay una abierta, se trae al frente y esta se cierra
+        _unica = new Mutex(false, @"Local\Ryses.App.Unica");
+        bool primera;
+        try { primera = _unica.WaitOne(0); } catch (AbandonedMutexException) { primera = true; }
+        _mostrar = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Ryses.App.Mostrar");
+        if (!primera)
+        {
+            _mostrar.Set();
+            _unica.Dispose(); _unica = null;
+            StartupUri = null;
+            Shutdown();
+            return;
+        }
+        var hilo = new Thread(() =>
+        {
+            while (_mostrar.WaitOne())
+                Dispatcher.BeginInvoke(() =>
+                {
+                    if (MainWindow is not { } v) return;
+                    if (!v.IsVisible) v.Show();
+                    if (v.WindowState == WindowState.Minimized) v.WindowState = WindowState.Normal;
+                    v.Activate(); v.Topmost = true; v.Topmost = false; v.Focus();
+                });
+        }) { IsBackground = true, Name = "Ryses.Mostrar" };
+        hilo.Start();
+        Exit += (_, _) => SoltarInstancia();
+
         // Colores del tema elegido en Apariencia, antes de que se cree cualquier ventana
         // Orden importante: los estilos (Controles.xaml) toman los colores al cargarse, así que
         // primero se cargan los colores, se cambian por los del tema y recién después los estilos.
@@ -43,6 +96,7 @@ public partial class App : Application
         // Se abre la nueva copia cuando esta ya cerró todo (motor del iPhone, video, configuración guardada)
         Current.Exit += (_, _) =>
         {
+            SoltarInstancia();
             try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(exe)! }); }
             catch (Exception ex) { Registrar(ex); }
         };

@@ -40,46 +40,45 @@ public partial class InfoVista : UserControl
 
     private async void Buscar_Click(object sender, RoutedEventArgs e) => await ComprobarVersionAsync();
 
-    private async void Instalar_Click(object sender, RoutedEventArgs e)
+    private void Instalar_Click(object sender, RoutedEventArgs e)
     {
-        if (_info == null || _instalando) return;
-        var acepta = MessageBox.Show(
-            _info.Paquete.Length > 0
-                ? $"Se descargará {_info.Remota}.\n\n{_info.Titulo}\n\nRyses se cerrará unos segundos, instalará la versión nueva y volverá a abrirse. Tus perfiles y ajustes se conservan.\n\n¿Actualizar ahora?"
-                : $"Se descargará {_info.Remota}.\n\n{_info.Titulo}\n\n¿Deseas descargar e instalar el actualizador?",
-            "Ryses · Actualización", MessageBoxButton.YesNo, MessageBoxImage.Question);
-        if (acepta != MessageBoxResult.Yes) return;
-
+        if (_info is not { } info || _instalando) return;
         _instalando = true;
         BotonInstalar.IsEnabled = false;
         BotonBuscar.IsEnabled = false;
-        ProgresoDescarga.Visibility = Visibility.Visible;
-        var progreso = new Progress<double>(v => ProgresoDescarga.Value = v);
         try
         {
-            if (_info.Paquete.Length > 0)
+            var version = "V " + info.Remota.TrimStart('v', 'V');
+            var notas = info.Notas.Count > 0 ? info.Notas : new List<string> { info.Titulo };
+            if (info.Paquete.Length > 0)
             {
-                var carpeta = await Actualizador.PrepararPaqueteAsync(_info, progreso);
-                EstadoActualizacion.Text = "Instalando… Ryses se volverá a abrir en unos segundos.";
-                _c.Anotar("Actualización " + _info.Remota + " lista: Ryses se reinicia para instalarla", "ok");
-                Actualizador.InstalarAlCerrar(carpeta);
-                Application.Current.Shutdown();
+                Ventanas.Dialogo.Ejecutar($"Actualizar a {version}",
+                    $"Tienes {_c.VersionCorta}. Ryses se cerrará unos segundos, instalará la versión nueva y volverá a abrirse. Tus perfiles, mapeos y ajustes se conservan.",
+                    "Actualizar ahora", "Más tarde", async d =>
+                    {
+                        var progreso = new Progress<double>(v => d.Progreso(v, $"Descargando {version}… {v:P0}"));
+                        var carpeta = await Actualizador.PrepararPaqueteAsync(info, progreso);
+                        d.Progreso(null, "Abriendo el instalador… Ryses se cerrará ahora.");
+                        _c.Anotar($"Actualización {version} descargada y comprobada: Ryses se cierra para instalarla", "ok");
+                        Actualizador.IniciarInstalador(carpeta, info.Remota);
+                        await Task.Delay(600);
+                        d.Liberar();
+                        Application.Current.Shutdown();
+                    }, notas, "I.Descarga");
                 return;
             }
-            var archivo = await Actualizador.DescargarAsync(_info, progreso);
-            EstadoActualizacion.Text = "Descarga terminada. Se abrirá el instalador.";
-            _c.Anotar("Actualización descargada: " + Path.GetFileName(archivo), "ok");
-            Controlador.Abrir(archivo);
-        }
-        catch (Exception ex)
-        {
-            EstadoActualizacion.Text = "No se pudo descargar: " + ex.Message;
-            _c.Anotar("Error al actualizar: " + ex.Message, "aviso");
+            Ventanas.Dialogo.Ejecutar($"Actualizar a {version}", "Se descargará el instalador de la versión nueva y se abrirá al terminar.",
+                "Descargar", "Más tarde", async d =>
+                {
+                    var progreso = new Progress<double>(v => d.Progreso(v, $"Descargando {version}… {v:P0}"));
+                    var archivo = await Actualizador.DescargarAsync(info, progreso);
+                    _c.Anotar("Actualización descargada: " + Path.GetFileName(archivo), "ok");
+                    Controlador.Abrir(archivo);
+                }, notas, "I.Descarga");
         }
         finally
         {
             _instalando = false;
-            ProgresoDescarga.Visibility = Visibility.Collapsed;
             BotonBuscar.IsEnabled = true;
             BotonInstalar.IsEnabled = true;
         }

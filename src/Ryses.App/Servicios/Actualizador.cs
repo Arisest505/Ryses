@@ -17,6 +17,8 @@ public sealed record Actualizacion
     public string Paquete { get; init; } = "";
     /// <summary>Huella sha256 del paquete que publica GitHub (vacía si no la da).</summary>
     public string HuellaPaquete { get; init; } = "";
+    /// <summary>Novedades de la versión (líneas «- …» de sus notas).</summary>
+    public List<string> Notas { get; init; } = new();
     public string Mensaje { get; init; } = "";
     public string Error { get; init; } = "";
     /// <summary>Versión más nueva que por ahora es solo para Ryses Plus (acceso anticipado).</summary>
@@ -58,7 +60,7 @@ public static class Actualizador
                 return new Actualizacion { Actual = versionActual, Error = $"El servidor respondió {(int)respuesta.StatusCode}", Mensaje = "No se pudo comprobar la versión." };
 
             using var doc = JsonDocument.Parse(await respuesta.Content.ReadAsStringAsync());
-            var lanzadas = new List<(Version v, string tag, string titulo, string url, string exe, string zip, string huella)>();
+            var lanzadas = new List<(Version v, string tag, string titulo, string url, string exe, string zip, string huella, List<string> notas)>();
             foreach (var r in doc.RootElement.EnumerateArray())
             {
                 if (r.TryGetProperty("draft", out var d) && d.GetBoolean()) continue;
@@ -85,7 +87,9 @@ public static class Actualizador
                             }
                         }
                     }
-                lanzadas.Add((v, tag, titulo, url, exe, zip, huella));
+                var cuerpo = r.TryGetProperty("body", out var b) && b.ValueKind == JsonValueKind.String ? b.GetString() ?? "" : "";
+                var notas = cuerpo.Split('\n').Select(l => l.Trim()).Where(l => l.StartsWith("- ") || l.StartsWith("* ")).Select(l => l[2..].Trim()).ToList();
+                lanzadas.Add((v, tag, titulo, url, exe, zip, huella, notas));
             }
             if (lanzadas.Count == 0) return new Actualizacion { Actual = versionActual, Mensaje = "Aún no hay versiones publicadas." };
             lanzadas.Sort((a, b) => b.v.CompareTo(a.v));
@@ -101,7 +105,7 @@ public static class Actualizador
 
             return new Actualizacion
             {
-                Hay = true, Actual = versionActual, Remota = r0.tag, Titulo = r0.titulo, Url = r0.url, Descarga = r0.exe, Paquete = r0.zip, HuellaPaquete = r0.huella, Anticipada = anticipada,
+                Hay = true, Actual = versionActual, Remota = r0.tag, Titulo = r0.titulo, Url = r0.url, Descarga = r0.exe, Paquete = r0.zip, HuellaPaquete = r0.huella, Notas = r0.notas, Anticipada = anticipada,
                 Mensaje = $"Hay una versión nueva: {r0.tag} · {r0.titulo}.{avisoPlus}",
             };
         }
@@ -169,38 +173,48 @@ public static class Actualizador
     }
 
     /// <summary>
-    /// Deja un programa pequeño esperando a que Ryses se cierre: copia los archivos nuevos encima
-    /// y vuelve a abrir Ryses. Después hay que cerrar la app.
+    /// Abre el instalador de la versión nueva (su propio Ryses.exe, desde la carpeta temporal).
+    /// Él espera a que esta ventana se cierre, copia los archivos y vuelve a abrir Ryses. Después hay que cerrar la app.
     /// </summary>
-    public static void InstalarAlCerrar(string carpeta)
+    public static void IniciarInstalador(string carpeta, string version)
     {
+        var exe = Path.Combine(carpeta, "publicar", "Ryses.exe");
+        if (!File.Exists(exe)) throw new InvalidOperationException("El paquete no trae el instalador de Ryses.");
         var destino = Rutas.Raiz.TrimEnd('\\', '/');
-        var exe = Path.Combine(destino, "publicar", "Ryses.exe");
-        var registro = Path.Combine(Rutas.DatosRyses, "logs", "actualizacion.log");
-        Directory.CreateDirectory(Path.GetDirectoryName(registro)!);
-        var pid = Environment.ProcessId;
-        var script = Path.Combine(Path.GetDirectoryName(carpeta)!, "instalar-actualizacion.cmd");
-        File.WriteAllText(script, $"""
-            @echo off
-            chcp 65001 >nul
-            echo %date% %time% esperando que Ryses se cierre >> "{registro}"
-            set n=0
-            :espera
-            tasklist /FI "PID eq {pid}" /NH 2>nul | find /I "Ryses" >nul || goto copiar
-            set /a n+=1
-            if %n% GEQ 60 goto copiar
-            timeout /t 1 /nobreak >nul
-            goto espera
-            :copiar
-            robocopy "{carpeta}" "{destino}" /E /R:10 /W:1 /NP /NFL /NDL >> "{registro}"
-            if %ERRORLEVEL% GEQ 8 (echo %date% %time% ERROR al copiar: %ERRORLEVEL% >> "{registro}") else (echo %date% %time% actualizacion instalada >> "{registro}" & rmdir /S /Q "{carpeta}")
-            start "" /D "{Path.GetDirectoryName(exe)}" "{exe}"
-            """.Replace("\n", "\r\n"), new System.Text.UTF8Encoding(false));
-        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c \"{script}\"")
+        var psi = new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe)! };
+        foreach (var a in new[] { "--instalar", carpeta, destino, version.TrimStart('v', 'V'), Environment.ProcessId.ToString() }) psi.ArgumentList.Add(a);
+        System.Diagnostics.Process.Start(psi);
+    }
+
+    /// <summary>Borra lo que dejaron actualizaciones anteriores en la carpeta temporal.</summary>
+    public static void LimpiarTemporales()
+    {
+        try
         {
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            WorkingDirectory = Path.GetDirectoryName(carpeta)!,
-        });
+            var dir = Path.Combine(Path.GetTempPath(), "Ryses");
+            if (!Directory.Exists(dir)) return;
+            foreach (var d in Directory.GetDirectories(dir))
+            {
+                var n = Path.GetFileName(d);
+                if (n.StartsWith("actualizacion-") || n.StartsWith("respaldo-")) try { Directory.Delete(d, true); } catch { }
+            }
+            foreach (var f in Directory.GetFiles(dir, "*.cmd")) try { File.Delete(f); } catch { }
+        }
+        catch { }
+    }
+
+    /// <summary>Novedades de una versión según versiones.json de esta instalación.</summary>
+    public static List<string> NotasLocales(string version)
+    {
+        try
+        {
+            var v = version.Trim().TrimStart('V', 'v', ' ');
+            using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(Rutas.Raiz, "versiones.json")));
+            foreach (var e in doc.RootElement.EnumerateArray())
+                if (e.TryGetProperty("version", out var ver) && ver.GetString() == v && e.TryGetProperty("cambios", out var c))
+                    return c.EnumerateArray().Select(x => x.GetString() ?? "").Where(x => x.Length > 0).ToList();
+        }
+        catch { }
+        return new();
     }
 }

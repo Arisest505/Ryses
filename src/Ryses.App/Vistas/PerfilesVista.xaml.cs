@@ -17,8 +17,8 @@ public partial class PerfilesVista : UserControl
     private void Eliminar_Click(object sender, RoutedEventArgs e)
     {
         if (_c.Perfiles.Count <= 1) { _c.Anotar("Debe quedar al menos un perfil", "aviso"); return; }
-        var r = MessageBox.Show($"¿Eliminar el perfil «{_c.Perfil.Nombre}»?", "Ryses", MessageBoxButton.YesNo, MessageBoxImage.Question);
-        if (r == MessageBoxResult.Yes) _c.EliminarPerfil(_c.Perfil);
+        if (Ventanas.Dialogo.Preguntar("Eliminar perfil", $"¿Eliminar el perfil «{_c.Perfil.Nombre}»? No se puede deshacer.", "Eliminar", "Cancelar", icono: "I.Deslizadores"))
+            _c.EliminarPerfil(_c.Perfil);
     }
 
     private void Importar_Click(object sender, RoutedEventArgs e)

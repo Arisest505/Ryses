@@ -55,7 +55,13 @@ public sealed partial class SesionJuego
         _c.Plus.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName != nameof(Suscripcion.Activa)) return;
-            _ui.BeginInvoke(() => { Mapeo.SuavizadoAvanzado = _c.Plus.Activa; AplicarMarcas(); });
+            _ui.BeginInvoke(() =>
+            {
+                Mapeo.SuavizadoAvanzado = _c.Plus.Activa;
+                AplicarMarcas();
+                // Si Plus termina con la imagen abierta, desde ahora cuenta la sesión gratis de 60 minutos
+                if (!_c.Plus.Activa && Abierta && _inicioGratis == default) { _inicioGratis = DateTime.Now; _avisoGratis = false; }
+            });
         };
         _c.Config.PropertyChanged += (_, e) =>
         {

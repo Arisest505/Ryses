@@ -110,17 +110,31 @@ public partial class MainWindow : Window
         _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); Animar(Toast, OpacityProperty, 0, 220); AnimarTraslado(Toast, 16, 220); };
         ActualizarLed();
         ContentRendered += (_, _) => AvisarActualizada();
+        _c.PlusTerminado += (cambios, reiniciar) =>
+        {
+            const string titulo = "Tu Ryses Plus terminó";
+            var texto = "Sigues usando Ryses gratis. Esto vuelve a lo de la versión gratis:";
+            if (reiniciar)
+            {
+                if (Ventanas.Dialogo.Preguntar(titulo, texto + "\n\nLos colores cambian al volver a abrir Ryses.", "Reiniciar ahora", "Más tarde", cambios, "I.Corona"))
+                    App.Reiniciar();
+            }
+            else Ventanas.Dialogo.Informar(titulo, texto, cambios, "Entendido", "I.Corona");
+        };
     }
 
     /// <summary>Después de actualizar, avisa una vez con qué versión se abrió Ryses.</summary>
     private void AvisarActualizada()
     {
+        _ = Task.Delay(TimeSpan.FromSeconds(20)).ContinueWith(_ => Actualizador.LimpiarTemporales());
         var ahora = _c.VersionCorta;
         var antes = _c.Config.UltimaVersion;
         if (antes == ahora) return;
         _c.Config.UltimaVersion = ahora;
         _c.Guardar();
-        if (antes.Length > 0) _c.Anotar($"Ryses se actualizó de {antes} a {ahora}. Mira las novedades en Información", "ok");
+        if (antes.Length == 0) return;
+        _c.Anotar($"Ryses se actualizó de {antes} a {ahora}", "ok");
+        Ventanas.Dialogo.Informar($"Ryses se actualizó a {ahora}", $"Antes tenías {antes}. Esto es lo nuevo:", Actualizador.NotasLocales(ahora), "Entendido", "I.Descarga");
     }
 
     // ------------------------------------------------------------------ Diseño adaptable (4K, 1080p, 1600×1024, 1600×900, 1440×1080)
