@@ -56,8 +56,8 @@ public partial class App : Application
         {
             _mostrar.Set();
             _unica.Dispose(); _unica = null;
-            StartupUri = null;
-            Shutdown();
+            // Shutdown() dentro del arranque dejaba el proceso vivo y oculto: se sale del todo
+            Environment.Exit(0);
             return;
         }
         var hilo = new Thread(() =>
