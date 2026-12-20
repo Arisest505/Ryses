@@ -446,6 +446,21 @@ public sealed class Controlador : Observable
         _juego?.RefrescarBarra();
     }
 
+    /// <summary>Guarda la versión de iOS del iPhone y, si Legacy ya no le corresponde (iOS 27+ sin Plus), vuelve a Main.</summary>
+    private void RevisarIos(string? ios)
+    {
+        if (int.TryParse((ios ?? "").Split('.')[0], out var mayor) && mayor > 0 && mayor != Config.IosMayor)
+        {
+            Config.IosMayor = mayor;
+            Guardar();
+        }
+        if (Config.VideoIphone == "legacy" && !LegacyPermitido)
+        {
+            Anotar("Legacy (alta calidad) es de Ryses Plus en iOS 27 o más nuevo. Ryses sigue en Main.", "aviso");
+            CambiarModoIphone("nuevo");
+        }
+    }
+
     public bool CambiarModoIphone(string modo)
     {
         if (modo == "legacy" && !LegacyPermitido)
@@ -516,6 +531,9 @@ public sealed class Controlador : Observable
                 if (paso != null && paso.Estado != "ok")
                     Estado = string.IsNullOrEmpty(paso.Detalle) ? paso.Nombre + "…" : paso.Detalle;
                 break;
+            case "telefono":
+                RevisarIos(ev["ios"]);
+                break;
             case "listo":
                 RegistrarTiempo("LISTO " + ev["modelo"]);
                 foreach (var p in Pasos) p.Estado = "ok";
@@ -525,16 +543,7 @@ public sealed class Controlador : Observable
                 if (int.TryParse(ev["alto"], out var alt) && alt > 0) Juego.Alto = alt;
                 if (int.TryParse(ev["grados"], out var gr)) Juego.Grados = gr;
                 if (ev["modelo"] is { } m) Dispositivo = $"{m} · iOS {ev["ios"]}";
-                if (int.TryParse((ev["ios"] ?? "").Split('.')[0], out var iosMayor) && iosMayor > 0 && iosMayor != Config.IosMayor)
-                {
-                    Config.IosMayor = iosMayor;
-                    Guardar();
-                }
-                if (Config.VideoIphone == "legacy" && !LegacyPermitido)
-                {
-                    Anotar("Legacy (alta calidad) es de Ryses Plus en iOS 27 o más nuevo. Ryses sigue en Main.", "aviso");
-                    CambiarModoIphone("nuevo");
-                }
+                RevisarIos(ev["ios"]);
                 if (ev["ancho"] is { } an && an != "0") Resolucion = $"{an}×{ev["alto"]}";
                 Estado = "Conectado";
                 Anotar($"Listo · {Dispositivo} {Resolucion}", "ok");

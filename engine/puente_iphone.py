@@ -958,6 +958,8 @@ async def conectar(entrada: Entrada, pasos: Pasos, legado: Optional[Legado] = No
     lockdown = await confiar(udid, pasos)
     try:
         datos = await revisar_telefono(lockdown, pasos)
+        # La app necesita la versión de iOS antes de elegir el modo de video (Legacy gratis en iOS 17-26)
+        emitir("telefono", modelo=datos.get("modelo", ""), ios=datos.get("ios", ""))
         datos["serie"] = udid
         version = Version(lockdown.product_version)
         montada = await imagen_montada(lockdown)
