@@ -489,10 +489,16 @@ def _buscar_qt(udid: str = "") -> Optional[Interfaz]:
     return encontrada
 
 
-def activar(udid: str = "", espera: float = ESPERA_QT) -> tuple:
+def activar(udid: str = "", espera: float = ESPERA_QT, forzar: bool = False) -> tuple:
+    # Una interfaz QuickTime residual de otra sesión NO significa que el iPhone esté mandando video:
+    # sin el pedido 0x52 el dispositivo nunca entra en streaming (recibidos=0). Por eso se fuerza
+    # el pedido al empezar cada sesión, aunque ya exista una interfaz con nuestro GUID.
     qt = _buscar_qt(udid)
-    if qt is not None:
+    if qt is not None and not forzar:
         return qt, False
+    if qt is not None:
+        qt.cerrar()   # se suelta antes de reenumerar
+        qt = None
     otras = interfaces(udid)
     limite = time.monotonic() + ESPERA_INTERFAZ
     if not otras and pedir_preparacion():
@@ -505,8 +511,16 @@ def activar(udid: str = "", espera: float = ESPERA_QT) -> tuple:
         otras = interfaces(udid)
     if not otras:
         raise video_qt.ErrorQT("no hay ninguna interfaz del iPhone con WinUSB para mandar el pedido 0x52", "mi00_absent_ask_replug")
+    # Se manda desde la interfaz de fotos (clase 06) si está disponible; si solo queda la de
+    # QuickTime, se usa esa misma. El pedido 0x52/wValue=2 fuerza la reenumeración a QuickTime.
+    objetivo = next(
+        (i for i in otras if (i.clase, i.subclase) != (video_qt.CLASE_VENDEDOR, video_qt.SUBCLASE_QT)),
+        otras[0] if otras else None,
+    )
+    if objetivo is None:
+        raise video_qt.ErrorQT("no hay interfaz para mandar el pedido 0x52", "mi00_absent_ask_replug")
     try:
-        otras[0].control(video_qt.TIPO_PEDIDO_QT, video_qt.PEDIDO_QT, 0, 2)
+        objetivo.control(video_qt.TIPO_PEDIDO_QT, video_qt.PEDIDO_QT, 0, 2)
     except video_qt.ErrorQT as error:
         log.warning("el pedido 0x52 dio error: %s", error.detalle)
     finally:

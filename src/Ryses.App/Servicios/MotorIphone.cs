@@ -36,6 +36,8 @@ public sealed class MotorIphone
 
     public event Action<EventoMotor>? Evento;
     public event Action<string>? Aviso;
+    /// <summary>Avisa a la app cuando el circuit breaker cambia Legacy → Main.</summary>
+    public event Action<string>? ModoCambiado;
     public event Action<double>? Latencia;
     /// <summary>Cuadros por segundo que el iPhone mandó de verdad (antes de decodificar) y paquetes perdidos en ese segundo.</summary>
     public event Action<int, int, double>? FpsIphone;
@@ -53,7 +55,10 @@ public sealed class MotorIphone
 
     public void CambiarModo(string modo)
     {
-        Modo = modo is "legacy" ? "legacy" : "nuevo";
+        var nuevo = modo is "legacy" ? "legacy" : "nuevo";
+        var cambio = nuevo != Modo;
+        Modo = nuevo;
+        if (cambio) ModoCambiado?.Invoke(Modo);
         if (_deseado) _ = ReiniciarAsync();
     }
 

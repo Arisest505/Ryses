@@ -251,10 +251,45 @@ internal static class Program
         return n > 0 ? 0 : 3;
     }
 
+    /// <summary>
+    /// Quita los filtros UMDF de Apple (WUDFRd + AppleKmdfFilter) de las interfaces del iPhone.
+    /// Windows los reinstala al cambiar el driver y vuelven a bloquear el controlador en modo de
+    /// usuario (evento 10116), que corta usbmux y deja el video Legacy sin cuadros.
+    /// </summary>
+    private static void QuitarFiltrosUmdf()
+    {
+        try
+        {
+            using var baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
+            using var usb = baseKey.OpenSubKey(@"SYSTEM\CurrentControlSet\Enum\USB");
+            if (usb == null) return;
+            foreach (var dispositivo in usb.GetSubKeyNames())
+            {
+                if (!dispositivo.StartsWith("VID_05AC&", StringComparison.OrdinalIgnoreCase)) continue;
+                using var key = usb.OpenSubKey(dispositivo);
+                if (key == null) continue;
+                foreach (var instancia in key.GetSubKeyNames())
+                {
+                    using var k = key.OpenSubKey(instancia, true);
+                    if (k == null) continue;
+                    var actuales = k.GetValue("UpperFilters") as string[] ?? Array.Empty<string>();
+                    var limpios = actuales.Where(f => !f.Equals("WUDFRd", StringComparison.OrdinalIgnoreCase)
+                                                   && !f.Equals("AppleKmdfFilter", StringComparison.OrdinalIgnoreCase)).ToArray();
+                    if (limpios.Length == actuales.Length) continue;
+                    if (limpios.Length == 0) k.DeleteValue("UpperFilters", false);
+                    else k.SetValue("UpperFilters", limpios, RegistryValueKind.MultiString);
+                    Anotar($"UMDF: filtros quitados en {dispositivo}\\{instancia}");
+                }
+            }
+        }
+        catch (Exception ex) { Anotar("UMDF: no se pudieron quitar los filtros: " + ex.Message); }
+    }
+
     // ------------------------------------------------------------------ preparar
     private static int Preparar(int segundos)
     {
         if (!EsAdmin()) { Anotar("preparar: hace falta permiso de administrador"); return 5; }
+        QuitarFiltrosUmdf();
         var limite = DateTime.UtcNow.AddSeconds(Math.Clamp(segundos, 0, 60));
         int puestos = 0, fallos = 0;
         bool vioQt = false;

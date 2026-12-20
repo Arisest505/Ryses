@@ -240,3 +240,13 @@ Toda entrada nueva se añade al final de esta tabla.
 | `release` | Paso a **V 0.2.3**: primera versión que se instala con el instalador nuevo (0.2.2 → 0.2.3 desde Información) | `Ryses.App.csproj`, `versiones.json` |
 | `fix` | Probado en la PC: el instalador de la 0.2.3 se quedaba oculto al arrancar (StartupUri = null lanza ArgumentNullException en WPF). Se quita StartupUri de App.xaml: MainWindow se crea en OnStartup solo en el arranque normal. Si el modo --instalar falla al arrancar, se anota en actualizacion.log, se reabre la versión actual y el proceso sale. La release 0.2.3 se retira | `App.xaml`, `App.xaml.cs` |
 | `release` | Paso a **V 0.2.4** | `Ryses.App.csproj`, `versiones.json` |
+
+## 2026-12-20 · Investigación Legacy (video que no llega y ciclo conectar/desconectar)
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `fix` | Causa 1: los filtros UMDF de Apple (WUDFRd + AppleKmdfFilter) reaparecieron en MI_01 (evento 10116) y bloqueaban usbmux. El ayudante los quita en cada `preparar` | `src/Ryses.Driver/Program.cs` |
+| `fix` | Causa 2: al cerrarse usbmux, el motor pedía reiniciar el USB y destruía la sesión Legacy recién abierta (error 433). Ya no se reinicia mientras Legacy esté activo | `engine/puente_iphone.py` |
+| `fix` | Causa 3: una interfaz QuickTime residual hacía creer que Legacy ya estaba encendido y se saltaba el `0x52`; ahora se cierra el handle y se fuerza la reenumeración cuando hace falta | `engine/winusb_qt.py` |
+| `fix` | El circuito Legacy → Main實際amente no actualizaba la configuración, así que al reiniciar volvía a Legacy; ahora `ModoCambiado` sincroniza `Config.VideoIphone` | `Servicios/MotorIphone.cs`, `Controlador.cs` |
+| `audit` | Verificación: con Main el motor entregó 549 paquetes/54 cuadros en 1 s; con Legacy, después de la limpieza, Windows sigue devolviendo error 433 en la interfaz WinUSB hasta reconectar el cable físicamente | `registros/` |

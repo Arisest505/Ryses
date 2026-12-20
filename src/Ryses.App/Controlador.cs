@@ -86,6 +86,13 @@ public sealed class Controlador : Observable
         _perfil = Perfiles.FirstOrDefault(p => p.Nombre == Config.PerfilActivo) ?? Perfiles[0];
 
         Iphone.Registros = Config.RegistrosDetallados;
+        Iphone.ModoCambiado += modo => _ui.BeginInvoke(() =>
+        {
+            if (Config.VideoIphone == modo) return;
+            Config.VideoIphone = modo;
+            Avisar(nameof(Config));
+            Guardar();
+        });
         Iphone.Evento += ev => _ui.BeginInvoke(() => AlEvento(ev));
         Iphone.Aviso += t => _ui.BeginInvoke(() => Anotar(t, "motor"));
         Iphone.Latencia += ms => _ui.BeginInvoke(() => AlLatencia(ms));
