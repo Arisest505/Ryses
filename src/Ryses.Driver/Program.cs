@@ -126,7 +126,10 @@ internal static class Program
               </Actions>
             </Task>
             """;
-        var archivo = Path.Combine(Path.GetTempPath(), $"ryses-tarea-{Guid.NewGuid():N}.xml");
+        // Se escribe en la carpeta protegida de Ryses (solo administradores) y no en Temp, para que nadie
+        // pueda cambiar la definición entre que se escribe y Windows la lee con privilegios
+        Directory.CreateDirectory(Carpeta);
+        var archivo = Path.Combine(Carpeta, $"tarea-{Guid.NewGuid():N}.xml");
         try
         {
             File.WriteAllText(archivo, xml, System.Text.Encoding.Unicode);
