@@ -13,6 +13,10 @@ public sealed record Actualizacion
     public string Titulo { get; init; } = "";
     public string Url { get; init; } = "";
     public string Descarga { get; init; } = "";
+    /// <summary>Paquete .zip con los archivos de Ryses: se instala solo, cerrando y volviendo a abrir la app.</summary>
+    public string Paquete { get; init; } = "";
+    /// <summary>Huella sha256 del paquete que publica GitHub (vacía si no la da).</summary>
+    public string HuellaPaquete { get; init; } = "";
     public string Mensaje { get; init; } = "";
     public string Error { get; init; } = "";
     /// <summary>Versión más nueva que por ahora es solo para Ryses Plus (acceso anticipado).</summary>
@@ -49,12 +53,12 @@ public static class Actualizador
             using var respuesta = await client.GetAsync(Api);
 
             if (respuesta.StatusCode == System.Net.HttpStatusCode.NotFound)
-                return new Actualizacion { Actual = versionActual, Mensaje = "Aún no hay versiones publicadas en GitHub." };
+                return new Actualizacion { Actual = versionActual, Mensaje = "Aún no hay versiones publicadas." };
             if (!respuesta.IsSuccessStatusCode)
-                return new Actualizacion { Actual = versionActual, Error = $"GitHub respondió {(int)respuesta.StatusCode}", Mensaje = "No se pudo comprobar la versión." };
+                return new Actualizacion { Actual = versionActual, Error = $"El servidor respondió {(int)respuesta.StatusCode}", Mensaje = "No se pudo comprobar la versión." };
 
             using var doc = JsonDocument.Parse(await respuesta.Content.ReadAsStringAsync());
-            var lanzadas = new List<(Version v, string tag, string titulo, string url, string exe)>();
+            var lanzadas = new List<(Version v, string tag, string titulo, string url, string exe, string zip, string huella)>();
             foreach (var r in doc.RootElement.EnumerateArray())
             {
                 if (r.TryGetProperty("draft", out var d) && d.GetBoolean()) continue;
@@ -63,18 +67,27 @@ public static class Actualizador
                 if (Parsear(tag) is not { } v) continue;
                 var titulo = r.TryGetProperty("name", out var n) ? n.GetString() ?? tag : tag;
                 var url = r.TryGetProperty("html_url", out var h) ? h.GetString() ?? "" : "";
-                var exe = "";
+                string exe = "", zip = "", huella = "";
                 if (r.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
                     foreach (var a in assets.EnumerateArray())
                     {
                         var nombre = a.TryGetProperty("name", out var nm) ? nm.GetString() ?? "" : "";
-                        if (!nombre.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) continue;
-                        exe = a.TryGetProperty("browser_download_url", out var u) ? u.GetString() ?? "" : "";
-                        break;
+                        var enlace = a.TryGetProperty("browser_download_url", out var u) ? u.GetString() ?? "" : "";
+                        if (exe.Length == 0 && nombre.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) exe = enlace;
+                        else if (zip.Length == 0 && nombre.StartsWith("Ryses-", StringComparison.OrdinalIgnoreCase)
+                                 && nombre.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+                        {
+                            zip = enlace;
+                            if (a.TryGetProperty("digest", out var dg) && dg.ValueKind == JsonValueKind.String)
+                            {
+                                var texto = dg.GetString() ?? "";
+                                if (texto.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase)) huella = texto[7..].ToLowerInvariant();
+                            }
+                        }
                     }
-                lanzadas.Add((v, tag, titulo, url, exe));
+                lanzadas.Add((v, tag, titulo, url, exe, zip, huella));
             }
-            if (lanzadas.Count == 0) return new Actualizacion { Actual = versionActual, Mensaje = "Aún no hay versiones publicadas en GitHub." };
+            if (lanzadas.Count == 0) return new Actualizacion { Actual = versionActual, Mensaje = "Aún no hay versiones publicadas." };
             lanzadas.Sort((a, b) => b.v.CompareTo(a.v));
 
             // Plus recibe la más nueva; los demás, la anterior (si solo hay una, es para todos)
@@ -88,25 +101,30 @@ public static class Actualizador
 
             return new Actualizacion
             {
-                Hay = true, Actual = versionActual, Remota = r0.tag, Titulo = r0.titulo, Url = r0.url, Descarga = r0.exe, Anticipada = anticipada,
+                Hay = true, Actual = versionActual, Remota = r0.tag, Titulo = r0.titulo, Url = r0.url, Descarga = r0.exe, Paquete = r0.zip, HuellaPaquete = r0.huella, Anticipada = anticipada,
                 Mensaje = $"Hay una versión nueva: {r0.tag} · {r0.titulo}.{avisoPlus}",
             };
         }
         catch (Exception ex)
         {
-            return new Actualizacion { Actual = versionActual, Error = ex.Message, Mensaje = "Sin conexión con GitHub." };
+            return new Actualizacion { Actual = versionActual, Error = ex.Message, Mensaje = "Sin conexión con el servidor de actualizaciones." };
         }
     }
 
-    public static async Task<string> DescargarAsync(Actualizacion info, IProgress<double>? progreso = null)
+    public static Task<string> DescargarAsync(Actualizacion info, IProgress<double>? progreso = null)
     {
         if (string.IsNullOrWhiteSpace(info.Descarga)) throw new InvalidOperationException("Esta versión no trae un instalador .exe.");
-        var destino = Path.Combine(Path.GetTempPath(), "Ryses", Path.GetFileName(new Uri(info.Descarga).LocalPath));
+        return BajarAsync(info.Descarga, progreso);
+    }
+
+    private static async Task<string> BajarAsync(string enlace, IProgress<double>? progreso)
+    {
+        var destino = Path.Combine(Path.GetTempPath(), "Ryses", Path.GetFileName(new Uri(enlace).LocalPath));
         Directory.CreateDirectory(Path.GetDirectoryName(destino)!);
 
         using var client = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
         client.DefaultRequestHeaders.Add("User-Agent", "Ryses-Updater");
-        using var respuesta = await client.GetAsync(info.Descarga, HttpCompletionOption.ResponseHeadersRead);
+        using var respuesta = await client.GetAsync(enlace, HttpCompletionOption.ResponseHeadersRead);
         respuesta.EnsureSuccessStatusCode();
 
         var total = respuesta.Content.Headers.ContentLength ?? 0;
@@ -123,5 +141,66 @@ public static class Actualizador
         }
         progreso?.Report(1);
         return destino;
+    }
+
+    /// <summary>
+    /// Baja el paquete .zip, lo comprueba y lo deja listo para instalar. Devuelve la carpeta con los archivos.
+    /// </summary>
+    public static async Task<string> PrepararPaqueteAsync(Actualizacion info, IProgress<double>? progreso = null)
+    {
+        if (string.IsNullOrWhiteSpace(info.Paquete)) throw new InvalidOperationException("Esta versión no trae un paquete de actualización.");
+        var zip = await BajarAsync(info.Paquete, progreso);
+
+        if (info.HuellaPaquete.Length > 0)
+        {
+            await using var f = File.OpenRead(zip);
+            var huella = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(f)).ToLowerInvariant();
+            if (huella != info.HuellaPaquete) throw new InvalidOperationException("El paquete descargado está dañado. Vuelve a intentarlo.");
+        }
+
+        var carpeta = Path.Combine(Path.GetTempPath(), "Ryses", "actualizacion-" + info.Remota.TrimStart('v', 'V'));
+        if (Directory.Exists(carpeta)) Directory.Delete(carpeta, true);
+        // ExtractToDirectory no deja escribir fuera de la carpeta de destino
+        System.IO.Compression.ZipFile.ExtractToDirectory(zip, carpeta);
+        if (!File.Exists(Path.Combine(carpeta, "publicar", "Ryses.dll")))
+            throw new InvalidOperationException("El paquete no es una versión de Ryses.");
+        try { File.Delete(zip); } catch { }
+        return carpeta;
+    }
+
+    /// <summary>
+    /// Deja un programa pequeño esperando a que Ryses se cierre: copia los archivos nuevos encima
+    /// y vuelve a abrir Ryses. Después hay que cerrar la app.
+    /// </summary>
+    public static void InstalarAlCerrar(string carpeta)
+    {
+        var destino = Rutas.Raiz.TrimEnd('\\', '/');
+        var exe = Path.Combine(destino, "publicar", "Ryses.exe");
+        var registro = Path.Combine(Rutas.DatosRyses, "logs", "actualizacion.log");
+        Directory.CreateDirectory(Path.GetDirectoryName(registro)!);
+        var pid = Environment.ProcessId;
+        var script = Path.Combine(Path.GetDirectoryName(carpeta)!, "instalar-actualizacion.cmd");
+        File.WriteAllText(script, $"""
+            @echo off
+            chcp 65001 >nul
+            echo %date% %time% esperando que Ryses se cierre >> "{registro}"
+            set n=0
+            :espera
+            tasklist /FI "PID eq {pid}" /NH 2>nul | find /I "Ryses" >nul || goto copiar
+            set /a n+=1
+            if %n% GEQ 60 goto copiar
+            timeout /t 1 /nobreak >nul
+            goto espera
+            :copiar
+            robocopy "{carpeta}" "{destino}" /E /R:10 /W:1 /NP /NFL /NDL >> "{registro}"
+            if %ERRORLEVEL% GEQ 8 (echo %date% %time% ERROR al copiar: %ERRORLEVEL% >> "{registro}") else (echo %date% %time% actualizacion instalada >> "{registro}" & rmdir /S /Q "{carpeta}")
+            start "" /D "{Path.GetDirectoryName(exe)}" "{exe}"
+            """.Replace("\n", "\r\n"), new System.Text.UTF8Encoding(false));
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c \"{script}\"")
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            WorkingDirectory = Path.GetDirectoryName(carpeta)!,
+        });
     }
 }
