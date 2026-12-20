@@ -207,5 +207,14 @@
       "El modo New ahora se llama Main",
       "Actualiza Ryses desde Información sin cerrar nada a mano"
     ]
+  },
+  {
+    "version": "0.2.1",
+    "fecha": "2026-12-20",
+    "titulo": "Actualizaciones desde la app",
+    "cambios": [
+      "Primera versión que llega desde Información → Instalar, sin descargar nada a mano",
+      "Aviso al abrir con la versión a la que se actualizó"
+    ]
   }
 ]
