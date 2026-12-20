@@ -10,8 +10,11 @@
     <AssemblyName>Ryses</AssemblyName>
     <RootNamespace>Ryses.App</RootNamespace>
     <ApplicationIcon>..\..\assets\img\ryses-app.ico</ApplicationIcon>
-    <Version>0.2.4</Version>
+    <Version>0.2.6</Version>
     <Product>Ryses</Product>
     <Company>Arisest505</Company>
   </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Ryses.Tests" />
+  </ItemGroup>
 </Project>

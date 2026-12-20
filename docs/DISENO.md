@@ -1,3 +1,5 @@
+> Referencia histórica del prototipo. En WPF prevalecen Tema.cs y los recursos XAML. El acento inicial es #E0313B y el oscuro #0D0D0F.
+
 # DISENO.md — Sistema visual de Ryses
 
 ## 1. Design Read

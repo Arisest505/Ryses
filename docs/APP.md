@@ -1,70 +1,11 @@
-# APP.md — Aplicación de escritorio Ryses
+# Ryses para Windows · 0.2.6 en validación
 
-Ryses **no es una página web**: es un ejecutable de Windows (`Ryses.exe`) construido con .NET 10 + WPF, interfaz 100 % nativa y un proceso Python que corre el motor. No usa WebView2 ni navegador.
+La aplicación usa WPF y .NET Desktop Runtime 10 en Windows x64. Para compilar se necesita el SDK 10. La interfaz se construye con XAML. Los HTML de la raíz pertenecen al prototipo.
 
-**Fondo:** `WindowStyle="None"` + `AllowsTransparency="True"` + `Background="Transparent"`. Detrás de los controles hay cuatro elipsas con `BlurEffect Radius=70` y una capa blanca semitransparente: no hay color sólido. Las tarjetas y barras también son translúcidas. La barra superior se arrastra con el mouse y tiene botones propios de minimizar / maximizar / cerrar.
+1. Abre Ryses desde la carpeta completa. Desbloquea un único iPhone y acepta la confianza del equipo. Comprueba primero su detección en Dispositivos Apple.
+2. Usa Main para iOS 27 o posterior. Para Legacy, necesitas Plus desde iOS 27. En iOS 17.4 a 26 se permite Legacy sin Plus. Si aún se desconoce la versión, conecta el equipo para identificarlo.
+3. En Conexión, pulsa **Preparar esta PC** y revisa la solicitud de Windows. Si el ayudante instalado es diferente se requiere una nueva preparación. Selecciona Legacy después de prepararlo.
+4. Pulsa **Ver mi iPhone**. F1 alterna el mapeador. Si falta imagen, desbloquea el iPhone y pulsa Reintentar. Un fallo de imagen conserva el modo. Perder la elegibilidad de Plus en iOS 27 o posterior devuelve la conexión a Main.
+5. Para terminar, pausa o cierra Ryses. El motor intenta desactivar QuickTime. Si falla la detección, reconecta el cable. **Restaurar Apple** detiene el motor y solicita a Windows volver a enumerar interfaces que esta versión identifica como suyas. No reconstruye filtros de versiones antiguas. Verifica después con Dispositivos Apple.
 
-## Estructura
-
-```
-src/Ryses.App/        código fuente WPF (C# / XAML)
-publicar/Ryses.exe    ejecutable listo para usar
-Ryses.bat             lanzador desde la raíz del repo
-assets/img/ryes.ico   icono de la app (zorro)
-```
-
-`Ryses.exe`:
-
-1. Busca la raíz del repositorio (donde esté `engine\ryes_bridge.py`).
-2. Detecta el Python (variable `RYSES_PYTHON` o el runtime local `engine\runtime`).
-3. Arranca `engine\ryes_bridge.py` en segundo plano.
-4. Espera a que `http://127.0.0.1:8765/estado` responda.
-5. Carga la consola dentro de WebView2.
-6. Al cerrar, envía `/detener` y mata el árbol de procesos del puente.
-
-La barra superior nativa muestra el estado del motor y tiene **Reiniciar** y **Salir**.
-
-## Cómo usarla
-
-1. Conecta el iPhone por USB, desbloquéalo y toca **Confiar**.
-2. Cierra cualquier otra app de espejo de iPhone que esté abierta: su proceso también usa usbmux.
-3. Doble clic en `Ryses.bat` o en el acceso directo **Ryses** del escritorio.
-4. La barra dirá *Motor en línea* y la consola mostrará:
-   `hola → IOS-AMDS ok → IOS-USB ok → IOS-LOCK ok → IOS-TRUST ok → IOS-DEVMODE ok → IOS-DDI ok → IOS-BRIDGE ok → listo → video`.
-5. Para jugar, usa el panel táctil (hasta 5 dedos) o los botones de comandos.
-
-## Prueba verificada (17/12/2026)
-
-```
-Ryses.exe activo: True
-GET /estado → fase "conectado"
-modelo "iPhone16,2" · ios "27.3" · 1290×2796 · puerto_video 49672
-desconexiones 0 · circuito_abierto false
-```
-
-## Compilar de nuevo
-
-```powershell
-cd src\Ryses.App
-dotnet publish -c Release -o ..\..\publicar
-```
-
-Requiere .NET 10 SDK y paquete NuGet `Microsoft.Web.WebView2`.
-
-## Mapeador y controles (mejoras recientes)
-
-- **Editar** ya no oculta la barra flotante: se mueve a la izquierda del video.
-- Al abrir el editor, `PanelMapeo.ColocarAlLado` acomoda video y panel lado a lado; si la ventana del video es pequeña o no cabe, se reubica en el monitor.
-- Las marcas escalan con la imagen (mínimo 0.4) y sus posiciones se limitan al lienzo: **no se desbordan** al achicar la ventana.
-- El botón de marcas revela una **barra de visibilidad 0–100 %**. En 0 los controles quedan completamente invisibles (antes el mínimo era 10 %). La rueda del mouse sigue ajustando de 5 en 5.
-- **F1** activa el mapeador y oculta el cursor del sistema con `ShowCursor` (que es acumulativo y se reaplica en cada ciclo para que los clics no lo vuelvan a mostrar). **Alt** lo libera temporalmente y lo restaura al soltarlo.
-- El icono del zorro se reaplica a la ventana del video durante el arranque, porque SDL3 puede sobrescribirlo al crear la ventana.
-
-## Limitaciones
-
-- La consola muestra video/audio como **stream TCP**; el decode en pantalla requiere un reproductor nativo (trabajo futuro).
-- No se integró el editor del Mapeador ni la optimización Android del ejecutable WPF original (cerrado).
-
----
-
-**Ryses · aplicación de escritorio · 2026-12-17**
+Información permite buscar una actualización y volver al respaldo de una actualización realizada por el nuevo instalador. La vuelta conserva los ajustes actuales y puede requerir preparar de nuevo el ayudante. Los registros detallados se inician desactivados en configuraciones nuevas. No compartas config.json, claves, correo, códigos de equipo ni registros sin revisar.

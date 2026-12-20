@@ -14,23 +14,23 @@ public partial class InicioVista : UserControl
     private readonly Controlador _c = App.Ctl;
     private bool _angosta;
 
-    /// <summary>Progreso del anillo (0â€“1), animado; al cambiar redibuja el trazo dorado.</summary>
+    /// <summary>Progreso del anillo (0–1), animado; al cambiar redibuja el trazo dorado.</summary>
     public static readonly DependencyProperty LlenoProperty = DependencyProperty.Register(nameof(Lleno), typeof(double), typeof(InicioVista),
         new PropertyMetadata(0.0, (d, _) => ((InicioVista)d).DibujarAnillo()));
     public double Lleno { get => (double)GetValue(LlenoProperty); set => SetValue(LlenoProperty, value); }
 
-    // QuÃ© hacer en cada paso, en palabras simples
+    // Qué hacer en cada paso, en palabras simples
     private static readonly Dictionary<string, string> Consejos = new()
     {
         ["IOS-AMDS"] = "Abre la app Dispositivos Apple (o iTunes) una vez para que Windows reconozca el iPhone.",
         ["IOS-USB"] = "Conecta el iPhone a la PC con un cable de datos.",
-        ["IOS-LOCK"] = "Desbloquea el iPhone y dÃ©jalo en la pantalla de inicio.",
-        ["IOS-TRUST"] = "En el iPhone toca Â«ConfiarÂ» y escribe tu cÃ³digo.",
-        ["IOS-VERSION"] = "Ryses necesita iOS 17.4 o mÃ¡s nuevo: actualiza el iPhone.",
-        ["IOS-DEVMODE"] = "Activa Ajustes â€º Privacidad y seguridad â€º Modo de desarrollador y reinicia el iPhone.",
+        ["IOS-LOCK"] = "Desbloquea el iPhone y déjalo en la pantalla de inicio.",
+        ["IOS-TRUST"] = "En el iPhone toca «Confiar» y escribe tu código.",
+        ["IOS-VERSION"] = "Ryses necesita iOS 17.4 o más nuevo: actualiza el iPhone.",
+        ["IOS-DEVMODE"] = "Activa Ajustes › Privacidad y seguridad › Modo de desarrollador y reinicia el iPhone.",
         ["IOS-DDI"] = "Preparando la imagen de desarrollador. Tarda unos segundos la primera vez.",
-        ["IOS-BRIDGE"] = "Abriendo el tÃºnel del control con el iPhoneâ€¦",
-        ["IOS-TOUCH"] = "Activando el control tÃ¡ctilâ€¦",
+        ["IOS-BRIDGE"] = "Abriendo el túnel del control con el iPhone…",
+        ["IOS-TOUCH"] = "Activando el control táctil…",
     };
 
     public InicioVista()
@@ -66,10 +66,10 @@ public partial class InicioVista : UserControl
         if (e.PropertyName == nameof(PasoVM.Estado)) Resumen();
     }
 
-    // ------------------------------------------------------------------ DiseÃ±o adaptable
+    // ------------------------------------------------------------------ Diseño adaptable
 
     /// <summary>
-    /// Ancho: dos columnas (ConexiÃ³n | Imagen) y accesos en una fila de 6.
+    /// Ancho: dos columnas (Conexión | Imagen) y accesos en una fila de 6.
     /// Angosto (pantallas 1440/1600 o ventana reducida): una columna, accesos de 3 en 3 y acciones bajo el iPhone.
     /// </summary>
     private void Acomodar(double ancho)
@@ -88,7 +88,7 @@ public partial class InicioVista : UserControl
         Grid.SetRow(Accesos, angosta ? 3 : 2);
         Grid.SetRow(Actividad, angosta ? 4 : 3);
 
-        // HÃ©roe: los botones pasan debajo de los datos cuando no caben al lado
+        // Héroe: los botones pasan debajo de los datos cuando no caben al lado
         var bajo = ancho < 760;
         Grid.SetRow(Acciones, bajo ? 1 : 0);
         Grid.SetColumn(Acciones, bajo ? 0 : 2);
@@ -98,7 +98,7 @@ public partial class InicioVista : UserControl
         Avatar.Width = Avatar.Height = ancho < 700 ? 84 : 112;
     }
 
-    // ------------------------------------------------------------------ Estado de la conexiÃ³n
+    // ------------------------------------------------------------------ Estado de la conexión
 
     private void Progreso()
     {
@@ -117,7 +117,7 @@ public partial class InicioVista : UserControl
         Anillo.Opacity = Lleno <= 0.001 ? 0 : 1;
     }
 
-    /// <summary>Titular, consejo y fase en palabras simples: quÃ© pasa y quÃ© tiene que hacer el usuario.</summary>
+    /// <summary>Titular, consejo y fase en palabras simples: qué pasa y qué tiene que hacer el usuario.</summary>
     private void Resumen()
     {
         var listos = _c.Pasos.Count(p => p.Estado == "ok");
@@ -129,6 +129,12 @@ public partial class InicioVista : UserControl
         Brush led;
         switch (_c.Pausado ? "pausado" : _c.Fase)
         {
+            case "preparando_video":
+            case "abriendo":
+                fase = "Preparando vídeo"; led = (Brush)FindResource("Oro");
+                titular = "Esperando imagen";
+                consejo = _c.Estado;
+                break;
             case "transmitiendo":
                 fase = "Transmitiendo"; led = (Brush)FindResource("Ok");
                 titular = "Viendo tu iPhone";
@@ -137,28 +143,29 @@ public partial class InicioVista : UserControl
             case "conectado":
                 fase = "Conectado"; led = (Brush)FindResource("Ok");
                 titular = "Todo listo";
-                consejo = "Pulsa Â«Ver mi iPhoneÂ» para abrir la imagen.";
+                consejo = "Pulsa «Ver mi iPhone» para abrir la imagen.";
                 break;
             case "pausado":
                 fase = "En pausa"; led = (Brush)FindResource("GrisClaro");
-                titular = "ConexiÃ³n en pausa";
+                titular = "Conexión en pausa";
                 consejo = "Pulsa Reanudar cuando quieras volver a conectar.";
                 break;
             case "error":
                 fase = "Revisar"; led = (Brush)FindResource("Error");
                 titular = "No se pudo abrir la imagen";
-                consejo = "Pulsa Reconectar. Si se repite, revisa la actividad de abajo.";
+                consejo = _c.Estado;
                 break;
             case "conectando":
                 fase = "Conectando"; led = (Brush)FindResource("Oro");
                 var paso = falla ?? curso;
-                titular = falla != null ? "Falta: " + falla.Nombre : paso != null ? paso.Nombre + "â€¦" : "Buscando tu iPhoneâ€¦";
-                consejo = paso != null && Consejos.TryGetValue(paso.Codigo, out var c) ? c : "Conecta el iPhone por cable y desbloquÃ©alo.";
+                titular = falla != null ? "Falta: " + falla.Nombre : paso != null ? paso.Nombre + "…" : "Buscando tu iPhone…";
+                consejo = paso?.Codigo == "IOS-USB" && !string.IsNullOrEmpty(paso.Detalle) ? paso.Detalle :
+                    paso != null && Consejos.TryGetValue(paso.Codigo, out var c) ? c : "Conecta el iPhone por cable y desbloquéalo.";
                 break;
             default:
                 fase = "Detenido"; led = (Brush)FindResource("GrisClaro");
                 titular = "Listo para conectar";
-                consejo = "Conecta el iPhone por cable, desbloquÃ©alo y pulsa Â«Ver mi iPhoneÂ».";
+                consejo = "Conecta el iPhone por cable, desbloquéalo y pulsa «Ver mi iPhone».";
                 break;
         }
         FaseTexto.Text = fase;
@@ -210,7 +217,7 @@ public partial class InicioVista : UserControl
         if (IsLoaded && sender is RadioButton { Tag: string t } && int.TryParse(t, out var ms) && ms != _c.Perfil.VideoBuffer)
         {
             _c.Perfil.VideoBuffer = ms;
-            _c.Anotar(ms == 0 ? "Fluidez: mÃ­nima latencia (se aplica al reabrir la imagen)" : $"Fluidez: espera de {ms} ms (se aplica al reabrir la imagen)", "info");
+            _c.Anotar(ms == 0 ? "Fluidez: mínima latencia (se aplica al reabrir la imagen)" : $"Fluidez: espera de {ms} ms (se aplica al reabrir la imagen)", "info");
         }
     }
 
@@ -222,7 +229,7 @@ public partial class InicioVista : UserControl
         catch (Exception ex) { _c.Anotar("No se pudo preparar el .zip: " + ex.Message, "aviso"); }
     }
 
-    // ---------------------------------------------------------------- VersiÃ³n y actualizaciones
+    // ---------------------------------------------------------------- Versión y actualizaciones
 
     private void Version_Click(object sender, RoutedEventArgs e) => (Window.GetWindow(this) as MainWindow)?.Ir("info");
 }

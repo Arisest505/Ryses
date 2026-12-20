@@ -8,8 +8,11 @@
     <AssemblyName>RysesDriver</AssemblyName>
     <RootNamespace>Ryses.Driver</RootNamespace>
     <ApplicationIcon>..\..\assets\img\ryses-app.ico</ApplicationIcon>
-    <Version>0.2.0</Version>
+    <Version>0.2.6</Version>
     <Product>Ryses</Product>
     <Company>Arisest505</Company>
   </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Ryses.Tests" />
+  </ItemGroup>
 </Project>

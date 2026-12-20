@@ -14,17 +14,32 @@ public static class PreparadorLegacy
     public const string Tarea = @"Ryses\PrepararLegacy";
     public static string Ayudante => Path.Combine(AppContext.BaseDirectory, "RysesDriver.exe");
 
-    public const string TareaReinicio = @"Ryses\ReiniciarIphone";
 
-    /// <summary>true si las dos tareas ya existen (la PC ya se preparó con esta versión del ayudante).</summary>
-    public static async Task<bool> PreparadaAsync() => await ExisteAsync(Tarea) && await ExisteAsync(TareaReinicio);
+    /// <summary>true si existe la tarea y coinciden los binarios (la PC ya se preparó con esta versión del ayudante).</summary>
+    public static async Task<bool> PreparadaAsync() => await CoincideAsync() && await ExisteAsync(Tarea);
+
+    private static async Task<bool> CoincideAsync()
+    {
+        try
+        {
+            var instalado = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Ryses", "Driver");
+            foreach (var nombre in new[] { "RysesDriver.dll", "RysesDriver.exe" })
+            {
+                var local = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, nombre));
+                var copia = await File.ReadAllBytesAsync(Path.Combine(instalado, nombre));
+                if (!local.SequenceEqual(copia)) return false;
+            }
+            return true;
+        }
+        catch { return false; }
+    }
 
     private static async Task<bool> ExisteAsync(string tarea)
     {
         try
         {
-            using var p = Process.Start(new ProcessStartInfo("schtasks.exe", $"/Query /TN \"{tarea}\"")
-            { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true })!;
+            using var p = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "schtasks.exe"), $"/Query /TN \"{tarea}\"")
+            { CreateNoWindow = true, UseShellExecute = false, WindowStyle = ProcessWindowStyle.Hidden })!;
             await p.WaitForExitAsync();
             return p.ExitCode == 0;
         }

@@ -6,7 +6,7 @@
   "compilationOptions": {},
   "targets": {
     ".NETCoreApp,Version=v10.0": {
-      "RysesDriver/0.2.0": {
+      "RysesDriver/0.2.6": {
         "runtime": {
           "RysesDriver.dll": {}
         }
@@ -14,7 +14,7 @@
     }
   },
   "libraries": {
-    "RysesDriver/0.2.0": {
+    "RysesDriver/0.2.6": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

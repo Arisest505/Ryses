@@ -21,9 +21,13 @@ Texto de la licencia: `engine/LICENCIAS/GPL-3.0.txt` (también copiado en `LICEN
 Ryses depende de **pymobiledevice3 11.72.0**, de @doronz88, bajo GPL-3.0-or-later.
 
 - Repositorio: https://github.com/doronz88/pymobiledevice3
-- Ryses **no redistribuye** sus binarios ni su código: el usuario lo instala desde PyPI mediante `engine/requirements.txt`. Al no distribuirlo, no se genera obligación de entrega de su código fuente por parte de Ryses; aun así se documenta su procedencia y versión exacta.
+- El árbol completo incluye el runtime en `engine/runtime` y pymobiledevice3 en `Lib/site-packages`. El ZIP incremental 0.2.6 omite el runtime y requiere una instalación completa previa.
+- También se deben revisar los componentes de `engine/LICENCIAS/PAQUETES.txt`, entre ellos ipsw-parser, opack2, pytun-pmd3 y pmd-*. Cada componente conserva su licencia.
+- La publicación debe identificar la fuente correspondiente a cada componente distribuido y conservar sus avisos. El inventario local por sí solo no verifica el cumplimiento de todas las obligaciones.
 
-Otros paquetes GPL-3.0 declarados en `engine/LICENCIAS/PAQUETES.txt` (`ipsw-parser`, `opack2`, `pytun-pmd3`, `pmd-net-addr`, `pmd-net-proto`, `pmd-pytcp`) se tratan igual: se instalan, no se empaquetan.
+### Motor de vídeo
+
+La distribución completa contiene scrcpy modificado y bibliotecas auxiliares. Véanse `bin/scrcpy/LICENSE.txt` y `bin/scrcpy/MODIFICACIONES.txt`.
 
 ## 3. quicktime_video_hack (MIT)
 

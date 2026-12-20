@@ -20,7 +20,7 @@ TOPE_BUFFER_AUDIO = 64 * 1024
 TOPE_COLA = 20
 CUADRO_US = 16_667
 ESPERA_REENUMERAR = 1.5
-ESPERA_DESACTIVAR = 4.0
+ESPERA_DESACTIVAR = 8.0
 SILENCIO = 6.0
 FRECUENCIA = 48000
 BYTES_POR_MUESTRA = 4
@@ -140,6 +140,10 @@ class Legado:
         self._cerrado = False
         self._audio_rechazado = False
         self.sin_driver = False
+        self.primero = threading.Event()
+        self._inicio_video: list[video_qt.Cuadro] = []
+        self._bytes_inicio = 0
+        self.intento_consumido = False
 
     @property
     def activo(self) -> bool:
@@ -174,6 +178,11 @@ class Legado:
             if self.sesion is not None or self.interfaz is not None or self._usado:
                 self._soltar(rapido=True, espera=ESPERA_DESACTIVAR)
             self.udid = udid
+            self.primero.clear()
+            self.cuadros = self.audios = self.atrasados = 0
+            with self._cuenta:
+                self._inicio_video.clear()
+                self._bytes_inicio = 0
             desde = time.monotonic()
             limite = desde + winusb_qt.ESPERA_REGRESO
             intentado = pedido = False
@@ -218,7 +227,7 @@ class Legado:
             self.interfaz = interfaz
             self.sesion = sesion
             self.ultimo = time.monotonic()
-            log.info("QuickTime activo en %.2f s%s", time.perf_counter() - inicio, "" if reenumerado else " (ya estaba encendido)")
+            log.info("Interfaz QuickTime abierta en %.2f s%s", time.perf_counter() - inicio, "" if reenumerado else " (ya estaba encendido)")
             return reenumerado
 
     def fallar(self, codigo: str, aviso: str, exc: Optional[BaseException] = None) -> None:
@@ -228,13 +237,44 @@ class Legado:
         self.aviso = aviso
         log.warning("video legacy: %s (%s)%s", aviso, codigo, f": {exc}" if exc else "")
 
+    def diagnostico(self) -> str:
+        s = self.sesion
+        if not s:
+            return self.aviso or "No se abrió QuickTime"
+        if not self.activo:
+            return self.motivo() or "El lector USB se cerró"
+        if not s.bytes_usb:
+            return "WinUSB abierto sin datos de QuickTime"
+        if not s.ping:
+            return "Llegan bytes USB sin el PING de QuickTime"
+        if not self.cuadros:
+            return "QuickTime respondió pero no entregó vídeo H.264"
+        return "Falta una imagen clave H.264 con dimensiones válidas"
+
     def _al_cuadro(self, cuadro: video_qt.Cuadro) -> None:
         self.cuadros += 1
         self.ultimo = time.monotonic()
-        loop = self.loop
-        if loop is None or self.emisor is None:
-            return
+        clave = cuadro.clave and cuadro.ancho > 0 and cuadro.alto > 0 and bool(cuadro.datos)
+        if clave and not self.primero.is_set():
+            self.primero.set()
+            log.info("Legacy: primera imagen clave H.264 %dx%d", cuadro.ancho, cuadro.alto)
         with self._cuenta:
+            loop = self.loop
+            destino = self.emisor
+            if loop is None or destino is None:
+                # Conservar una secuencia decodificable y acotada mientras abre
+                # scrcpy. Guardar solo la clave rompería las referencias siguientes.
+                if clave:
+                    self._inicio_video.clear()
+                    self._bytes_inicio = 0
+                if clave or self._inicio_video:
+                    self._bytes_inicio += len(cuadro.datos)
+                    if len(self._inicio_video) >= 90 or self._bytes_inicio > 4 * 1024 * 1024:
+                        self._inicio_video.clear()
+                        self._bytes_inicio = 0
+                    else:
+                        self._inicio_video.append(cuadro)
+                return
             if self._pendientes >= TOPE_COLA or (self._saltar and not cuadro.clave):
                 self._saltar = True
                 self.atrasados += 1
@@ -242,16 +282,16 @@ class Legado:
             self._saltar = False
             self._pendientes += 1
         try:
-            loop.call_soon_threadsafe(self._entregar, cuadro)
+            loop.call_soon_threadsafe(self._entregar, cuadro, destino)
         except RuntimeError:
             with self._cuenta:
                 self._pendientes -= 1
 
-    def _entregar(self, cuadro: video_qt.Cuadro) -> None:
+    def _entregar(self, cuadro: video_qt.Cuadro, destino: EmisorH264) -> None:
         with self._cuenta:
             self._pendientes -= 1
         emisor = self.emisor
-        if emisor is None:
+        if emisor is not destino:
             return
         try:
             emisor.enviar(cuadro)
@@ -290,7 +330,13 @@ class Legado:
     def conectar(self, emisor: Optional[EmisorH264]) -> None:
         if emisor is not None:
             self.loop = asyncio.get_running_loop()
-        self.emisor = emisor
+        with self._cuenta:
+            self.emisor = emisor
+            inicio, self._inicio_video = self._inicio_video, []
+            self._bytes_inicio = 0
+        if emisor is not None:
+            for cuadro in inicio:
+                emisor.enviar(cuadro)
 
     def conectar_audio(self, emisor: Optional[EmisorPCM]) -> None:
         if emisor is not None:
@@ -313,7 +359,7 @@ class Legado:
             return
         try:
             if not winusb_qt.desactivar(self.udid, espera) and espera:
-                log.warning("el iPhone sigue en modo QuickTime después de %.1f s", espera)
+                log.warning("Windows aún muestra la interfaz QuickTime tras %.1f s", espera)
         except Exception:
             log.warning("desactivar QuickTime", exc_info=True)
         self._usado = False
@@ -332,6 +378,11 @@ class Legado:
         self._desactivar((0.0 if rapido else 3.0) if espera is None else espera)
         self.sesion = None
         self.interfaz = None
+
+    def liberar_para_reintento(self) -> None:
+        with self._candado:
+            if not self._cerrado:
+                self._soltar(rapido=True, espera=ESPERA_DESACTIVAR)
 
     def cerrar(self, rapido: bool = False) -> None:
         self._cerrado = True

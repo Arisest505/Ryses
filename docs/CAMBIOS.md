@@ -266,6 +266,22 @@ Toda entrada nueva se añade al final de esta tabla.
 | `fix` | Causa de "Apple no detecta el iPhone": el ayudante quitó los filtros UMDF de MI_01 y `quitar` dejó el iPhone en modo QuickTime. Se añade `RysesDriver.exe restaurar` que restaura los filtros y reinicia el USB | `src/Ryses.Driver/Program.cs` |
 | `feat` | Botón **Restaurar Apple** en Conexión para volver a los controladores originales tras usar Legacy | `Vistas/EnlaceVista.xaml/.cs`, `Controlador.cs` |
 
+## 2026-12-20 · 0.2.5 candidata local
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `fix` | Preparación explícita, sin editar UpperFilters ni reiniciar el USB automáticamente | `Ryses.Driver`, `Controlador`, `puente_iphone.py` |
+| `fix` | Verificación SHA-256, respaldo y retorno por instalación | `Actualizador`, `Instalador`, `Respaldo` |
+| `test` | Pruebas locales sin hardware y ZIP incremental por lista de archivos | `tests`, `scripts/verificar.ps1` |
+
+## 2026-12-20 · 0.2.6 candidata Legacy
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `fix` | Comprobación del primer cuadro clave, reconexión manual y entrega de vídeo al conectar scrcpy | `engine` |
+| `fix` | No anunciar transmisión hasta recibir FPS en la PC. Corrección del texto en pausa | `Controlador`, `InicioVista` |
+| `test` | PING fragmentado, cliente tardío, silencio y lectura fallida | `tests/test_motor.py` |
+
 ## 2026-12-20 · Datos y registros junto al proyecto (fin de `%LOCALAPPDATA%\Ryses`)
 
 | Tipo | Cambio | Archivo |

@@ -734,6 +734,8 @@ class Video:
     @contextlib.asynccontextmanager
     async def sesion(self):
         self.legado_fijo = self.con_legado
+        if self.legado is not None and not self.legado_fijo:
+            raise ConnectionError("Se cerró Legacy antes de abrir el control")
         if not self.disponible or self.legado_fijo:
             if self.legado_fijo:
                 log.info("iOS %s: toques con video legacy", self.rsd.product_version)

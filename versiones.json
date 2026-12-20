@@ -129,6 +129,16 @@
     ]
   },
   {
+    "version": "0.1.4",
+    "fecha": "2026-12-19",
+    "titulo": "Cámara Raw Input + FPS",
+    "cambios": [
+      "Cámara con Raw Input sin aceleración de Windows ni recortes",
+      "FPS reales del iPhone y de la PC",
+      "Barra del juego con latencia y fluidez"
+    ]
+  },
+  {
     "version": "0.1.5",
     "fecha": "2026-12-19",
     "titulo": "Versión, actualizaciones y línea de tiempo",
@@ -137,16 +147,6 @@
       "Buscar actualización contra GitHub Releases con opción de instalar",
       "Notas de versión como línea de tiempo expandible con un clic",
       "Guías de empaquetado, firma de código y reglas de versionado"
-    ]
-  },
-  {
-    "version": "0.1.4",
-    "fecha": "2026-12-19",
-    "titulo": "Cámara Raw Input + FPS",
-    "cambios": [
-      "Cámara con Raw Input sin aceleración de Windows ni recortes",
-      "FPS reales del iPhone y de la PC",
-      "Barra del juego con latencia y fluidez"
     ]
   },
   {
@@ -246,6 +246,25 @@
     "cambios": [
       "El instalador de diseño Ryses ya se abre al actualizar (en la 0.2.3 se quedaba oculto)",
       "Si el instalador no puede arrancar, vuelve a abrir tu versión sin cambiar nada"
+    ]
+  },
+  {
+    "version": "0.2.5",
+    "fecha": "2026-12-20",
+    "titulo": "Conexión y actualizaciones con respaldo",
+    "cambios": [
+      "Legacy comprueba la preparación de la PC antes de iniciar.",
+      "El motor cierra la sesión sin reiniciar el USB automáticamente.",
+      "Las actualizaciones verifican la descarga y permiten volver a la versión anterior."
+    ]
+  },
+  {
+    "version": "0.2.6",
+    "fecha": "2026-12-20",
+    "titulo": "Legacy espera la primera imagen",
+    "cambios": [
+      "Legacy espera la primera imagen y deja la reconexión USB en tus manos.",
+      "La ventana distingue la apertura del canal de la imagen en la PC."
     ]
   }
 ]

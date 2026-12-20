@@ -16,7 +16,7 @@ namespace Ryses.Driver;
 ///   RysesDriver.exe instalar [DOMINIO\usuario]  (con permiso de administrador, una vez)
 ///       Se copia a %ProgramFiles%\Ryses\Driver y crea la tarea «Ryses\PrepararLegacy», que Ryses inicia sin avisos.
 ///   RysesDriver.exe preparar [segundos]   pone WinUSB donde falte (espera hasta N s a que aparezca la interfaz)
-///   RysesDriver.exe reiniciar             reinicia la conexión USB del iPhone (como desconectar y conectar el cable)
+///   RysesDriver.exe restaurar            vuelve a enumerar solo interfaces instaladas por esta versión
 ///   RysesDriver.exe estado                dice qué driver tiene cada interfaz del iPhone
 ///   RysesDriver.exe quitar                borra la tarea y la copia, y devuelve las interfaces a su driver normal
 /// </summary>
@@ -41,7 +41,6 @@ internal static class Program
                 "instalar" => Instalar(args.Length > 1 ? args[1] : null),
                 "preparar" => Preparar(args.Length > 1 && int.TryParse(args[1], out var s) ? s : 20),
                 "quitar" => Quitar(),
-                "reiniciar" => ReiniciarIphone(),
                 "restaurar" => RestaurarApple(),
                 _ => Estado(),
             };
@@ -82,13 +81,14 @@ internal static class Program
         }
         usuario ??= Environment.UserDomainName + "\\" + Environment.UserName;
         var exe = Path.Combine(Carpeta, "RysesDriver.exe");
-        foreach (var (nombre, argumentos) in new[] { (Tarea, "preparar 25"), (TareaReinicio, "reiniciar") })
+        // Retirar la tarea antigua que reiniciaba el USB sin interacción.
+        Ejecutar("schtasks.exe", $"/Delete /F /TN \"{TareaReinicio}\"");
+        foreach (var (nombre, argumentos) in new[] { (Tarea, "preparar 25") })
         {
             var (codigo, salida) = CrearTarea(nombre, exe, argumentos, usuario);
-            Anotar($"instalar: tarea {nombre} para {usuario} -> {codigo} {salida.Trim()}");
+            Anotar($"instalar: tarea {nombre} -> {codigo}");
             if (codigo != 0) return codigo;
         }
-        Preparar(0);
         return 0;
     }
 
@@ -142,32 +142,28 @@ internal static class Program
     private static int Quitar()
     {
         if (!EsAdmin()) { Anotar("quitar: hace falta permiso de administrador"); return 5; }
+        if (RestaurarApple() != 0) return 2;
         foreach (var nombre in new[] { Tarea, TareaReinicio })
         {
             var (codigo, salida) = Ejecutar("schtasks.exe", $"/Delete /F /TN \"{nombre}\"");
             Anotar($"quitar: tarea {nombre} -> {codigo} {salida.Trim()}");
         }
-        // Las interfaces con WinUSB se quitan para que Windows les vuelva a poner su driver de siempre
-        foreach (var d in Interfaces().Where(d => d.Servicio.Equals("WINUSB", StringComparison.OrdinalIgnoreCase)))
-        {
-            var (c, s) = Ejecutar("pnputil.exe", $"/remove-device \"{d.Instancia}\"");
-            Anotar($"quitar: {d.Instancia} -> {c} {s.Trim()}");
-        }
-        Ejecutar("pnputil.exe", "/scan-devices");
-        // La copia se borra al final (el .exe en uso se borra tras salir)
-        try { Process.Start(new ProcessStartInfo("cmd.exe", $"/c timeout /t 2 >nul & rmdir /s /q \"{Carpeta}\"") { CreateNoWindow = true, UseShellExecute = false }); } catch { }
+        // El ayudante se ejecuta desde publicar, nunca borrar la carpeta completa.
+        foreach (var archivo in new[] { "RysesDriver.exe", "RysesDriver.dll", "RysesDriver.runtimeconfig.json", "RysesDriver.deps.json" })
+            File.Delete(Path.Combine(Carpeta, archivo));
         return 0;
     }
 
     private static (int, string) Ejecutar(string archivo, string argumentos)
     {
-        var p = Process.Start(new ProcessStartInfo(archivo, argumentos)
+        using var p = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, archivo), argumentos)
         {
             CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true,
         })!;
-        var salida = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
-        p.WaitForExit(30000);
-        return (p.HasExited ? p.ExitCode : -1, salida);
+        var salida = p.StandardOutput.ReadToEndAsync();
+        var error = p.StandardError.ReadToEndAsync();
+        if (!p.WaitForExit(30000)) { p.Kill(); return (-1, "Tiempo agotado"); }
+        return (p.ExitCode, salida.GetAwaiter().GetResult() + error.GetAwaiter().GetResult());
     }
 
     // ------------------------------------------------------------------ interfaces del iPhone
@@ -223,113 +219,53 @@ internal static class Program
         return 0;
     }
 
-    // ------------------------------------------------------------------ reiniciar
-    /// <summary>Reinicia el dispositivo USB del iPhone (el compuesto, no sus interfaces). Al salir de QuickTime,
-    /// el servicio de Apple a veces deja de verlo hasta reconectar el cable; esto hace lo mismo sin tocarlo.</summary>
-    private static int ReiniciarIphone()
+    // Nunca inventar UpperFilters. Windows vuelve a enumerar solo las interfaces
+    // que este ayudante cambió de controlador (un GUID agregado no prueba propiedad).
+    internal static bool Propia(string servicio, string tipo, string? marca, string[] ids)
     {
-        if (!EsAdmin()) { Anotar("reiniciar: hace falta permiso de administrador"); return 5; }
-        int n = 0;
-        var set = SetupDiGetClassDevsW(IntPtr.Zero, "USB", IntPtr.Zero, DIGCF_PRESENT | DIGCF_ALLCLASSES);
-        if (set == InvalidHandle) throw new System.ComponentModel.Win32Exception();
-        try
-        {
-            for (uint i = 0; ; i++)
-            {
-                var d = new SP_DEVINFO_DATA { cbSize = (uint)Marshal.SizeOf<SP_DEVINFO_DATA>() };
-                if (!SetupDiEnumDeviceInfo(set, i, ref d)) break;
-                var hw = Lista(set, ref d, SPDRP_HARDWAREID);
-                var esIphone = hw.Any(h => h.StartsWith("USB\\VID_05AC&PID_12", StringComparison.OrdinalIgnoreCase))
-                               && !hw.Any(h => h.Contains("&MI_", StringComparison.OrdinalIgnoreCase));
-                if (!esIphone) continue;
-                Reiniciar(set, ref d);
-                n++;
-                Anotar($"reiniciar: {Instancia(set, ref d)}");
-            }
-        }
-        finally { SetupDiDestroyDeviceInfoList(set); }
-        Anotar($"reiniciar: listo ({n})");
-        return n > 0 ? 0 : 3;
+        var guid = tipo == "qt" ? GuidQt : tipo == "fotos" ? GuidFotos : null;
+        return guid != null && servicio.Equals("WINUSB", StringComparison.OrdinalIgnoreCase)
+            && marca == guid && ids.Contains(guid, StringComparer.OrdinalIgnoreCase);
     }
 
-    /// <summary>
-    /// Devuelve el iPhone al estado normal de Apple: restaura los filtros UMDF que quitó Legacy
-    /// y reinicia el USB para que Windows vuelva a cargar sus controladores.
-    /// </summary>
     private static int RestaurarApple()
     {
-        if (!EsAdmin()) { Anotar("restaurar: hace falta permiso de administrador"); return 5; }
-        try
+        if (!EsAdmin()) return 5;
+        var propias = new List<string>();
+        var errores = 0;
+        Recorrer((IntPtr set, ref SP_DEVINFO_DATA d, string tipo, string servicio) =>
         {
-            using var baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
-            using var usb = baseKey.OpenSubKey(@"SYSTEM\CurrentControlSet\Enum\USB");
-            if (usb != null)
-                foreach (var dispositivo in usb.GetSubKeyNames())
-                {
-                    if (!dispositivo.StartsWith("VID_05AC&", StringComparison.OrdinalIgnoreCase)) continue;
-                    using var key = usb.OpenSubKey(dispositivo);
-                    if (key == null) continue;
-                    foreach (var instancia in key.GetSubKeyNames())
-                    {
-                        if (!instancia.Contains("MI_01", StringComparison.OrdinalIgnoreCase)
-                            && !instancia.Contains("MI_00", StringComparison.OrdinalIgnoreCase)) continue;
-                        using var k = key.OpenSubKey(instancia, true);
-                        if (k == null) continue;
-                        k.SetValue("UpperFilters", new[] { "WUDFRd", "AppleKmdfFilter" }, RegistryValueKind.MultiString);
-                        Anotar($"restaurar: filtros Apple en {dispositivo}\\{instancia}");
-                    }
-                }
-        }
-        catch (Exception ex) { Anotar("restaurar: " + ex.Message); }
-        Ejecutar("schtasks.exe", @"/Run /TN ""Ryses\ReiniciarIphone""");
-        Anotar("restaurar: USB reiniciado");
-        return 0;
+            if (!servicio.Equals("WINUSB", StringComparison.OrdinalIgnoreCase)) return false;
+            using var k = AbrirClave(set, ref d);
+            if (k == null) { errores++; return false; }
+            var ids = k.GetValue("DeviceInterfaceGUIDs") as string[] ?? [];
+            if (Propia(servicio, tipo, k.GetValue("RysesInstalado") as string, ids))
+                propias.Add(Instancia(set, ref d));
+            return false;
+        });
+        foreach (var id in propias)
+            if (Ejecutar("pnputil.exe", $"/remove-device \"{id}\"").Item1 != 0) errores++;
+        if (propias.Count > 0 && Ejecutar("pnputil.exe", "/scan-devices").Item1 != 0) errores++;
+        Anotar($"restaurar: interfaces propias={propias.Count}, errores={errores}");
+        return errores == 0 ? 0 : 2;
     }
 
-    /// <summary>
-    /// Quita los filtros UMDF de Apple (WUDFRd + AppleKmdfFilter) de las interfaces del iPhone.
-    /// Windows los reinstala al cambiar el driver y vuelven a bloquear el controlador en modo de
-    /// usuario (evento 10116), que corta usbmux y deja el video Legacy sin cuadros.
-    /// </summary>
-    private static void QuitarFiltrosUmdf()
+    private static RegistryKey? AbrirClave(IntPtr set, ref SP_DEVINFO_DATA d)
     {
-        try
-        {
-            using var baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
-            using var usb = baseKey.OpenSubKey(@"SYSTEM\CurrentControlSet\Enum\USB");
-            if (usb == null) return;
-            foreach (var dispositivo in usb.GetSubKeyNames())
-            {
-                if (!dispositivo.StartsWith("VID_05AC&", StringComparison.OrdinalIgnoreCase)) continue;
-                using var key = usb.OpenSubKey(dispositivo);
-                if (key == null) continue;
-                foreach (var instancia in key.GetSubKeyNames())
-                {
-                    using var k = key.OpenSubKey(instancia, true);
-                    if (k == null) continue;
-                    var actuales = k.GetValue("UpperFilters") as string[] ?? Array.Empty<string>();
-                    var limpios = actuales.Where(f => !f.Equals("WUDFRd", StringComparison.OrdinalIgnoreCase)
-                                                   && !f.Equals("AppleKmdfFilter", StringComparison.OrdinalIgnoreCase)).ToArray();
-                    if (limpios.Length == actuales.Length) continue;
-                    if (limpios.Length == 0) k.DeleteValue("UpperFilters", false);
-                    else k.SetValue("UpperFilters", limpios, RegistryValueKind.MultiString);
-                    Anotar($"UMDF: filtros quitados en {dispositivo}\\{instancia}");
-                }
-            }
-        }
-        catch (Exception ex) { Anotar("UMDF: no se pudieron quitar los filtros: " + ex.Message); }
+        var h = SetupDiOpenDevRegKey(set, ref d, DICS_FLAG_GLOBAL, 0, DIREG_DEV, KEY_ALL_ACCESS);
+        return h == InvalidHandle || h == IntPtr.Zero ? null : RegistryKey.FromHandle(new SafeRegistryHandle(h, true));
     }
 
     // ------------------------------------------------------------------ preparar
     private static int Preparar(int segundos)
     {
         if (!EsAdmin()) { Anotar("preparar: hace falta permiso de administrador"); return 5; }
-        QuitarFiltrosUmdf();
         var limite = DateTime.UtcNow.AddSeconds(Math.Clamp(segundos, 0, 60));
         int puestos = 0, fallos = 0;
         bool vioQt = false;
         while (true)
         {
+            if (Interfaces().GroupBy(i => i.Tipo).Any(g => g.Count() > 1)) return 3;
             Recorrer((IntPtr set, ref SP_DEVINFO_DATA d, string tipo, string servicio) =>
             {
                 if (tipo == "qt") vioQt = true;
@@ -341,8 +277,8 @@ internal static class Program
                     if (PonerGuid(set, ref d, guid, soloSiFalta: true)) Reiniciar(set, ref d);
                     return false;
                 }
-                if (PonerWinUsb(set, ref d, guid, out var detalle)) { puestos++; Anotar($"preparar: WinUSB en {tipo} {instancia} (antes: {servicio})"); }
-                else { fallos++; Anotar($"preparar: no se pudo poner WinUSB en {tipo} {instancia}: {detalle}"); }
+                if (PonerWinUsb(set, ref d, guid, out var detalle)) { puestos++; Anotar($"preparar: WinUSB en {tipo} (antes: {servicio})"); }
+                else { fallos++; Anotar($"preparar: no se pudo poner WinUSB en {tipo}: {detalle}"); }
                 return false;
             });
             if (vioQt || DateTime.UtcNow >= limite) break;
@@ -409,6 +345,8 @@ internal static class Program
             PonerGuid(set, ref d, guid, soloSiFalta: false);
             if (!DiInstallDevice(IntPtr.Zero, set, ref d, ref drv, 0, out _))
             { detalle = "instalar: " + Marshal.GetLastWin32Error(); return false; }
+            using var clave = AbrirClave(set, ref d) ?? throw new IOException("No se pudo registrar la instalación");
+            clave.SetValue("RysesInstalado", guid);
             PonerGuid(set, ref d, guid, soloSiFalta: true);
             Reiniciar(set, ref d);
             return true;

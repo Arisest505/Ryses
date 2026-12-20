@@ -17,7 +17,7 @@
                         <TextBlock Text="Modo de conexión del iPhone" Foreground="{StaticResource Sobre.Oscuro}" FontSize="15" FontWeight="SemiBold"/>
                     </StackPanel>
                     <TextBlock Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,14"
-                               Text="Main: iOS 27 o más nuevo, el más estable. Legacy: por cable, unas 4 veces más calidad de imagen (necesita preparar la PC una vez). En iOS 27 o más nuevo, Legacy es de Ryses Plus; en iOS 17 a 26 es gratis. Si Legacy falla, Ryses cambia solo a Main."/>
+                               Text="Main: iOS 27 o más nuevo, el más estable. Legacy: por cable, unas 4 veces más calidad de imagen (necesita preparar la PC una vez). En iOS 27 o más nuevo, Legacy es de Ryses Plus; en iOS 17.4 a 26 es gratis. Si falla, revisa el cable y pulsa Reintentar."/>
                     <Border Style="{StaticResource Segmentos}" HorizontalAlignment="Left">
                         <StackPanel Orientation="Horizontal">
                             <RadioButton Style="{StaticResource Segmento}" GroupName="modoVideo" Content="Main (recomendado)" Tag="nuevo" Checked="Modo_Checked"

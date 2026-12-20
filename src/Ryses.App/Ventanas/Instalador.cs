@@ -18,7 +18,6 @@ public sealed class Instalador : Window
 {
     private readonly string _origen, _destino, _version;
     private readonly int _pid;
-    private readonly string _respaldo;
     private readonly TextBlock _titulo, _texto, _estado;
     private readonly Border _pista, _relleno;
     private readonly StackPanel _botones;
@@ -35,8 +34,6 @@ public sealed class Instalador : Window
         _destino = Path.GetFullPath(destino);
         _version = version;
         _pid = pid;
-        _respaldo = Path.Combine(Path.GetTempPath(), "Ryses", "respaldo-" + version);
-
         Title = "Ryses · Actualización";
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;
@@ -109,7 +106,7 @@ public sealed class Instalador : Window
     {
         _trabajando = true;
         _botones.Visibility = Visibility.Collapsed;
-        Anotar($"--- instalar V {_version}: {_origen} -> {_destino}");
+        Anotar($"--- instalar V {_version}");
         try
         {
             if (_cerrojo == null)
@@ -123,9 +120,8 @@ public sealed class Instalador : Window
                 throw new FalloInstalacion("Faltan los archivos de la actualización. Vuelve a buscarla en Información.");
 
             await EsperarCierreAsync();
-            var archivos = Directory.GetFiles(_origen, "*", SearchOption.AllDirectories);
-            var copiados = await Task.Run(() => Copiar(archivos));
-            Comprobar();
+            var copiados = await Task.Run(() => Respaldo.Aplicar(_origen, _destino, _version,
+                avance => Dispatcher.Invoke(() => Paso(avance, $"Instalando… {avance:P0}"))));
             Anotar($"instalada V {_version} ({copiados} archivos)");
             Paso(1, "Listo. Abriendo Ryses…");
             _titulo.Text = $"Ryses V {_version} instalado";
@@ -136,8 +132,10 @@ public sealed class Instalador : Window
         }
         catch (Exception ex)
         {
-            var mensaje = ex is FalloInstalacion ? ex.Message : "No se pudo copiar la versión nueva: " + ex.Message;
-            Anotar("ERROR " + ex);
+            var mensaje = ex is FalloInstalacion or InvalidDataException ? ex.Message :
+                ex is AggregateException ? "La recuperación quedó incompleta. Conserva los respaldos y solicita asistencia." :
+                "No se pudo instalar la versión. Comprueba el espacio y cierra Ryses antes de reintentar.";
+            Anotar("ERROR " + ex.GetType().Name);
             Fallo(mensaje);
         }
     }
@@ -173,10 +171,8 @@ public sealed class Instalador : Window
             if (p.Id == yo) continue;
             string? ruta = null;
             try { ruta = p.MainModule?.FileName; } catch { }
-            if (ruta == null || ruta.StartsWith(_destino + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) lista.Add(p);
+            if (string.Equals(ruta, Path.Combine(_destino, "publicar", "Ryses.exe"), StringComparison.OrdinalIgnoreCase)) lista.Add(p);
         }
-        if (_pid > 0 && lista.All(p => p.Id != _pid))
-            try { var p = Process.GetProcessById(_pid); if (!p.HasExited && p.ProcessName.Equals("Ryses", StringComparison.OrdinalIgnoreCase)) lista.Add(p); } catch { }
         return lista;
     }
 
@@ -185,68 +181,9 @@ public sealed class Instalador : Window
         try
         {
             if (p.CloseMainWindow() && p.WaitForExit(5000)) return;
-            if (!p.HasExited) p.Kill();
+            // Dejar que el motor libere el USB incluso si el cierre tarda.
         }
         catch { }
-    }
-
-    /// <summary>Copia cada archivo guardando antes el que había. Si algo falla, devuelve todo como estaba.</summary>
-    private int Copiar(string[] archivos)
-    {
-        if (Directory.Exists(_respaldo)) Directory.Delete(_respaldo, true);
-        var hechos = new List<(string destino, string? respaldo)>();
-        try
-        {
-            for (var i = 0; i < archivos.Length; i++)
-            {
-                var rel = Path.GetRelativePath(_origen, archivos[i]);
-                var destino = Path.GetFullPath(Path.Combine(_destino, rel));
-                if (!destino.StartsWith(_destino + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) continue;
-                Dispatcher.Invoke(() => Paso((double)i / archivos.Length, "Copiando " + rel));
-                string? respaldo = null;
-                if (File.Exists(destino))
-                {
-                    respaldo = Path.Combine(_respaldo, rel);
-                    Directory.CreateDirectory(Path.GetDirectoryName(respaldo)!);
-                    Reintentar(() => File.Copy(destino, respaldo, true));
-                }
-                Directory.CreateDirectory(Path.GetDirectoryName(destino)!);
-                Reintentar(() => File.Copy(archivos[i], destino, true));
-                hechos.Add((destino, respaldo));
-            }
-            return hechos.Count;
-        }
-        catch (Exception ex)
-        {
-            Anotar("fallo al copiar, devolviendo la versión anterior: " + ex.Message);
-            Dispatcher.Invoke(() => Paso(null, "Algo falló. Devolviendo la versión anterior…"));
-            foreach (var (destino, respaldo) in Enumerable.Reverse(hechos))
-                try
-                {
-                    if (respaldo != null) Reintentar(() => File.Copy(respaldo, destino, true));
-                    else File.Delete(destino);
-                }
-                catch (Exception e2) { Anotar("no se pudo devolver " + destino + ": " + e2.Message); }
-            throw new FalloInstalacion("Un archivo de Ryses estaba en uso y no se pudo reemplazar. No se cambió nada: sigues con tu versión anterior. Cierra Ryses del todo y vuelve a intentarlo.");
-        }
-    }
-
-    private static void Reintentar(Action accion)
-    {
-        for (var intento = 1; ; intento++)
-        {
-            try { accion(); return; }
-            catch (IOException) when (intento < 24) { Thread.Sleep(250); }
-            catch (UnauthorizedAccessException) when (intento < 24) { Thread.Sleep(250); }
-        }
-    }
-
-    private void Comprobar()
-    {
-        var dll = Path.Combine(_destino, "publicar", "Ryses.dll");
-        var texto = FileVersionInfo.GetVersionInfo(dll).FileVersion ?? "";
-        if (!Version.TryParse(texto, out var v) || !Version.TryParse(_version, out var esperada) || v.ToString(3) != esperada.ToString(3))
-            throw new FalloInstalacion($"La copia terminó, pero Ryses quedó en la versión {texto}. Vuelve a intentarlo desde Información.");
     }
 
     private void Abrir()

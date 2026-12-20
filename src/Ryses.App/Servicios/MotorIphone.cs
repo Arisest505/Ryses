@@ -21,6 +21,7 @@ public sealed class MotorIphone
     private const int UmbralCircuito = 2;
     private const int VentanaCircuito = 90;
 
+    private readonly SemaphoreSlim _cierre = new(1, 1);
     private Process? _proc;
     private StreamWriter? _stdin;
     private bool _deseado;
@@ -83,7 +84,8 @@ public sealed class MotorIphone
 
     private void Lanzar()
     {
-        if (!File.Exists(Rutas.Motor)) { Aviso?.Invoke("No se encontró el motor del iPhone. Vuelve a instalar Ryses."); return; }
+        if (EnMarcha || _cierre.CurrentCount == 0 || !_deseado) return;
+        if (!File.Exists(Rutas.Python) || !File.Exists(Rutas.Motor)) { Aviso?.Invoke("No se encontró el motor del iPhone. Vuelve a instalar Ryses."); return; }
         var psi = new ProcessStartInfo
         {
             FileName = Rutas.Python,
@@ -91,6 +93,9 @@ public sealed class MotorIphone
             WorkingDirectory = Path.GetDirectoryName(Rutas.Motor)!,
             UseShellExecute = false,
             CreateNoWindow = true,
+            StandardOutputEncoding = System.Text.Encoding.UTF8,
+            StandardErrorEncoding = System.Text.Encoding.UTF8,
+            StandardInputEncoding = new System.Text.UTF8Encoding(false),
             RedirectStandardInput = true,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
@@ -112,6 +117,7 @@ public sealed class MotorIphone
         _stdin = p.StandardInput;
         _stdin.AutoFlush = true;
         p.Exited += (_, _) => AlSalir(p);
+        if (p.HasExited) { AlSalir(p); return; }
         _ = LeerAsync(p);
         _ = Task.Run(async () => { try { while (await p.StandardError.ReadLineAsync() is { } l) { if (l.Contains("Error")) Aviso?.Invoke(l.Trim()); } } catch { } });
         Aviso?.Invoke($"Motor iniciado · modo {(Modo == "legacy" ? "Legacy" : "Main")}");
@@ -126,6 +132,7 @@ public sealed class MotorIphone
                 if (string.IsNullOrWhiteSpace(linea)) continue;
                 var ev = Parsear(linea);
                 if (ev == null) continue;
+                if (!ReferenceEquals(p, _proc)) return;
                 Procesar(ev);
                 Evento?.Invoke(ev);
             }
@@ -227,6 +234,13 @@ public sealed class MotorIphone
     private void ProgramarReintento()
     {
         if (!_deseado) return;
+        if (Modo == "legacy")
+        {
+            _deseado = false;
+            Aviso?.Invoke("Legacy se detuvo. Pulsa Reconectar para iniciar otra sesión.");
+            Agotado?.Invoke();
+            return;
+        }
         if (_intento >= MaxIntentos)
         {
             _deseado = false;
@@ -242,6 +256,13 @@ public sealed class MotorIphone
 
     private async Task DetenerProcesoAsync()
     {
+        await _cierre.WaitAsync();
+        try { await CerrarProcesoAsync(); }
+        finally { _cierre.Release(); }
+    }
+
+    private async Task CerrarProcesoAsync()
+    {
         var p = _proc;
         _proc = null;
         _ping?.Cancel();
@@ -251,7 +272,7 @@ public sealed class MotorIphone
         _stdin = null;
         await Task.Run(() =>
         {
-            try { if (!p.WaitForExit(3000)) p.Kill(entireProcessTree: true); } catch { }
+            try { if (!p.WaitForExit(8500)) p.Kill(entireProcessTree: true); } catch { }
         });
     }
 
@@ -262,6 +283,6 @@ public sealed class MotorIphone
         var p = _proc; _proc = null;
         if (p == null) return;
         try { _stdin?.WriteLine("q"); } catch { }
-        try { if (!p.WaitForExit(1500)) p.Kill(entireProcessTree: true); } catch { }
+        try { if (!p.WaitForExit(8500)) p.Kill(entireProcessTree: true); } catch { }
     }
 }

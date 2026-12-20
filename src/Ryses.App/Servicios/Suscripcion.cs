@@ -151,7 +151,7 @@ public sealed class Suscripcion : Observable
         cfg.PruebaUsada = _pruebaUsada;
     }
 
-    private static (bool ok, string plan, string correo, DateTime? vence, string mensaje) Validar(string? clave, DateTime hoy)
+    internal static (bool ok, string plan, string correo, DateTime? vence, string mensaje) Validar(string? clave, DateTime hoy)
     {
         clave = (clave ?? "").Trim();
         if (clave.Length == 0) return (false, "", "", null, "Estás usando Ryses gratis.");

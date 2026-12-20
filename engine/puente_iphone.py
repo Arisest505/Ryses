@@ -54,18 +54,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from video_iphone import Video, leer_mensajes
 from video_legado import ESPERA_REENUMERAR, Legado, modo_pedido
 
-VERSION = "0.9.4"
+VERSION = "0.9.8"
 IOS_MINIMO = Version("17.4")
 ESPERA_PASOS = 1.5
 ESPERA_ERROR = 3.0
 ESPERA_TUNEL = 10.0
-PLAZO_SALIDA = 1.0
 ESPERA_IOS_NUEVO = 30.0
 CADA_ORIENTACION = 1.0
 CADA_RESUMEN = 10.0
 MAX_DEDOS = 5
-REUSO_DEDO = 0.05
-TOQUE_CORTO = 0.03
+def demora(nombre: str, defecto: int) -> float:
+    try:
+        valor = int(os.getenv(nombre, str(defecto)))
+    except ValueError:
+        valor = defecto
+    return (valor if 0 <= valor <= 200 else defecto) / 1000
+
+
+REUSO_DEDO = demora("RYSES_REUSO_MS", 50)
+TOQUE_CORTO = demora("RYSES_TOQUE_MS", 30)
 AVISO_DEDOS_CADA = 10.0
 BOTONES = {"inicio": (0x0C, 0x40), "vol_mas": (0x0C, 0xE9), "vol_menos": (0x0C, 0xEA)}
 DURACION_BOTON = 0.06
@@ -89,7 +96,11 @@ ERRORES_CONEXION = (
     TimeoutError,
 )
 
-display_service.require_video_stream_support = lambda rsd: None
+from importlib.metadata import version as version_paquete
+if version_paquete("pymobiledevice3") == "11.72.0" and callable(getattr(display_service, "require_video_stream_support", None)):
+    display_service.require_video_stream_support = lambda rsd: None
+else:
+    logging.getLogger("puente").warning("DisplayService sin adaptación para esta versión")
 
 log = logging.getLogger("puente")
 _udids: set[str] = set()
@@ -273,25 +284,12 @@ class Pasos:
         self.reintentos_control = 0
 
 
-AL_SALIR: list = []
-
-
-def salir_ya() -> None:
-    for accion in AL_SALIR:
-        try:
-            accion()
-        except Exception:
-            pass
-    logging.shutdown()
-    os._exit(0)
-
-
 class Entrada:
     def __init__(self, loop: asyncio.AbstractEventLoop) -> None:
         self.cola: asyncio.Queue[str] = asyncio.Queue()
         self.loop = loop
         self.salir = False
-        self._reloj: Optional[threading.Timer] = None
+        self._tarea = asyncio.current_task()
         threading.Thread(target=self._leer, daemon=True).start()
 
     def _leer(self) -> None:
@@ -301,20 +299,17 @@ class Entrada:
                 break
             linea = linea.strip()
             if linea == "q":
-                self._plazo()
+                break
             if linea.startswith("registros "):
                 poner_registro(linea[10:].strip() == "1")
                 continue
             self.loop.call_soon_threadsafe(self.cola.put_nowait, linea)
-        self._plazo()
-        self.loop.call_soon_threadsafe(self.cola.put_nowait, "q")
+        self.loop.call_soon_threadsafe(self._fin)
 
-    def _plazo(self) -> None:
-        if self._reloj is not None:
-            return
-        self._reloj = threading.Timer(PLAZO_SALIDA, salir_ya)
-        self._reloj.daemon = True
-        self._reloj.start()
+    def _fin(self) -> None:
+        self.salir = True
+        self.cola.put_nowait("q")
+        self._tarea.cancel()
 
     async def esperar(self, segundos: float) -> str:
         limite = time.monotonic() + segundos
@@ -348,34 +343,9 @@ def a_hid(v: float) -> int:
     return max(0, min(65535, round(v * 65535)))
 
 
-_perdido = {"desde": 0.0, "pedido": 0.0}
-_legado_actual = None   # sesión Legacy viva: reiniciar el USB la destruiría (error 433)
-
-
 async def revisar_iphone_perdido() -> bool:
-    """Al salir de QuickTime (Legacy), el servicio de Apple a veces deja de ver el iPhone aunque Windows sí lo
-    tenga conectado, hasta reconectar el cable. Si pasa más de 6 s, se reinicia su USB (una vez por minuto)."""
-    """Devuelve True si Windows sí tiene el iPhone conectado (se está recuperando, no falta el cable)."""
-    try:
-        import winusb_qt
-    except Exception:
-        return False
-    # Con Legacy abierto, el reinicio del USB deja la interfaz WinUSB en error 433 y el vídeo muere.
-    if _legado_actual is not None and getattr(_legado_actual, "activo", False):
-        _perdido["desde"] = 0.0
-        return True
-    if not await asyncio.to_thread(winusb_qt.iphone_en_windows):
-        _perdido["desde"] = 0.0
-        return False
-    ahora = time.monotonic()
-    if not _perdido["desde"]:
-        _perdido["desde"] = ahora
-        return True
-    if ahora - _perdido["desde"] >= 6.0 and ahora - _perdido["pedido"] >= 60.0:
-        _perdido["pedido"] = ahora
-        log.info("Windows ve el iPhone pero el servicio de Apple no: reinicio su conexión USB")
-        await asyncio.to_thread(winusb_qt.pedir_reinicio)
-    return True
+    import winusb_qt
+    return await asyncio.to_thread(winusb_qt.iphone_en_windows)
 
 
 async def buscar_iphone(pasos: Pasos, preferido: str = "") -> str:
@@ -388,9 +358,10 @@ async def buscar_iphone(pasos: Pasos, preferido: str = "") -> str:
     if not usb:
         pasos.reintentos_control = 0
         if await revisar_iphone_perdido():
-            raise Paso("IOS-USB", "esperando", "Recuperando la conexión con el iPhone")
+            raise Paso("IOS-USB", "esperando", "Windows ve el USB, pero Apple no detecta el iPhone. Desbloquéalo y vuelve a conectar el cable.")
         raise Paso("IOS-USB", "esperando", "Conecta el iPhone con un cable de datos")
-    _perdido["desde"] = 0.0
+    if len(usb) > 1 and modo_pedido() == "legacy":
+        raise Paso("IOS-USB", "falta", "Conecta solo un iPhone para usar Legacy")
     udid = preferido if any(d.serial == preferido for d in usb) else usb[0].serial
     _udids.add(udid)
     pasos.marcar("IOS-USB", "ok")
@@ -844,6 +815,8 @@ async def jugar(rsd, entrada: Entrada, pasos: Pasos, datos: dict, legado: Option
             raise
         try:
             sid = await hid.active_touchscreen_service_id()
+            if legado is not None and (not legado.activo or legado.callado()):
+                return
             pasos.marcar("IOS-TOUCH", "ok")
             pasos.resolver("IOS-MEDIA")
             pasos.reintentos_control = 0
@@ -939,7 +912,7 @@ async def jugar(rsd, entrada: Entrada, pasos: Pasos, datos: dict, legado: Option
                             await toques.enviar()
                     await toques.enviar()
                     if video.legado_fijo and legado.muerto():
-                        log.warning("el video legacy se detuvo (%s); vuelvo a conectar", legado.motivo() or "sin motivo")
+                        log.warning("el video legacy se detuvo (%s); se requiere reconexión manual", legado.motivo() or "sin motivo")
                         toques.soltar_todo()
                         await toques.enviar()
                         return
@@ -985,18 +958,60 @@ def bloqueado(exc: BaseException | None) -> bool:
     return en_cadena(exc, PasswordRequiredError)
 
 
+async def esperar_imagen(legado: Legado, segundos: float = 8.0) -> bool:
+    limite = time.monotonic() + segundos
+    while legado.activo and not legado.primero.is_set() and time.monotonic() < limite:
+        await asyncio.sleep(0.05)
+    return legado.activo and legado.primero.is_set() and not legado.callado()
+
+
+async def iniciar_legacy(legado: Legado, udid: str, entrada: Entrada, pasos: Pasos) -> bool:
+    if legado.intento_consumido and (not legado.activo or legado.callado()):
+        await asyncio.to_thread(legado.liberar_para_reintento)
+        return await esperar_reconexion(legado, entrada, "Se interrumpió la imagen de Legacy")
+    legado.intento_consumido = True
+    emitir("video_preparando", detalle="Esperando la primera imagen de Legacy…")
+    try:
+        cambio = await asyncio.to_thread(legado.preparar, udid)
+        if cambio:
+            await asyncio.sleep(ESPERA_REENUMERAR)
+        if await esperar_imagen(legado):
+            if cambio:
+                await buscar_iphone(pasos, udid)
+            return True
+        motivo = legado.diagnostico()
+    except Paso:
+        raise
+    except Exception as exc:
+        log.warning("Error al iniciar Legacy (%s)", type(exc).__name__)
+        if getattr(exc, "winerror", None) == 5:
+            motivo = "Windows denegó el acceso USB. Cierra otras aplicaciones que usen el iPhone"
+        else:
+            motivo = "No se pudo iniciar QuickTime"
+    # Cerrar antes de volver a buscar el teléfono. El cambio de configuración
+    # USB puede invalidar la conexión anterior del servicio de Apple.
+    log.warning("Inicio Legacy: %s", motivo)
+    await asyncio.to_thread(legado.liberar_para_reintento)
+    return await esperar_reconexion(legado, entrada, motivo)
+
+
+async def esperar_reconexion(legado: Legado, entrada: Entrada, motivo: str) -> bool:
+    detalle = ("En Conexión, pulsa Preparar esta PC." if legado.sin_driver else
+               motivo + ". Desbloquea el iPhone, reconecta el cable y pulsa Reconectar.")
+    emitir("video_estado", estado="falta", codigo=legado.codigo or "IOS-VIDEO-SIN-CUADROS", detalle=detalle)
+    while not entrada.salir:
+        if await entrada.esperar(60) == "r":
+            legado.intento_consumido = False
+            legado.sin_driver = False
+            break
+    return False
+
+
 async def conectar(entrada: Entrada, pasos: Pasos, legado: Optional[Legado] = None) -> None:
     udid = await buscar_iphone(pasos, legado.udid if legado is not None else "")
-    if legado is not None and not entrada.salir:
-        try:
-            reenumerado = await asyncio.to_thread(legado.preparar, udid)
-        except Exception as exc:
-            log.warning("no se pudo activar el video legacy", exc_info=True)
-            legado.fallar("IOS-VIDEO-LEGACY", "No se pudo abrir el video Legacy", exc)
-            reenumerado = False
-        if reenumerado:
-            await asyncio.sleep(ESPERA_REENUMERAR)
-            udid = await buscar_iphone(pasos, udid)
+    if legado is not None:
+        if entrada.salir or not await iniciar_legacy(legado, udid, entrada, pasos):
+            return
     lockdown = await confiar(udid, pasos)
     try:
         datos = await revisar_telefono(lockdown, pasos)
@@ -1051,34 +1066,36 @@ async def principal() -> None:
     entrada = Entrada(asyncio.get_running_loop())
     pasos = Pasos()
     emitir("hola", version=VERSION)
-    global _legado_actual
     legado = Legado() if modo_pedido() == "legacy" else None
-    _legado_actual = legado
     if legado is not None:
         log.info("video pedido: legacy")
-        AL_SALIR.append(lambda: legado.cerrar(rapido=True))
-    while not entrada.salir:
-        try:
-            await conectar(entrada, pasos, legado)
-            if not entrada.salir:
+    try:
+        while not entrada.salir:
+            try:
+                await conectar(entrada, pasos, legado)
+                if not entrada.salir:
+                    pasos.olvidar()
+                    emitir("desconectado")
+            except Paso as paso:
+                pasos.marcar(paso.codigo, paso.estado, paso.detalle)
+                if await entrada.esperar(paso.espera) == "r":
+                    pasos.olvidar()
+            except ConnectionTerminatedError:
+                log.info("el iPhone se desconecto")
                 pasos.olvidar()
                 emitir("desconectado")
-        except Paso as paso:
-            pasos.marcar(paso.codigo, paso.estado, paso.detalle)
-            if await entrada.esperar(paso.espera) == "r":
+                await entrada.esperar(ESPERA_PASOS)
+            except Exception as exc:
+                log.exception("fallo")
                 pasos.olvidar()
-        except ConnectionTerminatedError:
-            log.info("el iPhone se desconecto")
-            pasos.olvidar()
-            emitir("desconectado")
-            await entrada.esperar(ESPERA_PASOS)
-        except Exception as exc:
-            log.exception("fallo")
-            pasos.olvidar()
-            emitir("error", codigo="IOS-REPLUG", detalle=f"{type(exc).__name__}: {exc}"[:300])
-            await entrada.esperar(ESPERA_ERROR)
-    if legado is not None:
-        await asyncio.to_thread(legado.cerrar, True)
+                emitir("error", codigo="IOS-REPLUG", detalle=f"{type(exc).__name__}: {exc}"[:300])
+                await entrada.esperar(ESPERA_ERROR)
+    except asyncio.CancelledError:
+        if not entrada.salir:
+            raise
+    finally:
+        if legado is not None:
+            await asyncio.to_thread(legado.cerrar)
     emitir("fin")
 
 
@@ -1091,11 +1108,7 @@ def main() -> None:
     except KeyboardInterrupt:
         pass
     finally:
-        for accion in AL_SALIR:
-            try:
-                accion()
-            except Exception:
-                log.warning("cierre al salir", exc_info=True)
+        logging.shutdown()
 
 
 if __name__ == "__main__":

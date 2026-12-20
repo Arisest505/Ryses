@@ -113,8 +113,12 @@ public sealed class Controlador : Observable
         // Si Plus venció, los perfiles y colores de Plus vuelven a los normales
         if (_perfil.EsPlus && !Plus.Activa) { _perfil = Perfiles.FirstOrDefault(p => !p.EsPlus) ?? _perfil; Config.PerfilActivo = _perfil.Nombre; }
         // Legacy (alta calidad) es de Plus en iOS 27 o más nuevo
-        if (Config.VideoIphone == "legacy" && !LegacyPermitido) Config.VideoIphone = "nuevo";
-        _ = RevisarLegacyAsync();
+        if (Config.VideoIphone == "legacy" && !LegacyPermitido)
+        {
+            Config.VideoIphone = "nuevo";
+            _ui.BeginInvoke(() => Ventanas.Dialogo.Informar("Conexión en Main", "Legacy requiere Plus en iOS 27 o posterior. Conecta tu iPhone para comprobar su versión."));
+        }
+        _revisionInicial = RevisarLegacyAsync();
 
         // Plus se revisa también con la app abierta: si vence (o se quita la clave) los beneficios se van al momento
         _plusAntes = Plus.Activa;
@@ -185,19 +189,27 @@ public sealed class Controlador : Observable
     /// <summary>Devuelve el iPhone a los controladores de Apple tras usar Legacy.</summary>
     public async Task RestaurarAppleAsync()
     {
+        if (_mantenimiento) return;
+        _mantenimiento = true;
         try
         {
+            _abrirPendiente = false;
+            _juego?.Cerrar();
+            await Iphone.DetenerAsync();
+            Fase = "detenido";
+            Estado = "Conexión detenida. Pulsa conectar al terminar.";
             var ok = await PreparadorLegacy.EjecutarAsync("restaurar");
-            Anotar(ok == true ? "Controladores de Apple restaurados; reconecta el cable si sigue sin verse" :
+            Anotar(ok == true ? "Revisión terminada. Reconecta el cable y verifica Dispositivos Apple." :
                    ok == null ? "Cancelaste el permiso de Windows" : "No se pudo restaurar; revisa el registro del ayudante",
                    ok == true ? "ok" : "aviso");
         }
         catch (Exception ex) { Anotar("Restaurar Apple: " + ex.Message, "aviso"); }
+        finally { _mantenimiento = false; }
     }
 
     /// <summary>Legacy da ~4 veces más calidad que Main. Es de Ryses Plus, salvo en iOS 17–26,
     /// donde es el único modo con imagen y queda gratis.</summary>
-    public bool LegacyPermitido => Plus.Activa || (Config.IosMayor > 0 && Config.IosMayor < 27);
+    public bool LegacyPermitido => Plus.Activa || (Config.IosMayor >= 17 && Config.IosMayor < 27);
 
     /// <summary>La PC ya está preparada para Legacy (ayudante autorizado una vez).</summary>
     public bool LegacyPreparado { get => _legacyPreparado; private set { if (Set(ref _legacyPreparado, value)) Avisar(nameof(TextoLegacyPreparado)); } }
@@ -206,13 +218,22 @@ public sealed class Controlador : Observable
         ? "Esta PC está lista: Ryses pone el driver solo cada vez que entras en Legacy."
         : "Falta preparar esta PC. Se autoriza una sola vez con permiso de administrador.";
 
+    private readonly Task _revisionInicial;
+    private bool _mantenimiento, _apagando;
     public async Task RevisarLegacyAsync() => LegacyPreparado = await PreparadorLegacy.PreparadaAsync();
 
     /// <summary>Prepara (o quita) el driver de Legacy. Windows pide permiso de administrador.</summary>
     public async Task PrepararLegacyAsync(bool quitar = false)
     {
+        if (_mantenimiento) return;
+        _mantenimiento = true;
         try
         {
+            _abrirPendiente = false;
+            _juego?.Cerrar();
+            await Iphone.DetenerAsync();
+            Fase = "detenido";
+            Estado = "Conexión detenida. Pulsa conectar al terminar.";
             var ok = await PreparadorLegacy.EjecutarAsync(quitar ? "quitar" : "instalar");
             if (ok == null) { Anotar("Cancelaste el permiso de Windows; no se cambió nada", "aviso"); return; }
             await RevisarLegacyAsync();
@@ -220,6 +241,7 @@ public sealed class Controlador : Observable
             else Anotar(ok == true && LegacyPreparado ? "Esta PC quedó lista para Legacy (alta calidad)" : "No se pudo preparar la PC para Legacy", ok == true && LegacyPreparado ? "ok" : "aviso");
         }
         catch (Exception ex) { Anotar("Preparar Legacy: " + ex.Message, "aviso"); }
+        finally { _mantenimiento = false; }
     }
 
     // ------------------------------------------------------------------ Propiedades enlazables
@@ -361,8 +383,11 @@ public sealed class Controlador : Observable
         j.Cambio += () =>
         {
             Avisar(nameof(EnSesion)); Avisar(nameof(TextoBotonInicio));
-            if (j.Abierta) Fase = "transmitiendo";
-            else if (Fase == "transmitiendo") { Fase = Iphone.Conectado ? "conectado" : "detenido"; Fps = "—"; Estado = Iphone.Conectado ? "Conectado · listo para ver" : "Detenido"; }
+            if (j.Abierta)
+            {
+                if (Fase != "transmitiendo") Fase = "abriendo";
+            }
+            else if (Fase is "transmitiendo" or "abriendo") { Fase = Iphone.Conectado ? "conectado" : "detenido"; Fps = "—"; Estado = Iphone.Conectado ? "Conectado · listo para ver" : "Detenido"; }
         };
         return j;
     }
@@ -373,7 +398,8 @@ public sealed class Controlador : Observable
     /// </summary>
     public void Precalentar()
     {
-        if (Config.ConectarAlAbrir && !Iphone.EnMarcha && !_pausado) ConectarMotor();
+        // Legacy cambia la configuración USB. Solo activarlo a petición del usuario.
+        if (Config.ConectarAlAbrir && Config.VideoIphone != "legacy" && !Iphone.EnMarcha && !_pausado) ConectarMotor();
     }
 
     /// <summary>
@@ -395,6 +421,8 @@ public sealed class Controlador : Observable
         _juego?.Cerrar();
         await Iphone.DetenerAsync();
         _puertoVideo = 0;
+        foreach (var paso in Pasos) { paso.Estado = "pendiente"; paso.Detalle = ""; }
+        Progreso = 0;
         Fase = "pausado";
         Estado = "En pausa · no se está usando el iPhone";
         Latencia = "—"; Fps = "—";
@@ -402,8 +430,18 @@ public sealed class Controlador : Observable
         Avisar(nameof(Pausado)); Avisar(nameof(TextoPausa)); Avisar(nameof(EnSesion)); Avisar(nameof(TextoBotonInicio));
     }
 
-    private void ConectarMotor()
+    private async void ConectarMotor()
     {
+        await _revisionInicial;
+        if (_apagando || _pausado || Iphone.EnMarcha || _mantenimiento) return;
+        if (Config.VideoIphone == "legacy" && !LegacyPreparado)
+        {
+            _abrirPendiente = false;
+            Fase = "detenido";
+            Estado = "En Conexión, pulsa Preparar esta PC y vuelve a conectar.";
+            Avisar(nameof(TextoBotonInicio));
+            return;
+        }
         foreach (var p in Pasos) { p.Estado = "pendiente"; p.Detalle = ""; }
         Progreso = 0;
         _puertoVideo = 0;
@@ -429,7 +467,11 @@ public sealed class Controlador : Observable
         _abrirPendiente = true;
         Avisar(nameof(EnSesion)); Avisar(nameof(TextoBotonInicio));
         if (!Iphone.EnMarcha) ConectarMotor();
-        else Estado = "Esperando la imagen del iPhone…";
+        else
+        {
+            if (Fase == "error") Iphone.Enviar("r");
+            Estado = "Esperando la imagen del iPhone…";
+        }
     }
 
     private void AbrirImagen()
@@ -439,7 +481,7 @@ public sealed class Controlador : Observable
         _ultimoCuadro = DateTime.Now;   // margen para que lleguen los primeros cuadros
         IniciarVigia();
         if (!Juego.Abrir(_puertoVideo)) { Fase = "error"; Estado = "No se pudo abrir la imagen"; }
-        else Estado = "Transmitiendo";
+        else Estado = "Esperando imagen en la PC…";
         Avisar(nameof(EnSesion)); Avisar(nameof(TextoBotonInicio));
     }
 
@@ -469,6 +511,14 @@ public sealed class Controlador : Observable
             var ahora = DateTime.Now;
             // Un iPhone con la pantalla quieta manda pocos cuadros: solo se actúa tras 15 s sin ninguno
             if (ahora - _ultimoCuadro < TimeSpan.FromSeconds(15) || ahora - _ultimaRecuperacion < TimeSpan.FromSeconds(30)) return;
+            if (Config.VideoIphone == "legacy")
+            {
+                _ultimaRecuperacion = ahora;
+                Estado = "Legacy sin cuadros. Desbloquea el iPhone o pulsa Reconectar.";
+                Fase = "abriendo";
+                Anotar(Estado, "aviso");
+                return;
+            }
             _recuperaciones.RemoveAll(t => ahora - t > TimeSpan.FromMinutes(5));
             if (_recuperaciones.Count >= 2)
             {
@@ -493,6 +543,7 @@ public sealed class Controlador : Observable
     /// <summary>Apaga todo (al cerrar Ryses).</summary>
     public void Apagar()
     {
+        _apagando = true;
         _abrirPendiente = false;
         _juego?.Cerrar();
         Iphone.DetenerYa();
@@ -532,7 +583,16 @@ public sealed class Controlador : Observable
 
     public void AlFps(int f, int saltados = 0)
     {
-        if (f > 0) _ultimoCuadro = DateTime.Now;
+        if (f > 0 && _juego?.Abierta == true)
+        {
+            _ultimoCuadro = DateTime.Now;
+            if (Fase != "transmitiendo")
+            {
+                Fase = "transmitiendo";
+                Estado = "Transmitiendo";
+                Anotar("Imagen confirmada en la PC", "ok");
+            }
+        }
         Fps = f + " fps";
         FpsSaltados = saltados;
         _juego?.RefrescarBarra();
@@ -567,6 +627,7 @@ public sealed class Controlador : Observable
         {
             Anotar("Legacy (alta calidad) es de Ryses Plus en iOS 27 o más nuevo. Ryses sigue en Main.", "aviso");
             CambiarModoIphone("nuevo");
+            Ventanas.Dialogo.Informar("Conexión en Main", "Legacy requiere Plus para este iPhone. Puedes continuar en Main.");
         }
     }
 
@@ -574,9 +635,19 @@ public sealed class Controlador : Observable
     {
         if (modo == "legacy" && !LegacyPermitido)
         {
-            Anotar("Legacy (alta calidad) es de Ryses Plus en iOS 27 o más nuevo. Actívalo en Ryses Plus para usarlo.", "aviso");
+            var mensaje = Config.IosMayor == 0 ? "Conecta primero el iPhone para identificar su versión de iOS." :
+                "Para usar Legacy desde iOS 27, activa Ryses Plus.";
+            Anotar(mensaje, "aviso");
+            Ventanas.Dialogo.Informar("Legacy no disponible", mensaje);
             return false;
         }
+        if (modo == "legacy" && !LegacyPreparado)
+        {
+            if (Ventanas.Dialogo.Preguntar("Preparar esta PC", "Legacy necesita el ayudante actualizado. Windows pedirá permiso. Al terminar vuelve a seleccionar Legacy.", "Preparar esta PC"))
+                _ = PrepararLegacyAsync();
+            return false;
+        }
+        if (_mantenimiento) return false;
         Config.VideoIphone = modo;
         Iphone.CambiarModo(modo);
         Guardar();
@@ -664,13 +735,27 @@ public sealed class Controlador : Observable
                     _puertoVideo = puerto;
                     RegistrarTiempo("VIDEO puerto " + puerto);
                     Avisar(nameof(ComandoIphone));
-                    Anotar("Imagen lista en el puerto " + puerto, "motor");
+                    Anotar("Canal de vídeo disponible", "motor");
                     if (Juego.Abierta && cambio) { Juego.Cerrar(); AbrirImagen(); }
                     else if (_abrirPendiente || (Config.AbrirImagenAlConectar && !Juego.Abierta)) AbrirImagen();
                     else Estado = "Conectado · pulsa «Ver mi iPhone»";
                 }
                 break;
+            case "video_preparando":
+                Fase = "preparando_video";
+                Estado = ev["detalle"] ?? "Esperando vídeo…";
+                Anotar(Estado, "motor");
+                break;
             case "video_estado":
+                if (Config.VideoIphone == "legacy" && ev["estado"] == "falta")
+                {
+                    _puertoVideo = 0;
+                    _abrirPendiente = false;
+                    Estado = ev["detalle"] ?? "Legacy sin imagen. Pulsa Reconectar.";
+                    Fase = "error";
+                    Avisar(nameof(EnSesion)); Avisar(nameof(TextoBotonInicio));
+                }
+                goto case "video_aviso";
             case "video_aviso":
                 Anotar(ev["detalle"] ?? "Aviso de video", "aviso");
                 break;

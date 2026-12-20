@@ -4,11 +4,11 @@
 
 <h1 align="center">Ryses</h1>
 
-<p align="center">Muestra y controla tu teléfono desde la PC para jugar sin input lag. Identidad negra y dorada.</p>
+<p align="center">Muestra y controla tu teléfono desde la PC con teclado y mouse.</p>
 
 Ryses es una **aplicación de escritorio para Windows** (.NET 10 + WPF). Muestra la pantalla del iPhone en una ventana propia y lo controla con teclado y mouse mediante un mapeador de teclas editable sobre la imagen (importa configuraciones de BlueStacks). Incluye su propio runtime de Python (`engine/runtime`), su propio `scrcpy` (`bin/scrcpy`) y guarda sus datos en `%LOCALAPPDATA%\Ryses`.
 
-**Estado:** iPhone funciona. **Android está en desarrollo** → guía en [`docs/ANDROID.md`](docs/ANDROID.md).
+**0.2.6 en validación local.** Main está orientado a iOS 27 en adelante. Legacy requiere preparar la PC y se ofrece con Plus desde iOS 27. El motor comprueba una versión mínima de iOS 17.4. Consulta [las pruebas pendientes](docs/VALIDACION.md) antes de distribuir. **Android está en desarrollo** → guía en [`docs/ANDROID.md`](docs/ANDROID.md).
 
 ## Cómo ejecutar
 
@@ -19,7 +19,7 @@ Ryses es una **aplicación de escritorio para Windows** (.NET 10 + WPF). Muestra
 ## Cómo compilar
 
 ```powershell
-dotnet publish src/Ryses.App -c Release -r win-x64 --self-contained false -o publicar
+.\scripts\verificar.ps1
 ```
 
 ## Estructura
@@ -44,11 +44,11 @@ Ryses/
 
 ## Diseño
 
-Fondo blur transparente ajustable, componentes negros y blancos con un único acento dorado (`#c8a24b`), iconos dorados sobre círculo negro, sin formas de pastilla y con todo lo interactivo animado. Detalle en [`docs/DISENO.md`](docs/DISENO.md).
+El tema inicial usa acento rojo y fondo oscuro. Los valores vigentes se definen en `Servicios/Tema.cs`. El diseño web anterior se mantiene como referencia.
 
 ## Distribución y actualizaciones
 
-Para convertirlo en un instalador (firma de código, SHA256, Inno Setup) y entender cómo funciona *Buscar actualización*, lee [`docs/EMPAQUETADO.md`](docs/EMPAQUETADO.md). Toda versión nueva debe llevar una nota en `versiones.json` según [`docs/REGLAS_VERSIONADO.md`](docs/REGLAS_VERSIONADO.md).
+Consulta [empaquetado](docs/EMPAQUETADO.md) y [versionado](docs/REGLAS_VERSIONADO.md). El ZIP incremental necesita una instalación previa.
 
 ## Licencia
 

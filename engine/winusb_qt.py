@@ -1,3 +1,4 @@
+import os
 import ctypes
 import logging
 import threading
@@ -256,7 +257,7 @@ def _correr_tarea(nombre: str) -> bool:
 
     try:
         r = subprocess.run(
-            ["schtasks.exe", "/Run", "/TN", nombre],
+            [os.path.join(os.environ["SystemRoot"], "System32", "schtasks.exe"), "/Run", "/TN", nombre],
             capture_output=True, text=True, timeout=15, creationflags=0x08000000,
         )
     except Exception as exc:
@@ -283,7 +284,7 @@ def pedir_preparacion() -> bool:
 
     try:
         r = subprocess.run(
-            ["schtasks.exe", "/Run", "/TN", TAREA_PREPARAR],
+            [os.path.join(os.environ["SystemRoot"], "System32", "schtasks.exe"), "/Run", "/TN", TAREA_PREPARAR],
             capture_output=True, text=True, timeout=15, creationflags=0x08000000,
         )
     except Exception as exc:
@@ -453,13 +454,18 @@ class Interfaz:
 
 def interfaces(udid: str = "") -> list:
     salida = []
+    denegado = None
     for ruta in rutas_unicas():
             if not del_iphone(ruta, udid):
                 continue
             try:
                 salida.append(Interfaz(ruta))
             except video_qt.ErrorQT as error:
-                log.debug("no abrí %s: %s", ruta, error.detalle)
+                if getattr(error, "winerror", None) == 5:
+                    denegado = error
+                log.debug("Interfaz USB no disponible: %s", error.detalle)
+    if not salida and denegado is not None:
+        raise denegado
     return salida
 
 
@@ -489,16 +495,26 @@ def _buscar_qt(udid: str = "") -> Optional[Interfaz]:
     return encontrada
 
 
-def activar(udid: str = "", espera: float = ESPERA_QT, forzar: bool = False) -> tuple:
-    # Una interfaz QuickTime residual de otra sesión NO significa que el iPhone esté mandando video:
-    # sin el pedido 0x52 el dispositivo nunca entra en streaming (recibidos=0). Por eso se fuerza
-    # el pedido al empezar cada sesión, aunque ya exista una interfaz con nuestro GUID.
+def solicitar_modo(interfaz: Interfaz, modo: int, confirmar: bool) -> None:
+    # Solicitar únicamente los estados que admite el flujo de Ryses.
+    if modo not in (0, 2):
+        raise ValueError("Modo USB no admitido")
+    if confirmar:
+        respuesta = interfaz.control(0xC0, video_qt.PEDIDO_QT, 0, modo, 1)
+        if respuesta != b"\x00":
+            raise video_qt.ErrorQT("Respuesta de cambio de modo inesperada", "qt_modo")
+        log.info("QuickTime: modo %d confirmado por interfaz %d", modo, interfaz.numero)
+    else:
+        interfaz.control(video_qt.TIPO_PEDIDO_QT, video_qt.PEDIDO_QT, 0, modo)
+        log.info("QuickTime: modo %d solicitado por interfaz %d", modo, interfaz.numero)
+
+
+def activar(udid: str = "", espera: float = ESPERA_QT) -> tuple:
+    # La presencia del descriptor no acredita que llegue vídeo. El dueño de
+    # la sesión valida la primera imagen y limita las recuperaciones.
     qt = _buscar_qt(udid)
-    if qt is not None and not forzar:
-        return qt, False
     if qt is not None:
-        qt.cerrar()   # se suelta antes de reenumerar
-        qt = None
+        return qt, False
     otras = interfaces(udid)
     limite = time.monotonic() + ESPERA_INTERFAZ
     if not otras and pedir_preparacion():
@@ -512,7 +528,7 @@ def activar(udid: str = "", espera: float = ESPERA_QT, forzar: bool = False) -> 
     if not otras:
         raise video_qt.ErrorQT("no hay ninguna interfaz del iPhone con WinUSB para mandar el pedido 0x52", "mi00_absent_ask_replug")
     # Se manda desde la interfaz de fotos (clase 06) si está disponible; si solo queda la de
-    # QuickTime, se usa esa misma. El pedido 0x52/wValue=2 fuerza la reenumeración a QuickTime.
+    # QuickTime, se usa esa misma. El pedido 0x52/wIndex=2 fuerza la reenumeración a QuickTime.
     objetivo = next(
         (i for i in otras if (i.clase, i.subclase) != (video_qt.CLASE_VENDEDOR, video_qt.SUBCLASE_QT)),
         otras[0] if otras else None,
@@ -520,7 +536,7 @@ def activar(udid: str = "", espera: float = ESPERA_QT, forzar: bool = False) -> 
     if objetivo is None:
         raise video_qt.ErrorQT("no hay interfaz para mandar el pedido 0x52", "mi00_absent_ask_replug")
     try:
-        objetivo.control(video_qt.TIPO_PEDIDO_QT, video_qt.PEDIDO_QT, 0, 2)
+        solicitar_modo(objetivo, 2, confirmar=True)
     except video_qt.ErrorQT as error:
         log.warning("el pedido 0x52 dio error: %s", error.detalle)
     finally:
@@ -550,10 +566,10 @@ def activar(udid: str = "", espera: float = ESPERA_QT, forzar: bool = False) -> 
 def desactivar(udid: str = "", espera: float = 5.0) -> bool:
     abiertas = interfaces(udid)
     try:
-        for i in abiertas:
+        # Priorizar fotos. La de vídeo puede figurar abierta sin aceptar tráfico.
+        for i in sorted(abiertas, key=lambda item: item.clase != 6):
             try:
-                i.control(video_qt.TIPO_PEDIDO_QT, video_qt.PEDIDO_QT, 0, 0)
-                log.info("QuickTime desactivado desde la interfaz %d", i.numero)
+                solicitar_modo(i, 0, confirmar=i.clase == 6)
                 break
             except video_qt.ErrorQT as error:
                 log.debug("desactivar desde la interfaz %d: %s", i.numero, error.detalle)
@@ -563,6 +579,7 @@ def desactivar(udid: str = "", espera: float = 5.0) -> bool:
     limite = time.monotonic() + espera
     while True:
         if not any(del_iphone(r, udid) for r in rutas_unicas(GUIDS_QT)):
+            log.info("QuickTime: interfaz liberada")
             return True
         if time.monotonic() >= limite:
             return False
@@ -583,6 +600,9 @@ class SesionWinUSB(video_qt.Sesion):
         super().__init__(interfaz, al_cuadro, al_audio, ancho, alto, volcado)
         self.qt = interfaz
         self.raw = raw
+        self.bytes_usb = 0
+        self.paquetes_usb = 0
+        self.ping = False
         self._buf = ctypes.create_string_buffer(video_qt.TAM_LECTURA)
 
     def abrir(self) -> None:
@@ -591,11 +611,12 @@ class SesionWinUSB(video_qt.Sesion):
             raise video_qt.ErrorQT("la interfaz de QuickTime no trae los dos endpoints bulk")
         self._entrada, self._salida = entrada, salida
         self._interfaz = self.qt.numero
-        for tubo in (entrada, salida):
-            self.qt.abortar(tubo)
-            self.qt.reiniciar(tubo)
+        self._primer_bloque = next(t[2] for t in self.qt.tubos if t[0] == entrada) or 512
+        # Es una apertura nueva. No abortar/resetear los canales antes del
+        # primer PING del dispositivo. El cierre cancela su propia lectura.
         self.qt.politica(salida, POLITICA_TIEMPO, video_qt.ESCRITURA_MS)
-        self.qt.politica(entrada, POLITICA_TIEMPO, 0)
+        self.qt.politica(entrada, POLITICA_TIEMPO, 1000)
+        self.qt.politica(entrada, POLITICA_AUTO_STALL, 1, 1)
         if self.raw:
             self.qt.politica(entrada, POLITICA_RAW, 1, 1)
         log.info("QuickTime listo por WinUSB: interfaz %d, entrada %02x, salida %02x", self._interfaz, entrada, salida)
@@ -610,7 +631,10 @@ class SesionWinUSB(video_qt.Sesion):
         try:
             while not self._parar.is_set():
                 try:
-                    n = self.qt.leer(self._entrada, self._buf, video_qt.TAM_LECTURA)
+                    # Para negociar, leer un paquete máximo del endpoint. Pasar
+                    # al búfer grande en cuanto el separador entregue datos.
+                    tam = video_qt.TAM_LECTURA if self.paquetes_usb else self._primer_bloque
+                    n = self.qt.leer(self._entrada, self._buf, tam)
                 except video_qt.ErrorQT as error:
                     if not self._parar.is_set() and getattr(error, "winerror", 0) != ERROR_ABORTADO:
                         self.error = error
@@ -618,10 +642,17 @@ class SesionWinUSB(video_qt.Sesion):
                     break
                 if not n:
                     continue
+                if not self.bytes_usb:
+                    log.info("QuickTime: primera lectura USB (%d bytes)", n)
+                self.bytes_usb += n
                 trozo = ctypes.string_at(self._buf, n)
                 if self.volcado is not None:
                     self.volcado.write(trozo)
                 for paquete in self._separador.agregar(trozo):
+                    self.paquetes_usb += 1
+                    if paquete[:4] == b"gnip":
+                        self.ping = True
+                        log.info("QuickTime: PING recibido")
                     self.procesador.recibir(paquete)
                 if self.procesador.debe_detener:
                     break
@@ -632,7 +663,7 @@ class SesionWinUSB(video_qt.Sesion):
             self._encolar(None)
 
     def detener(self, espera: float = 3.0) -> None:
-        if self._salida is not None and self.vivo():
+        if self._salida is not None and self.vivo() and self.paquetes_usb:
             try:
                 for paquete in self.procesador.paquetes_cierre():
                     self._escribir(paquete)

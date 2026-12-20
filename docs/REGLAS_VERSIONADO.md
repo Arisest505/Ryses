@@ -50,8 +50,8 @@ Las versiones viejas `0.0.10` a `0.0.16` son anteriores a esta regla; quedan agr
 - [ ] Subir `<Version>` en `src/Ryses.App/Ryses.App.csproj`.
 - [ ] Añadir la entrada a `versiones.json`.
 - [ ] Crear el tag `vX.Y.Z` y el release en GitHub con el mismo título y los mismos cambios.
-- [ ] Adjuntar el instalador `.exe` al release (lo usa `Actualizador`).
-- [ ] Añadir una fila a `docs/CAMBIOS.md` y a `AUDIT.md` §5.
+- [ ] Adjuntar Ryses-X.Y.Z.zip al release y comprobar su digest SHA-256.
+- [ ] Añadir una fila a `docs/CAMBIOS.md` y actualizar `docs/VALIDACION.md`.
 - [ ] Compilar (`dotnet publish -c Release`) y probar: la tarjeta de Inicio muestra la versión y *Buscar actualización* responde.
 
 ## 5. Diseño

@@ -7,7 +7,7 @@ public class Config : Observable
     private string _videoIphone = "nuevo";
     private int _iosMayor;
     private string _ultimaVersion = "";
-    private bool _registrosDetallados = true;
+    private bool _registrosDetallados = false;
     private bool _modoDebug;
     private string _perfilActivo = "Predeterminado";
     private string _wifiIp = "";

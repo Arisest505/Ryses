@@ -115,15 +115,13 @@ public static class Actualizador
         }
     }
 
-    public static Task<string> DescargarAsync(Actualizacion info, IProgress<double>? progreso = null)
-    {
-        if (string.IsNullOrWhiteSpace(info.Descarga)) throw new InvalidOperationException("Esta versión no trae un instalador .exe.");
-        return BajarAsync(info.Descarga, progreso);
-    }
+    internal static bool Verificable(Actualizacion info) =>
+        info.HuellaPaquete.Length == 64 && info.HuellaPaquete.All(Uri.IsHexDigit)
+        && Version.TryParse(info.Remota.TrimStart('v', 'V'), out var v) && v.Build >= 0
+        && info.Paquete == $"https://github.com/Arisest505/Ryses/releases/download/{info.Remota}/Ryses-{v.ToString(3)}.zip";
 
-    private static async Task<string> BajarAsync(string enlace, IProgress<double>? progreso)
+    private static async Task BajarAsync(string destino, string enlace, IProgress<double>? progreso)
     {
-        var destino = Path.Combine(Path.GetTempPath(), "Ryses", Path.GetFileName(new Uri(enlace).LocalPath));
         Directory.CreateDirectory(Path.GetDirectoryName(destino)!);
 
         using var client = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
@@ -133,18 +131,18 @@ public static class Actualizador
 
         var total = respuesta.Content.Headers.ContentLength ?? 0;
         await using var fuente = await respuesta.Content.ReadAsStreamAsync();
-        await using var salida = new FileStream(destino, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true);
+        await using var salida = new FileStream(destino, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true);
         var buffer = new byte[81920];
         long leido = 0;
         int n;
         while ((n = await fuente.ReadAsync(buffer)) > 0)
         {
+            if (leido + n > 256L * 1024 * 1024) throw new InvalidDataException("Paquete demasiado grande.");
             await salida.WriteAsync(buffer.AsMemory(0, n));
             leido += n;
             if (total > 0) progreso?.Report((double)leido / total);
         }
         progreso?.Report(1);
-        return destino;
     }
 
     /// <summary>
@@ -152,37 +150,59 @@ public static class Actualizador
     /// </summary>
     public static async Task<string> PrepararPaqueteAsync(Actualizacion info, IProgress<double>? progreso = null)
     {
-        if (string.IsNullOrWhiteSpace(info.Paquete)) throw new InvalidOperationException("Esta versión no trae un paquete de actualización.");
-        var zip = await BajarAsync(info.Paquete, progreso);
-
-        if (info.HuellaPaquete.Length > 0)
+        if (!Verificable(info)) throw new InvalidDataException("Falta el paquete oficial con SHA-256.");
+        var zip = Path.Combine(Path.GetTempPath(), "Ryses", Guid.NewGuid().ToString("N") + ".zip");
+        try
         {
-            await using var f = File.OpenRead(zip);
-            var huella = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(f)).ToLowerInvariant();
-            if (huella != info.HuellaPaquete) throw new InvalidOperationException("El paquete descargado está dañado. Vuelve a intentarlo.");
+            await BajarAsync(zip, info.Paquete, progreso);
+            using var f = File.OpenRead(zip);
+            await VerificarAsync(f, info.HuellaPaquete);
+            return Extraer(f, info.Remota);
         }
+        finally { File.Delete(zip); }
+    }
 
-        var carpeta = Path.Combine(Path.GetTempPath(), "Ryses", "actualizacion-" + info.Remota.TrimStart('v', 'V'));
-        if (Directory.Exists(carpeta)) Directory.Delete(carpeta, true);
-        // ExtractToDirectory no deja escribir fuera de la carpeta de destino
-        System.IO.Compression.ZipFile.ExtractToDirectory(zip, carpeta);
-        if (!File.Exists(Path.Combine(carpeta, "publicar", "Ryses.dll")))
-            throw new InvalidOperationException("El paquete no es una versión de Ryses.");
-        try { File.Delete(zip); } catch { }
-        return carpeta;
+    internal static async Task VerificarAsync(Stream f, string esperada)
+    {
+        var huella = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(f));
+        if (!huella.Equals(esperada, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("La descarga no coincide con la huella publicada.");
+    }
+
+    internal static string Extraer(Stream f, string version)
+    {
+        f.Position = 0;
+        using var zip = new System.IO.Compression.ZipArchive(f, System.IO.Compression.ZipArchiveMode.Read, leaveOpen: true);
+        if (zip.Entries.Count > 3000 || zip.Entries.Sum(e => e.Length) > 512L * 1024 * 1024)
+            throw new InvalidDataException("Contenido demasiado grande.");
+        var carpeta = Directory.CreateTempSubdirectory("Ryses-update-").FullName;
+        try
+        {
+            foreach (var e in zip.Entries)
+            {
+                var ruta = Respaldo.Ruta(carpeta, e.FullName);
+                Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
+                using var entrada = e.Open();
+                using var salida = new FileStream(ruta, FileMode.CreateNew);
+                entrada.CopyTo(salida);
+            }
+            Respaldo.Comprobar(carpeta, version);
+            return carpeta;
+        }
+        catch { Directory.Delete(carpeta, true); throw; }
     }
 
     /// <summary>
     /// Abre el instalador de la versión nueva (su propio Ryses.exe, desde la carpeta temporal).
     /// Él espera a que esta ventana se cierre, copia los archivos y vuelve a abrir Ryses. Después hay que cerrar la app.
     /// </summary>
-    public static void IniciarInstalador(string carpeta, string version)
+    public static void IniciarInstalador(string carpeta, string version, string? origen = null)
     {
         var exe = Path.Combine(carpeta, "publicar", "Ryses.exe");
         if (!File.Exists(exe)) throw new InvalidOperationException("El paquete no trae el instalador de Ryses.");
         var destino = Rutas.Raiz.TrimEnd('\\', '/');
         var psi = new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe)! };
-        foreach (var a in new[] { "--instalar", carpeta, destino, version.TrimStart('v', 'V'), Environment.ProcessId.ToString() }) psi.ArgumentList.Add(a);
+        foreach (var a in new[] { "--instalar", origen ?? carpeta, destino, version.TrimStart('v', 'V'), Environment.ProcessId.ToString() }) psi.ArgumentList.Add(a);
         System.Diagnostics.Process.Start(psi);
     }
 
@@ -191,12 +211,15 @@ public static class Actualizador
     {
         try
         {
+            foreach (var temporal in Directory.GetDirectories(Path.GetTempPath(), "Ryses-update-*"))
+                if (Directory.GetLastWriteTimeUtc(temporal) < DateTime.UtcNow.AddDays(-2))
+                    try { Directory.Delete(temporal, true); } catch { }
             var dir = Path.Combine(Path.GetTempPath(), "Ryses");
             if (!Directory.Exists(dir)) return;
             foreach (var d in Directory.GetDirectories(dir))
             {
                 var n = Path.GetFileName(d);
-                if (n.StartsWith("actualizacion-") || n.StartsWith("respaldo-")) try { Directory.Delete(d, true); } catch { }
+                if (n.StartsWith("actualizacion-") && Directory.GetLastWriteTimeUtc(d) < DateTime.UtcNow.AddDays(-2)) try { Directory.Delete(d, true); } catch { }
             }
             foreach (var f in Directory.GetFiles(dir, "*.cmd")) try { File.Delete(f); } catch { }
         }
