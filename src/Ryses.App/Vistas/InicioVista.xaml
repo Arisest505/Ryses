@@ -330,7 +330,7 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="Modo de video" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Tinta}"/>
-                        <TextBlock Text="Main es el recomendado; Legacy solo si Main falla" FontSize="11" Foreground="{StaticResource Gris}" TextWrapping="Wrap"/>
+                        <TextBlock Text="Main es el más estable; Legacy da más calidad de imagen" FontSize="11" Foreground="{StaticResource Gris}" TextWrapping="Wrap"/>
                     </StackPanel>
                     <Border Grid.Column="1" Style="{StaticResource Segmentos}" Margin="10,0,0,0">
                         <StackPanel Orientation="Horizontal">

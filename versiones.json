@@ -201,9 +201,9 @@
     "fecha": "2026-12-20",
     "titulo": "Calidad de imagen",
     "cambios": [
-      "Elige la calidad del video: Estándar, 10, 20, 30 o 40 Mbps",
-      "20, 30 y 40 Mbps son de Ryses Plus",
+      "Legacy funciona en iOS 27 y da más calidad de imagen (unos 20 Mbps)",
       "Calidad recibida en vivo en el módulo Video",
+      "Legacy ya no se reconecta en bucle si falta preparar la PC",
       "El modo New ahora se llama Main"
     ]
   }

@@ -39,8 +39,6 @@ public sealed class MotorIphone
     public event Action<double>? Latencia;
     /// <summary>Cuadros por segundo que el iPhone mandó de verdad (antes de decodificar) y paquetes perdidos en ese segundo.</summary>
     public event Action<int, int, double>? FpsIphone;
-    /// <summary>Mbps que se le piden al iPhone en el modo Main (0 = estándar). Se aplica al reiniciar el motor.</summary>
-    public int Calidad { get; set; }
     /// <summary>Se rindió tras varios intentos seguidos: Ryses queda en pausa hasta que el usuario reanude.</summary>
     public event Action? Agotado;
     private const int MaxIntentos = 6;
@@ -93,7 +91,6 @@ public sealed class MotorIphone
             RedirectStandardError = true,
         };
         psi.Environment["RYSES_IPHONE_VIDEO"] = Modo;
-        psi.Environment["RYSES_IPHONE_BITRATE"] = Calidad.ToString(System.Globalization.CultureInfo.InvariantCulture);
         psi.Environment["RYSES_REGISTROS"] = Registros ? "1" : "0";
         psi.Environment["PYTHONUNBUFFERED"] = "1";
         psi.Environment["PYTHONIOENCODING"] = "utf-8";
