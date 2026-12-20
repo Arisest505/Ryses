@@ -229,5 +229,13 @@
       "Atrasar el reloj de Windows ya no devuelve Plus; la prueba gratis no vuelve tras usar una clave",
       "Al actualizar, Ryses te muestra las novedades de la versión nueva"
     ]
+  },
+  {
+    "version": "0.2.3",
+    "fecha": "2026-12-20",
+    "titulo": "Prueba del instalador nuevo",
+    "cambios": [
+      "Primera versión instalada con el instalador de diseño Ryses"
+    ]
   }
 ]
