@@ -347,24 +347,26 @@ def a_hid(v: float) -> int:
 _perdido = {"desde": 0.0, "pedido": 0.0}
 
 
-async def revisar_iphone_perdido() -> None:
+async def revisar_iphone_perdido() -> bool:
     """Al salir de QuickTime (Legacy), el servicio de Apple a veces deja de ver el iPhone aunque Windows sí lo
     tenga conectado, hasta reconectar el cable. Si pasa más de 6 s, se reinicia su USB (una vez por minuto)."""
+    """Devuelve True si Windows sí tiene el iPhone conectado (se está recuperando, no falta el cable)."""
     try:
         import winusb_qt
     except Exception:
-        return
+        return False
     if not await asyncio.to_thread(winusb_qt.iphone_en_windows):
         _perdido["desde"] = 0.0
-        return
+        return False
     ahora = time.monotonic()
     if not _perdido["desde"]:
         _perdido["desde"] = ahora
-        return
+        return True
     if ahora - _perdido["desde"] >= 6.0 and ahora - _perdido["pedido"] >= 60.0:
         _perdido["pedido"] = ahora
         log.info("Windows ve el iPhone pero el servicio de Apple no: reinicio su conexión USB")
         await asyncio.to_thread(winusb_qt.pedir_reinicio)
+    return True
 
 
 async def buscar_iphone(pasos: Pasos, preferido: str = "") -> str:
@@ -376,7 +378,8 @@ async def buscar_iphone(pasos: Pasos, preferido: str = "") -> str:
     usb = [d for d in equipos if d.connection_type == "USB"]
     if not usb:
         pasos.reintentos_control = 0
-        await revisar_iphone_perdido()
+        if await revisar_iphone_perdido():
+            raise Paso("IOS-USB", "esperando", "Recuperando la conexión con el iPhone")
         raise Paso("IOS-USB", "esperando", "Conecta el iPhone con un cable de datos")
     _perdido["desde"] = 0.0
     udid = preferido if any(d.serial == preferido for d in usb) else usb[0].serial
