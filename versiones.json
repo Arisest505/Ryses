@@ -238,5 +238,14 @@
       "Abrir Ryses otra vez ya no deja un Ryses oculto en segundo plano",
       "Primera versión instalada con el instalador de diseño Ryses"
     ]
+  },
+  {
+    "version": "0.2.4",
+    "fecha": "2026-12-20",
+    "titulo": "Instalador que arranca",
+    "cambios": [
+      "El instalador de diseño Ryses ya se abre al actualizar (en la 0.2.3 se quedaba oculto)",
+      "Si el instalador no puede arrancar, vuelve a abrir tu versión sin cambiar nada"
+    ]
   }
 ]

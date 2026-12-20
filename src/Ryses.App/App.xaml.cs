@@ -34,16 +34,33 @@ public partial class App : Application
         // Modo instalador: la versión nueva, desde su carpeta temporal, instala encima de la actual
         if (e.Args.Length >= 3 && e.Args[0] == "--instalar")
         {
-            StartupUri = null;
             ShutdownMode = ShutdownMode.OnLastWindowClose;
-            var dic = Resources.MergedDictionaries;
-            dic.Add(Cargar("Tema/Tokens.xaml"));
-            try { Tema.Aplicar(Almacen.CargarConfig(), true); } catch (Exception ex) { Registrar(ex); }
-            dic.Add(Cargar("Tema/Iconos.xaml"));
-            dic.Add(Cargar("Tema/Controles.xaml"));
-            base.OnStartup(e);
-            var pid = e.Args.Length >= 5 && int.TryParse(e.Args[4], out var n) ? n : 0;
-            new Ventanas.Instalador(e.Args[1], e.Args[2], e.Args.Length >= 4 ? e.Args[3] : "", pid).Show();
+            try
+            {
+                var dic = Resources.MergedDictionaries;
+                dic.Add(Cargar("Tema/Tokens.xaml"));
+                try { Tema.Aplicar(Almacen.CargarConfig(), true); } catch (Exception ex) { Registrar(ex); }
+                dic.Add(Cargar("Tema/Iconos.xaml"));
+                dic.Add(Cargar("Tema/Controles.xaml"));
+                base.OnStartup(e);
+                var pid = e.Args.Length >= 5 && int.TryParse(e.Args[4], out var n) ? n : 0;
+                var ventana = new Ventanas.Instalador(e.Args[1], e.Args[2], e.Args.Length >= 4 ? e.Args[3] : "", pid);
+                MainWindow = ventana;
+                ventana.Show();
+            }
+            catch (Exception ex)
+            {
+                // El instalador no pudo arrancar: no se copió nada; se anota y se vuelve a abrir la versión actual
+                Registrar(ex);
+                Ventanas.Instalador.Anotar("ERROR el instalador no pudo arrancar: " + ex);
+                try
+                {
+                    var exe = Path.Combine(e.Args[2], "publicar", "Ryses.exe");
+                    if (File.Exists(exe)) System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(exe)! });
+                }
+                catch { }
+                Environment.Exit(1);
+            }
             return;
         }
 
@@ -83,6 +100,11 @@ public partial class App : Application
         md.Add(Cargar("Tema/Iconos.xaml"));
         md.Add(Cargar("Tema/Controles.xaml"));
         base.OnStartup(e);
+        // La ventana principal se crea aquí (no con StartupUri) para que el modo instalador y la
+        // segunda copia no abran nada
+        var principal = new MainWindow();
+        MainWindow = principal;
+        principal.Show();
     }
 
     private static ResourceDictionary Cargar(string ruta) =>

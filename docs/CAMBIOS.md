@@ -238,3 +238,5 @@ Toda entrada nueva se añade al final de esta tabla.
 | `release` | Paso a **V 0.2.2** | `Ryses.App.csproj`, `versiones.json` |
 | `fix` | Probado en la PC: abrir Ryses una segunda vez no mostraba ventana pero dejaba el proceso vivo y oculto (Shutdown() dentro de OnStartup no terminaba). Ahora la segunda copia avisa a la primera y sale con Environment.Exit | `App.xaml.cs` |
 | `release` | Paso a **V 0.2.3**: primera versión que se instala con el instalador nuevo (0.2.2 → 0.2.3 desde Información) | `Ryses.App.csproj`, `versiones.json` |
+| `fix` | Probado en la PC: el instalador de la 0.2.3 se quedaba oculto al arrancar (StartupUri = null lanza ArgumentNullException en WPF). Se quita StartupUri de App.xaml: MainWindow se crea en OnStartup solo en el arranque normal. Si el modo --instalar falla al arrancar, se anota en actualizacion.log, se reabre la versión actual y el proceso sale. La release 0.2.3 se retira | `App.xaml`, `App.xaml.cs` |
+| `release` | Paso a **V 0.2.4** | `Ryses.App.csproj`, `versiones.json` |
