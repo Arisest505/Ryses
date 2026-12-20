@@ -250,3 +250,11 @@ Toda entrada nueva se añade al final de esta tabla.
 | `fix` | Causa 3: una interfaz QuickTime residual hacía creer que Legacy ya estaba encendido y se saltaba el `0x52`; ahora se cierra el handle y se fuerza la reenumeración cuando hace falta | `engine/winusb_qt.py` |
 | `fix` | El circuito Legacy → Main實際amente no actualizaba la configuración, así que al reiniciar volvía a Legacy; ahora `ModoCambiado` sincroniza `Config.VideoIphone` | `Servicios/MotorIphone.cs`, `Controlador.cs` |
 | `audit` | Verificación: con Main el motor entregó 549 paquetes/54 cuadros en 1 s; con Legacy, después de la limpieza, Windows sigue devolviendo error 433 en la interfaz WinUSB hasta reconectar el cable físicamente | `registros/` |
+
+## 2026-12-20 · El modo elegido se respeta
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `change` | Ryses **nunca cambia solo** de Legacy a Main: si Legacy falla, avisa y sigue reintentando con el modo seleccionado | `Servicios/MotorIphone.cs`, `engine/puente_iphone.py` |
+| `feat` | Cuando Legacy no entrega cuadros, se emite `IOS-VIDEO-SIN-CUADROS` con instrucciones (desbloquear iPhone, cable, Reintentar) | `engine/puente_iphone.py` |
+| `test` | Verificado: con `VideoIphone=legacy`, tras 26 s de errores la configuración sigue en `legacy` y la app permanece abierta | `registros/` |

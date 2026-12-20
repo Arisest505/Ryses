@@ -171,13 +171,11 @@ public sealed class MotorIphone
                 break;
             case "video_estado":
             case "video_aviso":
-                // Sin el driver de video Legacy, reintentar solo re-conecta el USB en bucle: pasa directo a Main
+                // El modo elegido se respeta: se avisa, pero Ryses nunca cambia a Main por su cuenta.
                 if (Modo == "legacy" && ev["codigo"] == "IOS-VIDEO-DRIVER")
-                {
-                    Aviso?.Invoke("Falta preparar esta PC para Legacy (Conexión → Preparar esta PC). Ryses sigue en Main");
-                    _caidas.Clear();
-                    CambiarModo("nuevo");
-                }
+                    Aviso?.Invoke("Falta preparar esta PC para Legacy (Conexión → Preparar esta PC). Ryses sigue en Legacy");
+                else if (Modo == "legacy" && ev["codigo"] == "IOS-VIDEO-SIN-CUADROS")
+                    Aviso?.Invoke("Legacy sigue seleccionado: desbloquea el iPhone, revisa el cable y pulsa Reintentar");
                 break;
             case "desconectado":
             case "error":
@@ -208,9 +206,8 @@ public sealed class MotorIphone
         _caidas.Add(ahora);
         if (Modo == "legacy" && _caidas.Count >= UmbralCircuito)
         {
-            Aviso?.Invoke("Legacy falló 2 veces en 90 s; Ryses cambió al modo Main");
+            Aviso?.Invoke("Legacy sigue seleccionado y falla: revisa el cable, desbloquea el iPhone y pulsa Reintentar");
             _caidas.Clear();
-            CambiarModo("nuevo");
         }
     }
 

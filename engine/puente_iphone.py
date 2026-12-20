@@ -946,6 +946,11 @@ async def jugar(rsd, entrada: Entrada, pasos: Pasos, datos: dict, legado: Option
                         aviso = video.vigilar()
                         if aviso:
                             log.warning(aviso)
+                            # El modo elegido se respeta: se avisa y se sigue intentando, nunca se cambia a Main.
+                            emitir("video_aviso", codigo="IOS-VIDEO-SIN-CUADROS", detalle=(
+                                "Legacy sigue seleccionado pero el iPhone no envía imagen. "
+                                "Desbloquéalo, comprueba el cable y pulsa Reintentar en la app."
+                            ))
                         proximo_resumen = time.monotonic() + CADA_RESUMEN
             finally:
                 vigia.cancel()
