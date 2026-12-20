@@ -182,6 +182,19 @@ public sealed class Controlador : Observable
         return cambios;
     }
 
+    /// <summary>Devuelve el iPhone a los controladores de Apple tras usar Legacy.</summary>
+    public async Task RestaurarAppleAsync()
+    {
+        try
+        {
+            var ok = await PreparadorLegacy.EjecutarAsync("restaurar");
+            Anotar(ok == true ? "Controladores de Apple restaurados; reconecta el cable si sigue sin verse" :
+                   ok == null ? "Cancelaste el permiso de Windows" : "No se pudo restaurar; revisa el registro del ayudante",
+                   ok == true ? "ok" : "aviso");
+        }
+        catch (Exception ex) { Anotar("Restaurar Apple: " + ex.Message, "aviso"); }
+    }
+
     /// <summary>Legacy da ~4 veces más calidad que Main. Es de Ryses Plus, salvo en iOS 17–26,
     /// donde es el único modo con imagen y queda gratis.</summary>
     public bool LegacyPermitido => Plus.Activa || (Config.IosMayor > 0 && Config.IosMayor < 27);

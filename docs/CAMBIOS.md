@@ -258,3 +258,10 @@ Toda entrada nueva se añade al final de esta tabla.
 | `change` | Ryses **nunca cambia solo** de Legacy a Main: si Legacy falla, avisa y sigue reintentando con el modo seleccionado | `Servicios/MotorIphone.cs`, `engine/puente_iphone.py` |
 | `feat` | Cuando Legacy no entrega cuadros, se emite `IOS-VIDEO-SIN-CUADROS` con instrucciones (desbloquear iPhone, cable, Reintentar) | `engine/puente_iphone.py` |
 | `test` | Verificado: con `VideoIphone=legacy`, tras 26 s de errores la configuración sigue en `legacy` y la app permanece abierta | `registros/` |
+
+## 2026-12-20 · Restaurar controladores de Apple
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `fix` | Causa de "Apple no detecta el iPhone": el ayudante quitó los filtros UMDF de MI_01 y `quitar` dejó el iPhone en modo QuickTime. Se añade `RysesDriver.exe restaurar` que restaura los filtros y reinicia el USB | `src/Ryses.Driver/Program.cs` |
+| `feat` | Botón **Restaurar Apple** en Conexión para volver a los controladores originales tras usar Legacy | `Vistas/EnlaceVista.xaml/.cs`, `Controlador.cs` |

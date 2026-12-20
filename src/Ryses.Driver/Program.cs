@@ -42,6 +42,7 @@ internal static class Program
                 "preparar" => Preparar(args.Length > 1 && int.TryParse(args[1], out var s) ? s : 20),
                 "quitar" => Quitar(),
                 "reiniciar" => ReiniciarIphone(),
+                "restaurar" => RestaurarApple(),
                 _ => Estado(),
             };
         }
@@ -249,6 +250,40 @@ internal static class Program
         finally { SetupDiDestroyDeviceInfoList(set); }
         Anotar($"reiniciar: listo ({n})");
         return n > 0 ? 0 : 3;
+    }
+
+    /// <summary>
+    /// Devuelve el iPhone al estado normal de Apple: restaura los filtros UMDF que quitó Legacy
+    /// y reinicia el USB para que Windows vuelva a cargar sus controladores.
+    /// </summary>
+    private static int RestaurarApple()
+    {
+        if (!EsAdmin()) { Anotar("restaurar: hace falta permiso de administrador"); return 5; }
+        try
+        {
+            using var baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
+            using var usb = baseKey.OpenSubKey(@"SYSTEM\CurrentControlSet\Enum\USB");
+            if (usb != null)
+                foreach (var dispositivo in usb.GetSubKeyNames())
+                {
+                    if (!dispositivo.StartsWith("VID_05AC&", StringComparison.OrdinalIgnoreCase)) continue;
+                    using var key = usb.OpenSubKey(dispositivo);
+                    if (key == null) continue;
+                    foreach (var instancia in key.GetSubKeyNames())
+                    {
+                        if (!instancia.Contains("MI_01", StringComparison.OrdinalIgnoreCase)
+                            && !instancia.Contains("MI_00", StringComparison.OrdinalIgnoreCase)) continue;
+                        using var k = key.OpenSubKey(instancia, true);
+                        if (k == null) continue;
+                        k.SetValue("UpperFilters", new[] { "WUDFRd", "AppleKmdfFilter" }, RegistryValueKind.MultiString);
+                        Anotar($"restaurar: filtros Apple en {dispositivo}\\{instancia}");
+                    }
+                }
+        }
+        catch (Exception ex) { Anotar("restaurar: " + ex.Message); }
+        Ejecutar("schtasks.exe", @"/Run /TN ""Ryses\ReiniciarIphone""");
+        Anotar("restaurar: USB reiniciado");
+        return 0;
     }
 
     /// <summary>

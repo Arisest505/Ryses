@@ -35,6 +35,7 @@
                     <TextBlock Style="{StaticResource Txt.Sub}" TextWrapping="Wrap" Margin="0,4,0,10" Text="{Binding TextoLegacyPreparado}"/>
                     <StackPanel Orientation="Horizontal">
                         <Button Style="{StaticResource Boton.Sec}" Content="Preparar esta PC" local:Ui.Ico="{StaticResource I.Rayo}" Margin="0,0,8,0" Click="PrepararLegacy_Click"/>
+                        <Button Style="{StaticResource Boton.Sec}" Content="Restaurar Apple" local:Ui.Ico="{StaticResource I.Recargar}" Margin="0,0,8,0" Click="RestaurarApple_Click"/>
                         <Button Style="{StaticResource Boton.Sec}" Content="Quitar" local:Ui.Ico="{StaticResource I.Recargar}" Margin="0" Click="QuitarLegacy_Click"
                                 Visibility="{Binding LegacyPreparado, Converter={StaticResource Vis}}"/>
                     </StackPanel>

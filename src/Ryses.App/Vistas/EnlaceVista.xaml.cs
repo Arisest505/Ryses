@@ -19,6 +19,7 @@ public partial class EnlaceVista : UserControl
 
     private void PrepararLegacy_Click(object sender, RoutedEventArgs e) => _ = _c.PrepararLegacyAsync();
     private void QuitarLegacy_Click(object sender, RoutedEventArgs e) => _ = _c.PrepararLegacyAsync(quitar: true);
+    private void RestaurarApple_Click(object sender, RoutedEventArgs e) => _ = _c.RestaurarAppleAsync();
 
     private void Pausa_Click(object sender, RoutedEventArgs e) => _ = _c.AlternarPausa();
     private void Reiniciar_Click(object sender, RoutedEventArgs e) => _ = _c.ReiniciarMotor();
