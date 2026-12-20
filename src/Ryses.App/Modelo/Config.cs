@@ -87,7 +87,7 @@ public class Config : Observable
     public string PruebaInicio { get => _pruebaInicio; set => Set(ref _pruebaInicio, value ?? ""); }
     /// <summary>Ya se activó una clave en esta PC: la prueba gratis no vuelve aunque la clave venza o se quite.</summary>
     public bool PruebaUsada { get => _pruebaUsada; set => Set(ref _pruebaUsada, value); }
-    /// <summary>Plus: imagen delante del blur (PNG sin fondo). Ruta a la copia en %LOCALAPPDATA%\Ryses\fondos.</summary>
+    /// <summary>Plus: imagen delante del blur (PNG sin fondo). Ruta a la copia en Documents\Ryses\fondos.</summary>
     public string ImagenFondo { get => _imagenFondo; set => Set(ref _imagenFondo, value ?? ""); }
     public int ImagenFondoOpacidad { get => _imagenFondoOpacidad; set => Set(ref _imagenFondoOpacidad, Math.Clamp(value, 10, 100)); }
     /// <summary>Alto de la imagen en % de la ventana (100 = llenar).</summary>

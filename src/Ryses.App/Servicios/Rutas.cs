@@ -5,7 +5,7 @@ namespace Ryses.App;
 /// <summary>Detecta dónde están el repositorio, Python, scrcpy y adb sin rutas fijas de usuario.</summary>
 public static class Rutas
 {
-    private static readonly string LocalAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+    private static readonly string Documentos = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 
     public static string Raiz { get; } = BuscarRaiz();
     public static string Motor => Path.Combine(Raiz, "engine", "puente_iphone.py");
@@ -13,13 +13,13 @@ public static class Rutas
     public static string? Scrcpy { get; } = BuscarScrcpy();
     public static string? Adb { get; } = BuscarAdb();
     public static string Img(string nombre) => Path.Combine(Raiz, "assets", "img", nombre);
-    // Datos de Ryses en %LOCALAPPDATA%\Ryses.
-    public static string DatosRyses { get; } = Path.Combine(LocalAppData, "Ryses");
-    public static string CarpetaRegistrosIphone => Path.Combine(DatosRyses, "logs", "iphone");
+    // Datos de Ryses junto al proyecto: C:\Users\logan\Documents\Ryses
+    public static string DatosRyses { get; } = Path.Combine(Documentos, "Ryses");
+    public static string CarpetaRegistrosIphone => Path.Combine(DatosRyses, "registros", "iphone");
     public static string CarpetaMapeadorIphone => Path.Combine(DatosRyses, "mapper_profiles_iphone");
     public static string MapeoActivoRyses => Path.Combine(DatosRyses, "mapper_profile_iphone.json");
     /// <summary>Mapeos guardados con el editor de Ryses (tienen prioridad sobre mapper_profiles_iphone).</summary>
-    public static string CarpetaMapeosRyses => Path.Combine(LocalAppData, "Ryses", "mapeos");
+    public static string CarpetaMapeosRyses => Path.Combine(DatosRyses, "mapeos");
     public static string? ArchivoMapeo(string nombre)
     {
         if (string.IsNullOrWhiteSpace(nombre)) return null;

@@ -513,7 +513,7 @@ public sealed class Controlador : Observable
         else Iniciar();
     }
 
-    /// <summary>Tiempos de cada paso de conexión en %LOCALAPPDATA%\Ryses\registros\conexion_AAAAMMDD.log.</summary>
+    /// <summary>Tiempos de cada paso de conexión en Documents\Ryses\registros\conexion_AAAAMMDD.log.</summary>
     private void RegistrarTiempo(string que)
     {
         try

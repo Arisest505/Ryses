@@ -5,13 +5,12 @@ using System.Text.Json;
 
 namespace Ryses.App;
 
-/// <summary>Guarda y carga config.json y perfiles.json en %LOCALAPPDATA%\Ryses.</summary>
+/// <summary>Guarda y carga config.json y perfiles.json junto al proyecto (Documents\Ryses).</summary>
 public static class Almacen
 {
     private static readonly JsonSerializerOptions Opciones = new() { WriteIndented = true };
 
-    public static string Carpeta { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Ryses");
+    public static string Carpeta { get; } = Rutas.DatosRyses;
 
     private static string RutaConfig => Path.Combine(Carpeta, "config.json");
     private static string RutaPerfiles => Path.Combine(Carpeta, "perfiles.json");

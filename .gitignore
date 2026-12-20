@@ -29,3 +29,15 @@ publicar/Ryses.exe.WebView2/
 publicar/*.pdb
 
 registros/
+
+# Datos personales de Ryses (licencia Plus, perfiles, fondos, respaldos)
+# Se guardan en Documents\Ryses junto al proyecto; NUNCA al repo público.
+config.json
+perfiles.json
+capturas/
+fondos/
+mapeos/
+mapper_profiles_iphone/
+mapper_profiles/
+respaldo-*/
+respaldo_*/

@@ -130,7 +130,11 @@ def oculto(udid: str) -> str:
     return f"...{udid[-4:]}" if udid else "?"
 
 
-CARPETA_REGISTROS = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Ryses" / "logs" / "iphone"
+# Los registros del puente viven junto al proyecto: C:\Users\logan\Documents\Ryses\registros\iphone
+# RYSES_DATOS permite cambiar la carpeta sin editar el código.
+CARPETA_REGISTROS = Path(os.environ.get(
+    "RYSES_DATOS", str(Path.home() / "Documents" / "Ryses")
+)) / "registros" / "iphone"
 
 
 _archivo_registro: Optional[logging.Handler] = None

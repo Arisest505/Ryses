@@ -265,3 +265,12 @@ Toda entrada nueva se añade al final de esta tabla.
 |---|---|---|
 | `fix` | Causa de "Apple no detecta el iPhone": el ayudante quitó los filtros UMDF de MI_01 y `quitar` dejó el iPhone en modo QuickTime. Se añade `RysesDriver.exe restaurar` que restaura los filtros y reinicia el USB | `src/Ryses.Driver/Program.cs` |
 | `feat` | Botón **Restaurar Apple** en Conexión para volver a los controladores originales tras usar Legacy | `Vistas/EnlaceVista.xaml/.cs`, `Controlador.cs` |
+
+## 2026-12-20 · Datos y registros junto al proyecto (fin de `%LOCALAPPDATA%\Ryses`)
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `change` | Los registros del puente y los datos de Ryses pasan de `%LOCALAPPDATA%\Ryses` a `C:\Users\logan\Documents\Ryses` (carpeta real del proyecto). Logs: `registros\iphone` | `engine/puente_iphone.py`, `Servicios/Rutas.cs`, `Modelo/Almacen.cs` |
+| `feat` | `RYSES_DATOS` permite cambiar la raíz de datos del motor sin editar código | `engine/puente_iphone.py` |
+| `migration` | Se movieron `config.json` (con la licencia Plus), `perfiles.json`, `capturas`, `fondos`, `mapeos`, `mapper_profiles_iphone`, `registros` y los respaldos a `Documents\Ryses`; se eliminó `%LOCALAPPDATA%\Ryses` | — |
+| `test` | Verificado: el motor escribe `puente_20261220_162244.log` en `Documents\Ryses\registros\iphone` y **no** recrea `AppData\Ryses` | `registros/iphone/` |
