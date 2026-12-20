@@ -9,8 +9,8 @@ function Escribir([string]$texto) {
 }
 Set-Content -Path $log -Value 'Inicio' -ErrorAction SilentlyContinue
 
-if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent())
-        .IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+$esAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $esAdmin) {
     Escribir 'ERROR: ejecuta este script como Administrador.'
     throw 'Ejecuta este script como Administrador.'
 }
