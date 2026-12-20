@@ -18,6 +18,7 @@ public partial class PlusVista : UserControl
         Geometry I(string k) => (Geometry)FindResource(k);
         Beneficios.ItemsSource = new[]
         {
+            new Ventaja(I("I.Enlace"), "Imagen en alta calidad (Legacy)", "", "Unas 4 veces más datos por segundo que el modo Main: menos ruido cuando hay mucho movimiento. En iOS 17 a 26 es gratis."),
             new Ventaja(I("I.Monitor"), "Juega sin límite", "", "Gratis las sesiones duran 60 minutos y llevan la marca Ryses en una esquina; con Plus no."),
             new Ventaja(I("I.TecladoMouse"), "Perfiles de mapeo ilimitados", "", "Gratis usas 1 perfil de controles; con Plus creas, importas y cambias entre todos."),
             new Ventaja(I("I.Mira"), "Suavizado avanzado de cámara", "", "Ajusta el suavizado a tu gusto; gratis usa el suavizado básico fijo."),

@@ -105,7 +105,13 @@ public sealed class Controlador : Observable
         Plus.Comprobar(Config.Licencia);
         // Si Plus venció, los perfiles y colores de Plus vuelven a los normales
         if (_perfil.EsPlus && !Plus.Activa) { _perfil = Perfiles.FirstOrDefault(p => !p.EsPlus) ?? _perfil; Config.PerfilActivo = _perfil.Nombre; }
+        // Legacy (alta calidad) es de Plus en iOS 27 o más nuevo
+        if (Config.VideoIphone == "legacy" && !LegacyPermitido) Config.VideoIphone = "nuevo";
     }
+
+    /// <summary>Legacy da ~4 veces más calidad que Main. Es de Ryses Plus, salvo en iOS 17–26,
+    /// donde es el único modo con imagen y queda gratis.</summary>
+    public bool LegacyPermitido => Plus.Activa || (Config.IosMayor > 0 && Config.IosMayor < 27);
 
     // ------------------------------------------------------------------ Propiedades enlazables
     public Perfil Perfil
@@ -440,11 +446,17 @@ public sealed class Controlador : Observable
         _juego?.RefrescarBarra();
     }
 
-    public void CambiarModoIphone(string modo)
+    public bool CambiarModoIphone(string modo)
     {
+        if (modo == "legacy" && !LegacyPermitido)
+        {
+            Anotar("Legacy (alta calidad) es de Ryses Plus en iOS 27 o más nuevo. Actívalo en Ryses Plus para usarlo.", "aviso");
+            return false;
+        }
         Config.VideoIphone = modo;
         Iphone.CambiarModo(modo);
         Guardar();
+        return true;
     }
 
     public void BotonTelefono(string nombre)
@@ -513,6 +525,16 @@ public sealed class Controlador : Observable
                 if (int.TryParse(ev["alto"], out var alt) && alt > 0) Juego.Alto = alt;
                 if (int.TryParse(ev["grados"], out var gr)) Juego.Grados = gr;
                 if (ev["modelo"] is { } m) Dispositivo = $"{m} · iOS {ev["ios"]}";
+                if (int.TryParse((ev["ios"] ?? "").Split('.')[0], out var iosMayor) && iosMayor > 0 && iosMayor != Config.IosMayor)
+                {
+                    Config.IosMayor = iosMayor;
+                    Guardar();
+                }
+                if (Config.VideoIphone == "legacy" && !LegacyPermitido)
+                {
+                    Anotar("Legacy (alta calidad) es de Ryses Plus en iOS 27 o más nuevo. Ryses sigue en Main.", "aviso");
+                    CambiarModoIphone("nuevo");
+                }
                 if (ev["ancho"] is { } an && an != "0") Resolucion = $"{an}×{ev["alto"]}";
                 Estado = "Conectado";
                 Anotar($"Listo · {Dispositivo} {Resolucion}", "ok");

@@ -10,7 +10,11 @@ public partial class EnlaceVista : UserControl
 
     private void Modo_Checked(object sender, RoutedEventArgs e)
     {
-        if (IsLoaded && sender is RadioButton { Tag: string m } && m != _c.Config.VideoIphone) _c.CambiarModoIphone(m);
+        if (!IsLoaded || sender is not RadioButton { Tag: string m } rb || m == _c.Config.VideoIphone || _c.CambiarModoIphone(m)) return;
+        // Sin Plus: vuelve a marcar el modo que sigue activo
+        if (rb.Parent is Panel panel)
+            foreach (var hijo in panel.Children)
+                if (hijo is RadioButton { Tag: string otro } r && otro == _c.Config.VideoIphone) r.IsChecked = true;
     }
 
     private void Pausa_Click(object sender, RoutedEventArgs e) => _ = _c.AlternarPausa();

@@ -5,6 +5,7 @@ public class Config : Observable
 {
     private string _plataforma = "iphone";
     private string _videoIphone = "nuevo";
+    private int _iosMayor;
     private bool _registrosDetallados = true;
     private bool _modoDebug;
     private string _perfilActivo = "Predeterminado";
@@ -38,6 +39,8 @@ public class Config : Observable
 
     public string Plataforma { get => _plataforma; set => Set(ref _plataforma, value); }
     public string VideoIphone { get => _videoIphone; set => Set(ref _videoIphone, value); }
+    /// <summary>Versión mayor de iOS del último iPhone conectado (0 = aún no se sabe). Decide si Legacy es gratis.</summary>
+    public int IosMayor { get => _iosMayor; set => Set(ref _iosMayor, Math.Max(0, value)); }
     public bool RegistrosDetallados { get => _registrosDetallados; set => Set(ref _registrosDetallados, value); }
     public bool ModoDebug { get => _modoDebug; set => Set(ref _modoDebug, value); }
     public string PerfilActivo { get => _perfilActivo; set => Set(ref _perfilActivo, value); }
