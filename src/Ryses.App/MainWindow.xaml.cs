@@ -109,6 +109,18 @@ public partial class MainWindow : Window
         };
         _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); Animar(Toast, OpacityProperty, 0, 220); AnimarTraslado(Toast, 16, 220); };
         ActualizarLed();
+        ContentRendered += (_, _) => AvisarActualizada();
+    }
+
+    /// <summary>Después de actualizar, avisa una vez con qué versión se abrió Ryses.</summary>
+    private void AvisarActualizada()
+    {
+        var ahora = _c.VersionCorta;
+        var antes = _c.Config.UltimaVersion;
+        if (antes == ahora) return;
+        _c.Config.UltimaVersion = ahora;
+        _c.Guardar();
+        if (antes.Length > 0) _c.Anotar($"Ryses se actualizó de {antes} a {ahora}. Mira las novedades en Información", "ok");
     }
 
     // ------------------------------------------------------------------ Diseño adaptable (4K, 1080p, 1600×1024, 1600×900, 1440×1080)
