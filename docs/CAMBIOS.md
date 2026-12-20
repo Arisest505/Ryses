@@ -266,6 +266,12 @@ Toda entrada nueva se añade al final de esta tabla.
 | `fix` | Causa de "Apple no detecta el iPhone": el ayudante quitó los filtros UMDF de MI_01 y `quitar` dejó el iPhone en modo QuickTime. Se añade `RysesDriver.exe restaurar` que restaura los filtros y reinicia el USB | `src/Ryses.Driver/Program.cs` |
 | `feat` | Botón **Restaurar Apple** en Conexión para volver a los controladores originales tras usar Legacy | `Vistas/EnlaceVista.xaml/.cs`, `Controlador.cs` |
 
+## 2026-12-20 · Restaurar filtros UMDF de Apple
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `fix` | `scripts/restaurar-filtros-apple.ps1` vuelve a poner `UpperFilters=WUDFRd,AppleKmdfFilter` en MI_01 (valor que `appleusb.inf` exige y que el preparador antiguo borraba). Sin él, usbmux no ve el iPhone y Apple Devices no lo detecta. Requiere Administrador | `scripts/restaurar-filtros-apple.ps1` |
+
 ## 2026-12-20 · 0.2.5 candidata local
 
 | Tipo | Cambio | Archivo |
