@@ -104,16 +104,58 @@ def calidad_pedida() -> int:
     return valor if valor in CALIDADES_MBPS else 0
 
 
-def niveles_bitrate(mbps: int) -> tuple:
-    """La tabla de niveles de la oferta con el nivel de 6 Mbps cambiado por el pedido.
+def niveles_bitrate(mbps: int, forma: str = "") -> tuple:
+    """La tabla de niveles de la oferta con los Mbps pedidos.
 
-    El iPhone se queda en el nivel de 6 Mbps de la tabla de Apple; ese mismo hueco pasa a llevar
-    la cifra elegida y el resto queda igual, así la oferta sigue teniendo la forma que el iPhone espera."""
+    forma (variable RYSES_IPHONE_NIVELES, para pruebas):
+    - "" / "reemplazar": solo el nivel de 6 Mbps pasa a llevar la cifra pedida (oferta con la forma de Apple).
+    - "todos": todos los niveles con tope pasan a la cifra pedida.
+    - "sin6": se quita el nivel de 6 Mbps y se agrega uno con la cifra pedida."""
     objetivo = mbps * 1_000_000
-    return tuple(
-        (tipo, objetivo if tipo == 0 and bps == BITRATE_ESTANDAR else bps, tope)
-        for tipo, bps, tope in _oferta._DEFAULT_VIDEO_BITRATE_TIERS
+    base = _oferta._DEFAULT_VIDEO_BITRATE_TIERS
+    if forma == "todos":
+        return tuple((t, objetivo if t == 0 else b, c) for t, b, c in base)
+    if forma == "sin6":
+        return tuple(x for x in base if not (x[0] == 0 and x[1] == BITRATE_ESTANDAR)) + ((0, objetivo, 131072),)
+    return tuple((t, objetivo if t == 0 and b == BITRATE_ESTANDAR else b, c) for t, b, c in base)
+
+
+def tamano_pedido() -> Optional[tuple[int, int]]:
+    """Tamaño de la transmisión pedido (RYSES_IPHONE_TAM = "anchoxalto", en vertical). None = el del iPhone."""
+    valor = os.environ.get("RYSES_IPHONE_TAM", "").strip().lower()
+    try:
+        ancho, alto = (int(v) for v in valor.split("x"))
+    except ValueError:
+        return None
+    if not (240 <= ancho <= 4096 and 240 <= alto <= 4096):
+        return None
+    return ancho & ~1, alto & ~1
+
+
+def blob_video(session_id: int, *, tamano: Optional[tuple[int, int]] = None, allow_rtcp_fb: bool = False,
+               tiles_per_frame: int = 1, ltrp_enabled: bool = False, fec_enabled: bool = True,
+               rtx_enabled: bool = False, hevc_payload_type: int = 123, avc_payload_type: int = 100,
+               hevc_features: str = _oferta._DEFAULT_HEVC_FEATURES, avc_features: str = _oferta._DEFAULT_AVC_FEATURES,
+               decoder_name: str = _oferta.DEFAULT_DECODER_NAME, timestamp: int = _oferta._CAPTURED_VIDEO_TIMESTAMP,
+               bitrate_tiers: tuple = _oferta._DEFAULT_VIDEO_BITRATE_TIERS) -> bytes:
+    """Igual que media_stream_offer.build_media_blob_video, más customVideoWidth/Height (f4/f5) si se pide tamaño."""
+    o = _oferta
+    ajustes = (
+        o._tag(1, 0)
+        + o._varint_padded(session_id, 5)
+        + o._f_varint(2, 1 if allow_rtcp_fb else 0)
+        + o._f_bytes(3, o._codec_bank(hevc_payload_type, hevc_features, 1, res_pair_count=4))
+        + o._f_bytes(3, o._codec_bank(avc_payload_type, avc_features, 14, res_pair_count=2))
+        + (o._f_varint(4, tamano[0]) + o._f_varint(5, tamano[1]) if tamano else b"")
+        + (o._f_varint(6, tiles_per_frame) if tiles_per_frame != 1 else b"")
+        + o._f_varint(7, 1 if ltrp_enabled else 0)
+        + o._f_varint(8, 63)
+        + (o._f_varint(10, 1) if fec_enabled else b"")
+        + (o._f_varint(11, 1) if rtx_enabled else b"")
+        + o._f_varint(12, 1)
     )
+    return o._build_top_level(settings_field=5, settings_body=ajustes, decoder_name=decoder_name,
+                              timestamp=timestamp, bitrate_tiers=bitrate_tiers)
 
 
 def rtcp_tmmbr(nuestro: int, suyo: int, bps: int, sobrecarga: int = 40) -> bytes:
@@ -127,13 +169,14 @@ def rtcp_tmmbr(nuestro: int, suyo: int, bps: int, sobrecarga: int = 40) -> bytes
 
 
 @contextlib.contextmanager
-def oferta_con_calidad(mbps: int):
-    """Mientras dura, la oferta de video lleva la tabla de niveles con los Mbps pedidos."""
-    if not mbps:
+def oferta_con_calidad(mbps: int, tamano: Optional[tuple[int, int]] = None):
+    """Mientras dura, la oferta de video lleva los Mbps pedidos y, si se pide, el tamaño de la transmisión."""
+    if not mbps and not tamano:
         yield
         return
+    niveles = niveles_bitrate(mbps, os.environ.get("RYSES_IPHONE_NIVELES", "").strip().lower()) if mbps else _oferta._DEFAULT_VIDEO_BITRATE_TIERS
     original = _oferta.build_media_blob_video
-    _oferta.build_media_blob_video = functools.partial(original, bitrate_tiers=niveles_bitrate(mbps))
+    _oferta.build_media_blob_video = functools.partial(blob_video, tamano=tamano, bitrate_tiers=niveles)
     try:
         yield
     finally:
@@ -722,9 +765,15 @@ class Video:
         try:
             transporte, ip_local = open_media_receiver(display, (8 * 1024 * 1024, 4 * 1024 * 1024))
             mbps = calidad_pedida()
-            log.info("calidad pedida: %s", f"{mbps} Mbps" if mbps else "estándar del iPhone")
+            tamano = tamano_pedido()
+            log.info(
+                "calidad pedida: %s, tamaño %s, niveles %s",
+                f"{mbps} Mbps" if mbps else "estándar del iPhone",
+                f"{tamano[0]}x{tamano[1]}" if tamano else "del iPhone",
+                os.environ.get("RYSES_IPHONE_NIVELES", "") or "reemplazar",
+            )
             try:
-                with oferta_con_calidad(mbps):
+                with oferta_con_calidad(mbps, tamano):
                     respuesta = await asyncio.wait_for(
                         display.start_video_stream(
                             receiver_ip=ip_local,

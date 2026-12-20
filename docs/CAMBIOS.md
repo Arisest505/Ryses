@@ -223,3 +223,5 @@ Toda entrada nueva se añade al final de esta tabla.
 | `feat` | «Calidad recibida» en vivo (Mbps reales) y línea `calidad recibida` en el registro cada 10 s, en Main y Legacy | `engine/puente_iphone.py`, `Servicios/MotorIphone.cs` |
 | `change` | El modo New ahora se llama Main | `Vistas/EnlaceVista.xaml`, `Vistas/InicioVista.xaml`, `Servicios/MotorIphone.cs` |
 | `release` | Paso a **V 0.2.0** | `Ryses.App.csproj`, `versiones.json` |
+| `fix` | Legacy sin driver de video ya no re-conecta el USB en bucle: el puente recuerda el fallo y Ryses pasa directo a Main | `engine/video_legado.py`, `Servicios/MotorIphone.cs` |
+| `test` | Pruebas de calidad: variantes de la tabla de niveles (RYSES_IPHONE_NIVELES = todos / sin6) y tamaño de transmisión a medida (RYSES_IPHONE_TAM = anchoxalto, campos customVideoWidth/Height) | `engine/video_iphone.py` |

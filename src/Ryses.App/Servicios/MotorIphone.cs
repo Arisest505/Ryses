@@ -167,6 +167,16 @@ public sealed class MotorIphone
                     FpsIphone?.Invoke(fps, int.TryParse(ev["perdidos"], out var perdidos) ? perdidos : 0,
                         double.TryParse(ev["mbps"], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var mbps) ? mbps : -1);
                 break;
+            case "video_estado":
+            case "video_aviso":
+                // Sin el driver de video Legacy, reintentar solo re-conecta el USB en bucle: pasa directo a Main
+                if (Modo == "legacy" && ev["codigo"] == "IOS-VIDEO-DRIVER")
+                {
+                    Aviso?.Invoke("A esta PC le falta preparar el video Legacy; Ryses sigue en el modo Main");
+                    _caidas.Clear();
+                    CambiarModo("nuevo");
+                }
+                break;
             case "desconectado":
             case "error":
                 Conectado = false;
