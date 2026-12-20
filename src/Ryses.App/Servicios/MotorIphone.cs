@@ -169,7 +169,7 @@ public sealed class MotorIphone
                 // Sin el driver de video Legacy, reintentar solo re-conecta el USB en bucle: pasa directo a Main
                 if (Modo == "legacy" && ev["codigo"] == "IOS-VIDEO-DRIVER")
                 {
-                    Aviso?.Invoke("A esta PC le falta preparar el video Legacy; Ryses sigue en el modo Main");
+                    Aviso?.Invoke("Falta preparar esta PC para Legacy (Conexión → Preparar esta PC). Ryses sigue en Main");
                     _caidas.Clear();
                     CambiarModo("nuevo");
                 }

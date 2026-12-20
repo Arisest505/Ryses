@@ -176,13 +176,22 @@ class Legado:
             self.udid = udid
             desde = time.monotonic()
             limite = desde + winusb_qt.ESPERA_REGRESO
+            intentado = pedido = False
             while True:
                 estado = winusb_qt.estado_fotos(udid)
                 if estado == "listo":
                     break
                 if self._cerrado:
                     return False
-                if estado == "sin_driver" or time.monotonic() >= limite:
+                if estado == "sin_driver" and not intentado:
+                    # La interfaz de fotos no tiene WinUSB: se le pide a Windows (tarea autorizada una vez)
+                    intentado = True
+                    pedido = winusb_qt.pedir_preparacion()
+                    if pedido:
+                        limite = max(limite, time.monotonic() + winusb_qt.ESPERA_PREPARAR)
+                        time.sleep(0.25)
+                        continue
+                if (estado == "sin_driver" and not pedido) or time.monotonic() >= limite:
                     log.info("interfaz de fotos: %s tras %.1f s", estado, time.monotonic() - desde)
                     self.fallar("IOS-VIDEO-DRIVER", "Falta preparar esta PC para el video Legacy")
                     return False

@@ -17,6 +17,9 @@ public partial class EnlaceVista : UserControl
                 if (hijo is RadioButton { Tag: string otro } r && otro == _c.Config.VideoIphone) r.IsChecked = true;
     }
 
+    private void PrepararLegacy_Click(object sender, RoutedEventArgs e) => _ = _c.PrepararLegacyAsync();
+    private void QuitarLegacy_Click(object sender, RoutedEventArgs e) => _ = _c.PrepararLegacyAsync(quitar: true);
+
     private void Pausa_Click(object sender, RoutedEventArgs e) => _ = _c.AlternarPausa();
     private void Reiniciar_Click(object sender, RoutedEventArgs e) => _ = _c.ReiniciarMotor();
 }

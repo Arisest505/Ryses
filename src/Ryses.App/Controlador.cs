@@ -107,11 +107,35 @@ public sealed class Controlador : Observable
         if (_perfil.EsPlus && !Plus.Activa) { _perfil = Perfiles.FirstOrDefault(p => !p.EsPlus) ?? _perfil; Config.PerfilActivo = _perfil.Nombre; }
         // Legacy (alta calidad) es de Plus en iOS 27 o más nuevo
         if (Config.VideoIphone == "legacy" && !LegacyPermitido) Config.VideoIphone = "nuevo";
+        _ = RevisarLegacyAsync();
     }
 
     /// <summary>Legacy da ~4 veces más calidad que Main. Es de Ryses Plus, salvo en iOS 17–26,
     /// donde es el único modo con imagen y queda gratis.</summary>
     public bool LegacyPermitido => Plus.Activa || (Config.IosMayor > 0 && Config.IosMayor < 27);
+
+    /// <summary>La PC ya está preparada para Legacy (ayudante autorizado una vez).</summary>
+    public bool LegacyPreparado { get => _legacyPreparado; private set { if (Set(ref _legacyPreparado, value)) Avisar(nameof(TextoLegacyPreparado)); } }
+    private bool _legacyPreparado;
+    public string TextoLegacyPreparado => LegacyPreparado
+        ? "Esta PC está lista: Ryses pone el driver solo cada vez que entras en Legacy."
+        : "Falta preparar esta PC. Se autoriza una sola vez con permiso de administrador.";
+
+    public async Task RevisarLegacyAsync() => LegacyPreparado = await PreparadorLegacy.PreparadaAsync();
+
+    /// <summary>Prepara (o quita) el driver de Legacy. Windows pide permiso de administrador.</summary>
+    public async Task PrepararLegacyAsync(bool quitar = false)
+    {
+        try
+        {
+            var ok = await PreparadorLegacy.EjecutarAsync(quitar ? "quitar" : "instalar");
+            if (ok == null) { Anotar("Cancelaste el permiso de Windows; no se cambió nada", "aviso"); return; }
+            await RevisarLegacyAsync();
+            if (quitar) Anotar(ok == true ? "Se quitó la preparación de Legacy de esta PC" : "No se pudo quitar todo; revisa el registro del ayudante", ok == true ? "ok" : "aviso");
+            else Anotar(ok == true && LegacyPreparado ? "Esta PC quedó lista para Legacy (alta calidad)" : "No se pudo preparar la PC para Legacy", ok == true && LegacyPreparado ? "ok" : "aviso");
+        }
+        catch (Exception ex) { Anotar("Preparar Legacy: " + ex.Message, "aviso"); }
+    }
 
     // ------------------------------------------------------------------ Propiedades enlazables
     public Perfil Perfil
