@@ -344,6 +344,29 @@ def a_hid(v: float) -> int:
     return max(0, min(65535, round(v * 65535)))
 
 
+_perdido = {"desde": 0.0, "pedido": 0.0}
+
+
+async def revisar_iphone_perdido() -> None:
+    """Al salir de QuickTime (Legacy), el servicio de Apple a veces deja de ver el iPhone aunque Windows sí lo
+    tenga conectado, hasta reconectar el cable. Si pasa más de 6 s, se reinicia su USB (una vez por minuto)."""
+    try:
+        import winusb_qt
+    except Exception:
+        return
+    if not await asyncio.to_thread(winusb_qt.iphone_en_windows):
+        _perdido["desde"] = 0.0
+        return
+    ahora = time.monotonic()
+    if not _perdido["desde"]:
+        _perdido["desde"] = ahora
+        return
+    if ahora - _perdido["desde"] >= 6.0 and ahora - _perdido["pedido"] >= 60.0:
+        _perdido["pedido"] = ahora
+        log.info("Windows ve el iPhone pero el servicio de Apple no: reinicio su conexión USB")
+        await asyncio.to_thread(winusb_qt.pedir_reinicio)
+
+
 async def buscar_iphone(pasos: Pasos, preferido: str = "") -> str:
     try:
         equipos = await usbmux.list_devices()
@@ -353,7 +376,9 @@ async def buscar_iphone(pasos: Pasos, preferido: str = "") -> str:
     usb = [d for d in equipos if d.connection_type == "USB"]
     if not usb:
         pasos.reintentos_control = 0
+        await revisar_iphone_perdido()
         raise Paso("IOS-USB", "esperando", "Conecta el iPhone con un cable de datos")
+    _perdido["desde"] = 0.0
     udid = preferido if any(d.serial == preferido for d in usb) else usb[0].serial
     _udids.add(udid)
     pasos.marcar("IOS-USB", "ok")

@@ -16,12 +16,14 @@ namespace Ryses.Driver;
 ///   RysesDriver.exe instalar [DOMINIO\usuario]  (con permiso de administrador, una vez)
 ///       Se copia a %ProgramFiles%\Ryses\Driver y crea la tarea «Ryses\PrepararLegacy», que Ryses inicia sin avisos.
 ///   RysesDriver.exe preparar [segundos]   pone WinUSB donde falte (espera hasta N s a que aparezca la interfaz)
+///   RysesDriver.exe reiniciar             reinicia la conexión USB del iPhone (como desconectar y conectar el cable)
 ///   RysesDriver.exe estado                dice qué driver tiene cada interfaz del iPhone
 ///   RysesDriver.exe quitar                borra la tarea y la copia, y devuelve las interfaces a su driver normal
 /// </summary>
 internal static class Program
 {
     public const string Tarea = @"Ryses\PrepararLegacy";
+    public const string TareaReinicio = @"Ryses\ReiniciarIphone";
     // Identificadores de las interfaces WinUSB que abre el motor (propios de Ryses)
     public const string GuidQt = "{52595345-2D51-5454-8A0E-727973657351}";
     public const string GuidFotos = "{52595345-2D46-4F54-8A0E-727973654650}";
@@ -39,6 +41,7 @@ internal static class Program
                 "instalar" => Instalar(args.Length > 1 ? args[1] : null),
                 "preparar" => Preparar(args.Length > 1 && int.TryParse(args[1], out var s) ? s : 20),
                 "quitar" => Quitar(),
+                "reiniciar" => ReiniciarIphone(),
                 _ => Estado(),
             };
         }
@@ -78,19 +81,68 @@ internal static class Program
         }
         usuario ??= Environment.UserDomainName + "\\" + Environment.UserName;
         var exe = Path.Combine(Carpeta, "RysesDriver.exe");
-        var (codigo, salida) = Ejecutar("schtasks.exe",
-            $"/Create /F /TN \"{Tarea}\" /TR \"\\\"{exe}\\\" preparar 25\" /SC ONCE /SD 01/01/2000 /ST 00:00 /RL HIGHEST /IT /RU \"{usuario}\"");
-        Anotar($"instalar: tarea para {usuario} -> {codigo} {salida.Trim()}");
-        if (codigo != 0) return codigo;
+        foreach (var (nombre, argumentos) in new[] { (Tarea, "preparar 25"), (TareaReinicio, "reiniciar") })
+        {
+            var (codigo, salida) = CrearTarea(nombre, exe, argumentos, usuario);
+            Anotar($"instalar: tarea {nombre} para {usuario} -> {codigo} {salida.Trim()}");
+            if (codigo != 0) return codigo;
+        }
         Preparar(0);
         return 0;
+    }
+
+    /// <summary>Tarea a pedido (sin horario) que corre con privilegios para este usuario, también con batería.</summary>
+    private static (int, string) CrearTarea(string nombre, string exe, string argumentos, string usuario)
+    {
+        static string X(string t) => System.Security.SecurityElement.Escape(t) ?? "";
+        var xml = $"""
+            <?xml version="1.0" encoding="UTF-16"?>
+            <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+              <RegistrationInfo><Description>Ryses: prepara el iPhone para el video Legacy</Description></RegistrationInfo>
+              <Principals>
+                <Principal id="Author">
+                  <UserId>{X(usuario)}</UserId>
+                  <LogonType>InteractiveToken</LogonType>
+                  <RunLevel>HighestAvailable</RunLevel>
+                </Principal>
+              </Principals>
+              <Settings>
+                <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+                <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+                <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+                <AllowHardTerminate>true</AllowHardTerminate>
+                <StartWhenAvailable>false</StartWhenAvailable>
+                <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
+                <IdleSettings><StopOnIdleEnd>false</StopOnIdleEnd><RestartOnIdle>false</RestartOnIdle></IdleSettings>
+                <AllowStartOnDemand>true</AllowStartOnDemand>
+                <Enabled>true</Enabled>
+                <Hidden>false</Hidden>
+                <RunOnlyIfIdle>false</RunOnlyIfIdle>
+                <ExecutionTimeLimit>PT2M</ExecutionTimeLimit>
+                <Priority>4</Priority>
+              </Settings>
+              <Actions Context="Author">
+                <Exec><Command>"{X(exe)}"</Command><Arguments>{X(argumentos)}</Arguments></Exec>
+              </Actions>
+            </Task>
+            """;
+        var archivo = Path.Combine(Path.GetTempPath(), $"ryses-tarea-{Guid.NewGuid():N}.xml");
+        try
+        {
+            File.WriteAllText(archivo, xml, System.Text.Encoding.Unicode);
+            return Ejecutar("schtasks.exe", $"/Create /F /TN \"{nombre}\" /XML \"{archivo}\"");
+        }
+        finally { try { File.Delete(archivo); } catch { } }
     }
 
     private static int Quitar()
     {
         if (!EsAdmin()) { Anotar("quitar: hace falta permiso de administrador"); return 5; }
-        var (codigo, salida) = Ejecutar("schtasks.exe", $"/Delete /F /TN \"{Tarea}\"");
-        Anotar($"quitar: tarea -> {codigo} {salida.Trim()}");
+        foreach (var nombre in new[] { Tarea, TareaReinicio })
+        {
+            var (codigo, salida) = Ejecutar("schtasks.exe", $"/Delete /F /TN \"{nombre}\"");
+            Anotar($"quitar: tarea {nombre} -> {codigo} {salida.Trim()}");
+        }
         // Las interfaces con WinUSB se quitan para que Windows les vuelva a poner su driver de siempre
         foreach (var d in Interfaces().Where(d => d.Servicio.Equals("WINUSB", StringComparison.OrdinalIgnoreCase)))
         {
@@ -165,6 +217,35 @@ internal static class Program
         if (lista.Count == 0) Console.WriteLine("No hay interfaces de QuickTime ni de fotos del iPhone conectadas.");
         foreach (var i in lista) Console.WriteLine($"{i.Tipo,-6} {(string.IsNullOrEmpty(i.Servicio) ? "(sin driver)" : i.Servicio),-10} {i.Instancia}");
         return 0;
+    }
+
+    // ------------------------------------------------------------------ reiniciar
+    /// <summary>Reinicia el dispositivo USB del iPhone (el compuesto, no sus interfaces). Al salir de QuickTime,
+    /// el servicio de Apple a veces deja de verlo hasta reconectar el cable; esto hace lo mismo sin tocarlo.</summary>
+    private static int ReiniciarIphone()
+    {
+        if (!EsAdmin()) { Anotar("reiniciar: hace falta permiso de administrador"); return 5; }
+        int n = 0;
+        var set = SetupDiGetClassDevsW(IntPtr.Zero, "USB", IntPtr.Zero, DIGCF_PRESENT | DIGCF_ALLCLASSES);
+        if (set == InvalidHandle) throw new System.ComponentModel.Win32Exception();
+        try
+        {
+            for (uint i = 0; ; i++)
+            {
+                var d = new SP_DEVINFO_DATA { cbSize = (uint)Marshal.SizeOf<SP_DEVINFO_DATA>() };
+                if (!SetupDiEnumDeviceInfo(set, i, ref d)) break;
+                var hw = Lista(set, ref d, SPDRP_HARDWAREID);
+                var esIphone = hw.Any(h => h.StartsWith("USB\\VID_05AC&PID_12", StringComparison.OrdinalIgnoreCase))
+                               && !hw.Any(h => h.Contains("&MI_", StringComparison.OrdinalIgnoreCase));
+                if (!esIphone) continue;
+                Reiniciar(set, ref d);
+                n++;
+                Anotar($"reiniciar: {Instancia(set, ref d)}");
+            }
+        }
+        finally { SetupDiDestroyDeviceInfoList(set); }
+        Anotar($"reiniciar: listo ({n})");
+        return n > 0 ? 0 : 3;
     }
 
     // ------------------------------------------------------------------ preparar

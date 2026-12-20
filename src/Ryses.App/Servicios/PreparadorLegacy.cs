@@ -14,12 +14,16 @@ public static class PreparadorLegacy
     public const string Tarea = @"Ryses\PrepararLegacy";
     public static string Ayudante => Path.Combine(AppContext.BaseDirectory, "RysesDriver.exe");
 
-    /// <summary>true si la tarea ya existe (la PC ya se preparó).</summary>
-    public static async Task<bool> PreparadaAsync()
+    public const string TareaReinicio = @"Ryses\ReiniciarIphone";
+
+    /// <summary>true si las dos tareas ya existen (la PC ya se preparó con esta versión del ayudante).</summary>
+    public static async Task<bool> PreparadaAsync() => await ExisteAsync(Tarea) && await ExisteAsync(TareaReinicio);
+
+    private static async Task<bool> ExisteAsync(string tarea)
     {
         try
         {
-            using var p = Process.Start(new ProcessStartInfo("schtasks.exe", $"/Query /TN \"{Tarea}\"")
+            using var p = Process.Start(new ProcessStartInfo("schtasks.exe", $"/Query /TN \"{tarea}\"")
             { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true })!;
             await p.WaitForExitAsync();
             return p.ExitCode == 0;

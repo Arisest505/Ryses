@@ -20,6 +20,7 @@ GUIDS_QT = (GUID_QT, GUID_QT_ANTES)
 GUIDS_FOTOS = (GUID_FOTOS, GUID_FOTOS_ANTES)
 GUIDS = GUIDS_QT + GUIDS_FOTOS
 TAREA_PREPARAR = r"Ryses\PrepararLegacy"
+TAREA_REINICIO = r"Ryses\ReiniciarIphone"
 ESPERA_PREPARAR = 30.0
 
 GENERIC_RW = 0xC0000000
@@ -238,6 +239,41 @@ def rutas_unicas(guids=GUIDS) -> list:
                 vistas.add(clave)
                 salida.append(r)
     return salida
+
+
+def iphone_en_windows() -> bool:
+    """Windows tiene conectado un iPhone por USB (el dispositivo compuesto de Apple)."""
+    try:
+        return any(
+            i.upper().startswith("USB\\VID_05AC&PID_12") and "&MI_" not in i.upper() for i in _ids_usb()
+        )
+    except Exception:
+        return False
+
+
+def _correr_tarea(nombre: str) -> bool:
+    import subprocess
+
+    try:
+        r = subprocess.run(
+            ["schtasks.exe", "/Run", "/TN", nombre],
+            capture_output=True, text=True, timeout=15, creationflags=0x08000000,
+        )
+    except Exception as exc:
+        log.warning("no se pudo iniciar la tarea %s: %s", nombre, exc)
+        return False
+    if r.returncode != 0:
+        log.warning("la tarea %s no corrio (%s): %s", nombre, r.returncode, (r.stdout + r.stderr).strip()[:200])
+        return False
+    return True
+
+
+def pedir_reinicio() -> bool:
+    """Reinicia la conexión USB del iPhone (como reconectar el cable) con la tarea «Ryses\\ReiniciarIphone»."""
+    if _correr_tarea(TAREA_REINICIO):
+        log.info("reinicio del USB del iPhone pedido a Windows")
+        return True
+    return False
 
 
 def pedir_preparacion() -> bool:
