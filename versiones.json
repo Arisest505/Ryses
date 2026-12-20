@@ -195,5 +195,16 @@
       "Plus: sin límite, perfiles ilimitados y suavizado avanzado",
       "Información más simple y sin detalles internos"
     ]
+  },
+  {
+    "version": "0.2.0",
+    "fecha": "2026-12-20",
+    "titulo": "Calidad de imagen",
+    "cambios": [
+      "Elige la calidad del video: Estándar, 10, 20, 30 o 40 Mbps",
+      "20, 30 y 40 Mbps son de Ryses Plus",
+      "Calidad recibida en vivo en el módulo Video",
+      "El modo New ahora se llama Main"
+    ]
   }
 ]

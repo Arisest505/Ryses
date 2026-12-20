@@ -38,7 +38,9 @@ public sealed class MotorIphone
     public event Action<string>? Aviso;
     public event Action<double>? Latencia;
     /// <summary>Cuadros por segundo que el iPhone mandó de verdad (antes de decodificar) y paquetes perdidos en ese segundo.</summary>
-    public event Action<int, int>? FpsIphone;
+    public event Action<int, int, double>? FpsIphone;
+    /// <summary>Mbps que se le piden al iPhone en el modo Main (0 = estándar). Se aplica al reiniciar el motor.</summary>
+    public int Calidad { get; set; }
     /// <summary>Se rindió tras varios intentos seguidos: Ryses queda en pausa hasta que el usuario reanude.</summary>
     public event Action? Agotado;
     private const int MaxIntentos = 6;
@@ -91,6 +93,7 @@ public sealed class MotorIphone
             RedirectStandardError = true,
         };
         psi.Environment["RYSES_IPHONE_VIDEO"] = Modo;
+        psi.Environment["RYSES_IPHONE_BITRATE"] = Calidad.ToString(System.Globalization.CultureInfo.InvariantCulture);
         psi.Environment["RYSES_REGISTROS"] = Registros ? "1" : "0";
         psi.Environment["PYTHONUNBUFFERED"] = "1";
         psi.Environment["PYTHONIOENCODING"] = "utf-8";
@@ -109,7 +112,7 @@ public sealed class MotorIphone
         p.Exited += (_, _) => AlSalir(p);
         _ = LeerAsync(p);
         _ = Task.Run(async () => { try { while (await p.StandardError.ReadLineAsync() is { } l) { if (l.Contains("Error")) Aviso?.Invoke(l.Trim()); } } catch { } });
-        Aviso?.Invoke($"Motor iniciado · modo {(Modo == "legacy" ? "Legacy" : "New")}");
+        Aviso?.Invoke($"Motor iniciado · modo {(Modo == "legacy" ? "Legacy" : "Main")}");
     }
 
     private async Task LeerAsync(Process p)
@@ -161,7 +164,8 @@ public sealed class MotorIphone
                 break;
             case "fps_iphone":
                 if (int.TryParse(ev["fps"], out var fps))
-                    FpsIphone?.Invoke(fps, int.TryParse(ev["perdidos"], out var perdidos) ? perdidos : 0);
+                    FpsIphone?.Invoke(fps, int.TryParse(ev["perdidos"], out var perdidos) ? perdidos : 0,
+                        double.TryParse(ev["mbps"], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var mbps) ? mbps : -1);
                 break;
             case "desconectado":
             case "error":
@@ -192,7 +196,7 @@ public sealed class MotorIphone
         _caidas.Add(ahora);
         if (Modo == "legacy" && _caidas.Count >= UmbralCircuito)
         {
-            Aviso?.Invoke("Circuit breaker: Legacy falló 2 veces en 90 s, cambio a modo New");
+            Aviso?.Invoke("Legacy falló 2 veces en 90 s; Ryses cambió al modo Main");
             _caidas.Clear();
             CambiarModo("nuevo");
         }

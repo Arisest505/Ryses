@@ -1,6 +1,8 @@
 import asyncio
 import contextlib
+import functools
 import logging
+import os
 import socket
 import struct
 import time
@@ -10,6 +12,7 @@ from typing import Optional
 from packaging.version import Version
 
 from pymobiledevice3.remote.core_device.aac_eld import AAC_ELD_ASC_48K_STEREO_480
+from pymobiledevice3.remote.core_device import media_stream_offer as _oferta
 from pymobiledevice3.remote.core_device.display_service import DisplayService
 from pymobiledevice3.remote.core_device.hid_service import TOUCH_AUTH_SETTLE_SECONDS, UniversalHIDServiceService
 from pymobiledevice3.remote.core_device.rtp import (
@@ -54,6 +57,9 @@ COLA_BANDERAS = (2, 3)
 COLA_TOLERANCIA = 0.03
 TOPE_GOP_BYTES = 8 * 1024 * 1024
 MENSAJE_TOQUE = 2
+# Calidad del video: Mbps que se le piden al iPhone (0 = lo que manda por defecto, ~6 Mbps).
+CALIDADES_MBPS = (0, 10, 20, 30, 40)
+BITRATE_ESTANDAR = 6_000_000
 MENSAJES_FIJOS = {0: 13, 2: 31, 3: 20, 4: 1, 5: 0, 6: 0, 7: 0, 8: 1, 10: 1, 11: 0, 14: 2, 15: 0, 17: 0, 18: 1, 19: 0, 20: 0, 21: 4}
 
 
@@ -87,6 +93,51 @@ async def leer_mensajes(lector: asyncio.StreamReader, tocar) -> None:
             await lector.readexactly(await _largo(lector, ">B"))
         else:
             raise ValueError(f"mensaje desconocido del motor: {tipo}")
+
+
+def calidad_pedida() -> int:
+    """Mbps pedidos desde Ryses (variable RYSES_IPHONE_BITRATE). 0 = estándar del iPhone."""
+    try:
+        valor = int(os.environ.get("RYSES_IPHONE_BITRATE", "0").strip() or 0)
+    except ValueError:
+        return 0
+    return valor if valor in CALIDADES_MBPS else 0
+
+
+def niveles_bitrate(mbps: int) -> tuple:
+    """La tabla de niveles de la oferta con el nivel de 6 Mbps cambiado por el pedido.
+
+    El iPhone se queda en el nivel de 6 Mbps de la tabla de Apple; ese mismo hueco pasa a llevar
+    la cifra elegida y el resto queda igual, así la oferta sigue teniendo la forma que el iPhone espera."""
+    objetivo = mbps * 1_000_000
+    return tuple(
+        (tipo, objetivo if tipo == 0 and bps == BITRATE_ESTANDAR else bps, tope)
+        for tipo, bps, tope in _oferta._DEFAULT_VIDEO_BITRATE_TIERS
+    )
+
+
+def rtcp_tmmbr(nuestro: int, suyo: int, bps: int, sobrecarga: int = 40) -> bytes:
+    """RTCP TMMBR (RFC 5104, PT=205 FMT=3): pide al iPhone un bitrate máximo de ``bps``."""
+    exponente, mantisa = 0, max(0, int(bps))
+    while mantisa >= (1 << 17):
+        mantisa >>= 1
+        exponente += 1
+    fci = struct.pack(">II", suyo, (exponente << 26) | (mantisa << 9) | (sobrecarga & 0x1FF))
+    return struct.pack(">BBHII", 0x83, 205, 4, nuestro, 0) + fci
+
+
+@contextlib.contextmanager
+def oferta_con_calidad(mbps: int):
+    """Mientras dura, la oferta de video lleva la tabla de niveles con los Mbps pedidos."""
+    if not mbps:
+        yield
+        return
+    original = _oferta.build_media_blob_video
+    _oferta.build_media_blob_video = functools.partial(original, bitrate_tiers=niveles_bitrate(mbps))
+    try:
+        yield
+    finally:
+        _oferta.build_media_blob_video = original
 
 
 class Bits:
@@ -392,6 +443,7 @@ class Receptor:
         self.perdidas = 0
         self.paquetes = 0
         self.cuadros = 0
+        self.bytes = 0
         self.parametros: dict[int, bytes] = {}
 
     def _con_parametros(self, au: list[bytes]) -> list[bytes]:
@@ -443,6 +495,7 @@ class Receptor:
             if carga is None:
                 continue
             self.paquetes += 1
+            self.bytes += len(carga)
             seq = int.from_bytes(datos[2:4], "big")
             self.mayor_seq = extend_sequence(self.mayor_seq, seq)
             if ultima_seq is not None and seq != ((ultima_seq + 1) & 0xFFFF):
@@ -668,17 +721,21 @@ class Video:
         sesion_id = uuid.uuid4()
         try:
             transporte, ip_local = open_media_receiver(display, (8 * 1024 * 1024, 4 * 1024 * 1024))
+            mbps = calidad_pedida()
+            log.info("calidad pedida: %s", f"{mbps} Mbps" if mbps else "estándar del iPhone")
             try:
-                respuesta = await asyncio.wait_for(
-                    display.start_video_stream(
-                        receiver_ip=ip_local,
-                        receiver_port=transporte.port,
-                        sender_ip=ip_iphone,
-                        display_id=self.display_id,
-                        client_session_id=sesion_id,
-                    ),
-                    timeout=10.0,
-                )
+                with oferta_con_calidad(mbps):
+                    respuesta = await asyncio.wait_for(
+                        display.start_video_stream(
+                            receiver_ip=ip_local,
+                            receiver_port=transporte.port,
+                            sender_ip=ip_iphone,
+                            display_id=self.display_id,
+                            client_session_id=sesion_id,
+                            allow_rtcp_fb=bool(mbps),
+                        ),
+                        timeout=10.0,
+                    )
             except asyncio.TimeoutError as exc:
                 raise RuntimeError("El iPhone no abrio la transmision; reinicialo y vuelve a conectarlo") from exc
             config = respuesta.get("connection", {}).get("streamConfig", {})
@@ -707,6 +764,8 @@ class Video:
                     await asyncio.sleep(CADA_RTCP)
                     if puerto_iphone and nuestro and suyo:
                         paquete = rtcp_receiver_report(nuestro, suyo, self.receptor.mayor_seq) + rtcp_sdes(nuestro)
+                        if mbps:
+                            paquete += rtcp_tmmbr(nuestro, suyo, mbps * 1_000_000)
                         with contextlib.suppress(Exception):
                             await transporte.sendto(paquete, ip_iphone, puerto_iphone)
 

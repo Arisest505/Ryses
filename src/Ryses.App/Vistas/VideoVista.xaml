@@ -19,7 +19,7 @@
                     </StackPanel>
                     <TextBlock Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,14"
                                Text="El iPhone envía hasta 60 FPS por cable. Si ves menos, baja la fluidez a 0 ms y cierra apps pesadas en la PC."/>
-                    <UniformGrid Columns="2">
+                    <UniformGrid Columns="3">
                         <StackPanel>
                             <TextBlock Text="FPS" Foreground="{StaticResource Sobre.Oscuro.99}" FontSize="10.5" FontWeight="Bold"/>
                             <TextBlock Text="{Binding Fps}" Foreground="{StaticResource Sobre.Oscuro}" FontSize="20" FontWeight="Bold" Margin="0,2,0,0"/>
@@ -28,9 +28,41 @@
                             <TextBlock Text="LATENCIA DEL CONTROL" Foreground="{StaticResource Sobre.Oscuro.99}" FontSize="10.5" FontWeight="Bold"/>
                             <TextBlock Text="{Binding Latencia}" Foreground="{StaticResource Sobre.Oscuro}" FontSize="20" FontWeight="Bold" Margin="0,2,0,0"/>
                         </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="CALIDAD RECIBIDA" Foreground="{StaticResource Sobre.Oscuro.99}" FontSize="10.5" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding MbpsIphone}" Foreground="{StaticResource Sobre.Oscuro}" FontSize="20" FontWeight="Bold" Margin="0,2,0,0"/>
+                        </StackPanel>
                     </UniformGrid>
                     <TextBlock Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="11" TextWrapping="Wrap" Margin="0,14,0,0"
                                Text="En el juego, FPS y ms se ven siempre: abajo en la barra lateral y, en pantalla completa, arriba a la izquierda."/>
+                </StackPanel>
+            </Border>
+
+            <!-- Calidad de imagen -->
+            <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
+                <StackPanel>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Calidad de imagen" local:Ui.Ico="{StaticResource I.Monitor}" local:Ui.Desc="Cuántos datos manda el iPhone por segundo · más = menos ruido en movimiento"/>
+                    <Border Style="{StaticResource Segmentos}" HorizontalAlignment="Left" Margin="0,4,0,0">
+                        <StackPanel x:Name="Calidades" Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource Segmento}" GroupName="calidadVideo" Content="Estándar" Tag="0" Checked="Calidad_Checked"
+                                         ToolTip="Lo que manda el iPhone por defecto (unos 6 Mbps)"
+                                         IsChecked="{Binding Config.CalidadVideo, Mode=OneWay, Converter={StaticResource Igual}, ConverterParameter=0}"/>
+                            <RadioButton Style="{StaticResource Segmento}" GroupName="calidadVideo" Content="10 Mbps" Tag="10" Checked="Calidad_Checked"
+                                         ToolTip="Alta"
+                                         IsChecked="{Binding Config.CalidadVideo, Mode=OneWay, Converter={StaticResource Igual}, ConverterParameter=10}"/>
+                            <RadioButton Style="{StaticResource Segmento}" GroupName="calidadVideo" Content="20 Mbps" Tag="20" Checked="Calidad_Checked"
+                                         ToolTip="Muy alta · Ryses Plus"
+                                         IsChecked="{Binding Config.CalidadVideo, Mode=OneWay, Converter={StaticResource Igual}, ConverterParameter=20}"/>
+                            <RadioButton Style="{StaticResource Segmento}" GroupName="calidadVideo" Content="30 Mbps" Tag="30" Checked="Calidad_Checked"
+                                         ToolTip="Ultra · Ryses Plus"
+                                         IsChecked="{Binding Config.CalidadVideo, Mode=OneWay, Converter={StaticResource Igual}, ConverterParameter=30}"/>
+                            <RadioButton Style="{StaticResource Segmento}" GroupName="calidadVideo" Content="40 Mbps" Tag="40" Checked="Calidad_Checked"
+                                         ToolTip="Máxima · Ryses Plus"
+                                         IsChecked="{Binding Config.CalidadVideo, Mode=OneWay, Converter={StaticResource Igual}, ConverterParameter=40}"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Style="{StaticResource Txt.Sub}" TextWrapping="Wrap" Margin="0,8,0,0"
+                               Text="20, 30 y 40 Mbps son de Ryses Plus. Funciona en el modo Main; en Legacy la calidad la decide el iPhone. Mira «Calidad recibida» arriba para ver lo que llega de verdad."/>
                 </StackPanel>
             </Border>
 

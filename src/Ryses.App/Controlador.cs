@@ -89,7 +89,7 @@ public sealed class Controlador : Observable
         Iphone.Evento += ev => _ui.BeginInvoke(() => AlEvento(ev));
         Iphone.Aviso += t => _ui.BeginInvoke(() => Anotar(t, "motor"));
         Iphone.Latencia += ms => _ui.BeginInvoke(() => AlLatencia(ms));
-        Iphone.FpsIphone += (f, perdidos) => _ui.BeginInvoke(() => AlFpsIphone(f, perdidos));
+        Iphone.FpsIphone += (f, perdidos, mbps) => _ui.BeginInvoke(() => AlFpsIphone(f, perdidos, mbps));
         Iphone.Agotado += () => _ui.BeginInvoke(() =>
         {
             _pausado = true; _abrirPendiente = false;
@@ -105,6 +105,9 @@ public sealed class Controlador : Observable
         Plus.Comprobar(Config.Licencia);
         // Si Plus venció, los perfiles y colores de Plus vuelven a los normales
         if (_perfil.EsPlus && !Plus.Activa) { _perfil = Perfiles.FirstOrDefault(p => !p.EsPlus) ?? _perfil; Config.PerfilActivo = _perfil.Nombre; }
+        // Las calidades altas del video son de Plus: sin Plus se baja a «Alta» (10 Mbps)
+        if (Config.CalidadEsPlus(Config.CalidadVideo) && !Plus.Activa) Config.CalidadVideo = 10;
+        Iphone.Calidad = Config.CalidadVideo;
     }
 
     // ------------------------------------------------------------------ Propiedades enlazables
@@ -428,11 +431,38 @@ public sealed class Controlador : Observable
     public int FpsSaltados { get; private set; }
     public int PaquetesPerdidos { get; private set; }
 
-    private void AlFpsIphone(int f, int perdidos)
+    /// <summary>Mbps que llegan del iPhone en el último segundo (calidad real de la imagen).</summary>
+    public string MbpsIphone { get => _mbpsIphone; private set => Set(ref _mbpsIphone, value); }
+    private string _mbpsIphone = "—";
+
+    private void AlFpsIphone(int f, int perdidos, double mbps)
     {
         FpsIphone = f;
         PaquetesPerdidos = perdidos;
+        if (mbps >= 0) MbpsIphone = mbps.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture) + " Mbps";
         _juego?.RefrescarBarra();
+    }
+
+    /// <summary>Cambia los Mbps que se le piden al iPhone. 20, 30 y 40 son de Ryses Plus. Reinicia la conexión para aplicarlo.</summary>
+    public bool CambiarCalidadVideo(int mbps)
+    {
+        if (Config.CalidadEsPlus(mbps) && !Plus.Activa)
+        {
+            Anotar($"La calidad de {mbps} Mbps es de Ryses Plus. Actívalo en Ryses Plus para usarla.", "aviso");
+            return false;
+        }
+        if (mbps == Config.CalidadVideo) return true;
+        Config.CalidadVideo = mbps;
+        Iphone.Calidad = Config.CalidadVideo;
+        Guardar();
+        if (Config.VideoIphone == "legacy")
+            Anotar("La calidad se aplica en el modo Main. En Legacy el iPhone decide la calidad.", "aviso");
+        else
+        {
+            Anotar(mbps == 0 ? "Calidad estándar: se aplica al reconectar" : $"Calidad {mbps} Mbps: reconectando para aplicarla", "ok");
+            _ = Iphone.ReiniciarAsync();
+        }
+        return true;
     }
 
     public void CambiarModoIphone(string modo)
@@ -536,6 +566,7 @@ public sealed class Controlador : Observable
             case "desconectado":
             case "error":
                 FpsIphone = -1;
+                MbpsIphone = "—";
                 if (_pausado) break;
                 _puertoVideo = 0;
                 if (_juego?.Abierta == true) { _juego.Cerrar(); _abrirPendiente = true; }

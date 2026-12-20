@@ -14,6 +14,16 @@ public partial class VideoVista : UserControl
             _c.Perfil.VideoBuffer = ms;
     }
 
+    private void Calidad_Checked(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded || sender is not RadioButton { Tag: string t } || !int.TryParse(t, out var mbps) || mbps == _c.Config.CalidadVideo) return;
+        if (_c.CambiarCalidadVideo(mbps)) return;
+        // Sin Plus: vuelve a marcar la calidad que sigue activa
+        foreach (var hijo in Calidades.Children)
+            if (hijo is RadioButton { Tag: string otro } r && otro == _c.Config.CalidadVideo.ToString())
+                r.IsChecked = true;
+    }
+
     private void Olvidar_Click(object sender, RoutedEventArgs e)
     {
         _c.Config.VentanaVideoH = "";

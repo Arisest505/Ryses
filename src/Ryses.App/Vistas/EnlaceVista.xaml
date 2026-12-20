@@ -17,10 +17,10 @@
                         <TextBlock Text="Modo de conexión del iPhone" Foreground="{StaticResource Sobre.Oscuro}" FontSize="15" FontWeight="SemiBold"/>
                     </StackPanel>
                     <TextBlock Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,14"
-                               Text="New: iOS 27 o más nuevo, el más estable. Legacy: iOS 17 a 26 por cable. Si Legacy falla 2 veces en 90 s, Ryses cambia solo a New."/>
+                               Text="Main: iOS 27 o más nuevo, el más estable. Legacy: iOS 17 a 26 por cable. Si Legacy falla 2 veces en 90 s, Ryses cambia solo a Main."/>
                     <Border Style="{StaticResource Segmentos}" HorizontalAlignment="Left">
                         <StackPanel Orientation="Horizontal">
-                            <RadioButton Style="{StaticResource Segmento}" GroupName="modoVideo" Content="New (recomendado)" Tag="nuevo" Checked="Modo_Checked"
+                            <RadioButton Style="{StaticResource Segmento}" GroupName="modoVideo" Content="Main (recomendado)" Tag="nuevo" Checked="Modo_Checked"
                                          IsChecked="{Binding Config.VideoIphone, Mode=OneWay, Converter={StaticResource Igual}, ConverterParameter=nuevo}"/>
                             <RadioButton Style="{StaticResource Segmento}" GroupName="modoVideo" Content="Legacy" Tag="legacy" Checked="Modo_Checked"
                                          IsChecked="{Binding Config.VideoIphone, Mode=OneWay, Converter={StaticResource Igual}, ConverterParameter=legacy}"/>

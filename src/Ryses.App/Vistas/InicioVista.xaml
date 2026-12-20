@@ -330,11 +330,11 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="Modo de video" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Tinta}"/>
-                        <TextBlock Text="New es el recomendado; Legacy solo si New falla" FontSize="11" Foreground="{StaticResource Gris}" TextWrapping="Wrap"/>
+                        <TextBlock Text="Main es el recomendado; Legacy solo si Main falla" FontSize="11" Foreground="{StaticResource Gris}" TextWrapping="Wrap"/>
                     </StackPanel>
                     <Border Grid.Column="1" Style="{StaticResource Segmentos}" Margin="10,0,0,0">
                         <StackPanel Orientation="Horizontal">
-                            <RadioButton Style="{StaticResource Segmento}" GroupName="modoInicio" Content="New" Tag="nuevo" Checked="Modo_Checked"
+                            <RadioButton Style="{StaticResource Segmento}" GroupName="modoInicio" Content="Main" Tag="nuevo" Checked="Modo_Checked"
                                          IsChecked="{Binding Config.VideoIphone, Mode=OneWay, Converter={StaticResource Igual}, ConverterParameter=nuevo}"/>
                             <RadioButton Style="{StaticResource Segmento}" GroupName="modoInicio" Content="Legacy" Tag="legacy" Checked="Modo_Checked"
                                          IsChecked="{Binding Config.VideoIphone, Mode=OneWay, Converter={StaticResource Igual}, ConverterParameter=legacy}"/>

@@ -5,6 +5,7 @@ public class Config : Observable
 {
     private string _plataforma = "iphone";
     private string _videoIphone = "nuevo";
+    private int _calidadVideo;
     private bool _registrosDetallados = true;
     private bool _modoDebug;
     private string _perfilActivo = "Predeterminado";
@@ -38,6 +39,11 @@ public class Config : Observable
 
     public string Plataforma { get => _plataforma; set => Set(ref _plataforma, value); }
     public string VideoIphone { get => _videoIphone; set => Set(ref _videoIphone, value); }
+    /// <summary>Calidad del video del iPhone en Mbps (modo Main): 0 = estándar (~6), 10 gratis; 20, 30 y 40 son de Ryses Plus.</summary>
+    public int CalidadVideo { get => _calidadVideo; set => Set(ref _calidadVideo, CalidadesVideo.Contains(value) ? value : 0); }
+    public static readonly int[] CalidadesVideo = { 0, 10, 20, 30, 40 };
+    /// <summary>Calidades que solo da Ryses Plus.</summary>
+    public static bool CalidadEsPlus(int mbps) => mbps >= 20;
     public bool RegistrosDetallados { get => _registrosDetallados; set => Set(ref _registrosDetallados, value); }
     public bool ModoDebug { get => _modoDebug; set => Set(ref _modoDebug, value); }
     public string PerfilActivo { get => _perfilActivo; set => Set(ref _perfilActivo, value); }
