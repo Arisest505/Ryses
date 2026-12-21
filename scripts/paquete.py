@@ -21,7 +21,8 @@ archivos += ["publicar/" + app + ext for app in ("Ryses", "RysesDriver")
 archivos += ["engine/" + modulo + ".py" for modulo in
              ("puente_iphone", "video_iphone", "video_legado", "video_qt", "winusb_qt")]
 archivos += ["assets/img/" + img for img in ("banner.svg", "perfil-ryes.png", "ryes.ico", "ryses-app.ico",
-             "ryses-app.png", "ryses-icono-512.png", "ryses-icono.svg", "zorro-ryes.png")]
+             "ryses-app.png", "ryses-icono-512.png", "ryses-icono.svg", "zorro-ryes.png",
+             "ryses-video.ico", "ryses-video.png", "ryses-video.svg")]
 archivos += ["engine/LICENCIAS/" + doc for doc in ("GPL-3.0.txt", "LEEME.txt", "PAQUETES.txt", "Python-LICENSE.txt", "QuickTime-qvh-MIT.txt")]
 tmp = salida.with_suffix(".zip.tmp")
 with ZipFile(tmp, "w", ZIP_DEFLATED) as zipfile:

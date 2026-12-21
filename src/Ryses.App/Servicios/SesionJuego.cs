@@ -157,10 +157,10 @@ public sealed partial class SesionJuego
         if (await Canal.ConectarAsync(Video.Puerto)) RefrescarEstado();
     }
 
-    /// <summary>Reaplica el zorro y el título: SDL puede sobrescribir el icono al crearse.</summary>
+    /// <summary>Reaplica el icono de video y el título: SDL puede sobrescribir el icono al crearse.</summary>
     private void AplicarIdentidad(IntPtr h)
     {
-        var ico = File.Exists(Rutas.Img("ryses-app.ico")) ? Rutas.Img("ryses-app.ico") : Rutas.Img("ryes.ico");
+        var ico = File.Exists(Rutas.Img("ryses-video.ico")) ? Rutas.Img("ryses-video.ico") : Rutas.Img("ryses-app.ico");
         Win32.Identidad(h, ico, "Ryses  ·  " + _c.Dispositivo);
         if (_idIntentos > 0) _idIntentos--;
     }

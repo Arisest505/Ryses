@@ -266,6 +266,15 @@ Toda entrada nueva se añade al final de esta tabla.
 | `fix` | Causa de "Apple no detecta el iPhone": el ayudante quitó los filtros UMDF de MI_01 y `quitar` dejó el iPhone en modo QuickTime. Se añade `RysesDriver.exe restaurar` que restaura los filtros y reinicia el USB | `src/Ryses.Driver/Program.cs` |
 | `feat` | Botón **Restaurar Apple** en Conexión para volver a los controladores originales tras usar Legacy | `Vistas/EnlaceVista.xaml/.cs`, `Controlador.cs` |
 
+## 2026-12-20 · Iconos distintos: app principal y ventana de video
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `style` | La app principal usa el nuevo emblema blanco sobre negro (chev + diamante) en todos los tamaños: 16, 20, 24, 32, 40, 48, 64, 96, 128 y 256 | `assets/img/ryses-app.ico`, `assets/img/ryes.ico`, `assets/img/ryses-icono-512.png`, `assets/img/ryses-app.png` |
+| `style` | La ventana de video (scrcpy) usa su propio icono: mismo emblema con **play** dentro del diamante | `assets/img/ryses-video.ico`, `assets/img/ryses-video.png`, `assets/img/ryses-video.svg`, `bin/scrcpy/iconos/scrcpy.png` |
+| `fix` | `SesionJuego.AplicarIdentidad` aplica el icono de video en vez del de la app al crearse la ventana SDL | `Servicios/SesionJuego.cs` |
+| `infra` | El paquete incluye los tres archivos nuevos del icono de video | `scripts/paquete.py` |
+
 ## 2026-12-20 · Restaurar filtros UMDF de Apple
 
 | Tipo | Cambio | Archivo |
