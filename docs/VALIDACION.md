@@ -1,3 +1,12 @@
+## Estado actual — 0.2.9 (23 de diciembre de 2026)
+
+Se ejecutó `scripts/verificar.ps1` en el árbol de trabajo actual. La compilación Release de la app, el driver y las pruebas terminó con 0 advertencias y 0 errores. Pasaron 16 pruebas Python y 27 comprobaciones .NET, incluida la inspección del ZIP incremental real. Se generó `dist/Ryses-0.2.9.zip` (33 archivos), SHA-256 `542C3300687686663F24FA5C1C18F9CE9D6F98387E618BA8F4514032AA256720`.
+
+También se ejecutó `scripts/instalador.ps1`: se generó `dist/Ryses-Setup-0.2.9.exe` (61,899,776 bytes), SHA-256 `1B188A2527A71C02490744EEE27C12CF4D386585183F67003F97E617331D6A75`. El archivo se generó sin certificado de firma, por lo que no se debe describir como firmado.
+
+Esta evidencia acredita compilación, pruebas automatizadas disponibles y creación del instalador. No acredita la instalación y desinstalación en Windows limpio, la entrada de Configuración, el comportamiento de SmartScreen, la desaparición visual de todos los tooltips ni el funcionamiento con Android físico. Tampoco acredita publicación de una release. Mantener pendientes las pruebas físicas y de instalación descritas abajo.
+
+---
 # Ryses 0.2.6 · informe de validación local
 
 20 de diciembre de 2026 · Base c70d2fb, rama feature/video-quality-v0.2.0 y binarios locales 0.2.4. Se trabajó en una copia aislada. No se aplicaron tareas de administrador, filtros USB ni cambios de licencia. No hubo publicación.
@@ -17,7 +26,7 @@
 | H7 | Confirmado. Se exige ZIP oficial y SHA-256, sin ejecución alternativa de EXE sin verificar. La huella no sustituye la firma del editor. |
 | H8 | No había suite propia equivalente. Se añadieron pruebas .NET y Python. |
 | H9 | El cierre inmediato era un temporizador de un segundo. Se sustituyó por cancelación, cierre y espera. El supervisor conserva terminación forzada a los 8,5 s si se bloquea el proceso. |
-| H10 | Ya había registro y aviso por vencimiento. Se añadió explicación al comprobar iOS y al arrancar. Verificar visualmente sesiones y suscripción vigente, vencida y de prueba. |
+| H10 | Ya había registro y aviso por vencimiento. Se añadió explicación al comprobar iOS y al arrancar. Verificar visualmente sesiones y suscripción vigente, vencida y retirada. |
 | H11 | Son dos tiempos de acciones concretas. No representan la latencia total. Se mantienen 50 y 30 ms ajustables hasta medir en hardware. |
 | H12 | Se limita la adaptación de DisplayService a la versión comprobada del paquete. Sigue dependiendo de su API. |
 | H13 | Confirmado. Se prioriza exclusivamente el conjunto local de Python, scrcpy y adb. |
@@ -26,6 +35,10 @@
 | H16 | HTML y recursos web conservados como prototipo histórico, excluidos del ZIP. |
 
 Otros cambios incluyen registros detallados apagados por defecto para nuevas configuraciones, exclusión de documentación interna del ZIP, identificación de procesos por ruta exacta y retirada del mecanismo antiguo de archivos .nuevo del lanzador.
+
+## 0.2.7 candidata de actualización
+
+El candidato 0.2.7 se publicó en `C:\workspace\RysesCandidate\publicar` y se empaquetó en `dist/Ryses-0.2.7.zip`, sin reemplazar los ejecutables de `publicar`. La compilación de ambos proyectos terminó correctamente. SHA-256 del ZIP: `2879ce13c9ef46b848f556af117a40d61bd4ae9a0dfe24e08fbeedd7372880ee`. Falta crear/publicar el release de GitHub para que el actualizador lo ofrezca y confirmar el icono en una instalación actualizada.
 
 ## Evidencia reproducible
 

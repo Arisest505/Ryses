@@ -33,6 +33,7 @@ public partial class MainWindow : Window
         ("apariencia", "Apariencia", "Fondo oscuro o claro, color de los bordes, negros y blur."),
         ("extras", "Sistema", "Windows, notificaciones y diagnóstico."),
         ("plus", "Ryses Plus", "Tu suscripción y las funciones extra para quienes apoyan Ryses."),
+        ("redes", "Redes sociales", "Encuentra Ryses en TikTok y Discord."),
         ("info", "Información", "Versión, componentes, rutas y licencias."),
     };
 
@@ -47,24 +48,32 @@ public partial class MainWindow : Window
         ["apariencia"] = "tema apariencia color colores fondo oscuro claro blur transparente bordes rojo dorado negro acento opacidad imagen personaje png",
         ["extras"] = "sistema windows notificaciones avisos suspension apagar pantalla debug registros diagnostico",
         ["plus"] = "plus suscripcion premium licencia clave pagar comprar fondo imagen",
+        ["redes"] = "redes sociales tiktok discord comunidad enlaces",
         ["info"] = "version licencias rutas python scrcpy creditos",
     };
 
     public MainWindow()
     {
         InitializeComponent();
+        try
+        {
+            var icono = Rutas.Img("ryses-app.ico");
+            if (File.Exists(icono)) Icon = new BitmapImage(new Uri(icono, UriKind.Absolute));
+        }
+        catch { }
         DataContext = _c;
 
         _fabricas = new()
         {
             ["inicio"] = () => new Vistas.InicioVista(),
-            ["conexion"] = () => new Vistas.EnlaceVista(),
-            ["video"] = () => new Vistas.VideoVista(),
+            ["conexion"] = () => _c.EsIphone ? new Vistas.EnlaceVista() : new Vistas.ConexionVista(),
+            ["video"] = () => _c.EsIphone ? new Vistas.VideoVista() : new Vistas.PantallaVista(),
             ["mapeador"] = () => new Vistas.MapeadorVista(),
             ["perfiles"] = () => new Vistas.PerfilesVista(),
             ["apariencia"] = () => new Vistas.AparienciaVista(),
             ["extras"] = () => new Vistas.ExtrasVista(),
             ["plus"] = () => new Vistas.PlusVista(),
+            ["redes"] = () => new Vistas.RedesVista(),
             ["info"] = () => new Vistas.InfoVista(),
         };
 
@@ -447,6 +456,7 @@ public partial class MainWindow : Window
     }
 
     private void IrPerfiles(object sender, RoutedEventArgs e) => Ir("perfiles");
+    private void IrPlus_Click(object sender, RoutedEventArgs e) => Ir("plus");
     private void IrInicioRegistros(object sender, RoutedEventArgs e) { _c.NoLeidos = 0; Ir("inicio"); }
 
     private void Mostrar(string tag, bool primera = false)
@@ -457,7 +467,7 @@ public partial class MainWindow : Window
         if (!_vistas.TryGetValue(tag, out var vista)) _vistas[tag] = vista = _fabricas[tag]();
 
         Titulo.Text = sec.titulo;
-        Bajada.Text = sec.bajada;
+        Bajada.Text = !_c.EsIphone && tag == "conexion" ? "Conecta Android por USB o Wi-Fi." : !_c.EsIphone && tag == "video" ? "Ajustes de pantalla y resolución de Android." : sec.bajada;
         Vista.Content = vista;
         Desplazar.ScrollToTop();
 
@@ -501,6 +511,11 @@ public partial class MainWindow : Window
 
     private void AlCambiarControlador(object? s, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(Controlador.EsIphone))
+        {
+            _vistas.Remove("conexion"); _vistas.Remove("video");
+            if (_actual is "conexion" or "video") { var tag = _actual; _actual = ""; Mostrar(tag); }
+        }
         if (e.PropertyName == nameof(Controlador.Pausado))
         {
             BtnPausaCab.SetValue(Ui.IcoProperty, FindResource(_c.Pausado ? "I.Play" : "I.Pausa"));

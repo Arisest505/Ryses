@@ -15,6 +15,7 @@ public class Config : Observable
     private string _serial = "";
     private bool _otg;
     private string _mapeadorPerfilIphone = "";
+    private string _mapeadorPerfilAndroid = "";
     private string _nombreUsuario = "Arise";
     private bool _conectarAlAbrir = true;
     private bool _abrirImagenAlConectar = true;
@@ -30,8 +31,6 @@ public class Config : Observable
     private string _colorOscuro = Tema.OscuroPredeterminado;
     private bool _notificaciones = true;
     private string _ventanaVideoV = "";
-    private string _pruebaInicio = "";
-    private bool _pruebaUsada;
     private string _licencia = "";
     private string _degradado = "#E0313B,#3B0A2A,#0D0D0F";
     private string _imagenFondo = "";
@@ -39,7 +38,7 @@ public class Config : Observable
     private int _imagenFondoTamano = 70;
     private string _imagenFondoPosicion = "abajo-derecha";
 
-    public string Plataforma { get => _plataforma; set => Set(ref _plataforma, value); }
+    public string Plataforma { get => _plataforma; set { if (Set(ref _plataforma, value == "android" ? "android" : "iphone")) Avisar(nameof(MapeadorPerfil)); } }
     public string VideoIphone { get => _videoIphone; set => Set(ref _videoIphone, value); }
     /// <summary>Versión mayor de iOS del último iPhone conectado (0 = aún no se sabe). Decide si Legacy es gratis.</summary>
     public int IosMayor { get => _iosMayor; set => Set(ref _iosMayor, Math.Max(0, value)); }
@@ -52,7 +51,10 @@ public class Config : Observable
     public int WifiPuerto { get => _wifiPuerto; set => Set(ref _wifiPuerto, value <= 0 ? 5555 : value); }
     public string Serial { get => _serial; set => Set(ref _serial, value ?? ""); }
     public bool Otg { get => _otg; set => Set(ref _otg, value); }
-    public string MapeadorPerfilIphone { get => _mapeadorPerfilIphone; set => Set(ref _mapeadorPerfilIphone, value ?? ""); }
+    public string MapeadorPerfilIphone { get => _mapeadorPerfilIphone; set { if (Set(ref _mapeadorPerfilIphone, value ?? "")) Avisar(nameof(MapeadorPerfil)); } }
+    public string MapeadorPerfilAndroid { get => _mapeadorPerfilAndroid; set { if (Set(ref _mapeadorPerfilAndroid, value ?? "")) Avisar(nameof(MapeadorPerfil)); } }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string MapeadorPerfil { get => Plataforma == "android" ? MapeadorPerfilAndroid : MapeadorPerfilIphone; set { if (Plataforma == "android") MapeadorPerfilAndroid = value; else MapeadorPerfilIphone = value; } }
     public string NombreUsuario { get => _nombreUsuario; set => Set(ref _nombreUsuario, value ?? ""); }
     /// <summary>Prepara el puente al abrir Ryses para que la imagen salga al instante.</summary>
     public bool ConectarAlAbrir { get => _conectarAlAbrir; set => Set(ref _conectarAlAbrir, value); }
@@ -83,10 +85,6 @@ public class Config : Observable
     public string VentanaVideoV { get => _ventanaVideoV; set => Set(ref _ventanaVideoV, value ?? ""); }
     /// <summary>Clave de Ryses Plus (RYS1.…). Se comprueba sin internet al abrir.</summary>
     public string Licencia { get => _licencia; set => Set(ref _licencia, value ?? ""); }
-    /// <summary>Día en que empezó la prueba de 7 días de Ryses Plus (yyyy-MM-dd). También queda en el registro de Windows.</summary>
-    public string PruebaInicio { get => _pruebaInicio; set => Set(ref _pruebaInicio, value ?? ""); }
-    /// <summary>Ya se activó una clave en esta PC: la prueba gratis no vuelve aunque la clave venza o se quite.</summary>
-    public bool PruebaUsada { get => _pruebaUsada; set => Set(ref _pruebaUsada, value); }
     /// <summary>Plus: imagen delante del blur (PNG sin fondo). Ruta a la copia en Documents\Ryses\fondos.</summary>
     public string ImagenFondo { get => _imagenFondo; set => Set(ref _imagenFondo, value ?? ""); }
     public int ImagenFondoOpacidad { get => _imagenFondoOpacidad; set => Set(ref _imagenFondoOpacidad, Math.Clamp(value, 10, 100)); }

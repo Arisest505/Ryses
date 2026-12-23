@@ -15,6 +15,44 @@ public record DispositivoAndroid(string Serial, string Modelo, string Estado, st
 public sealed partial class Android
 {
     private Process? _scrcpy;
+    private Process? _control;
+    private string _controlSerial = "";
+    private int _controlPort;
+    private string _controlRemote = "";
+    public async Task<bool> AbrirMapeadorAsync(string serial, CanalMapeador canal)
+    {
+        if (Rutas.Adb == null || Rutas.Scrcpy == null || string.IsNullOrWhiteSpace(serial)) return false;
+        await CerrarMapeadorAsync();
+        var id = Random.Shared.Next(1, int.MaxValue).ToString("x8");
+        var remote = "/data/local/tmp/ryses-control-" + id + ".jar";
+        var server = Path.Combine(Path.GetDirectoryName(Rutas.Scrcpy)!, "scrcpy-server");
+        if (!File.Exists(server)) return false;
+        var (push, _) = await AdbAsync(S(serial) + $"push \"{server}\" {remote}");
+        if (push != 0) return false;
+        _controlSerial = serial; _controlRemote = remote;
+        var (code, output) = await AdbAsync(S(serial) + $"forward tcp:0 localabstract:scrcpy_{id}");
+        if (code != 0 || !int.TryParse(output.Trim(), out _controlPort)) { await CerrarMapeadorAsync(); return false; }
+        var psi = new ProcessStartInfo(Rutas.Adb, S(serial) + $"shell CLASSPATH={remote} app_process / com.genymobile.scrcpy.Server 5.1 scid={id} video=false audio=false control=true tunnel_forward=true send_device_meta=false clipboard_autosync=false cleanup=false") { UseShellExecute=false, CreateNoWindow=true, RedirectStandardOutput=true, RedirectStandardError=true };
+        try {
+            _control = Process.Start(psi);
+            if (_control == null) { await CerrarMapeadorAsync(); return false; }
+            _control.OutputDataReceived += (_,e) => { if (e.Data != null) Salida?.Invoke(e.Data); };
+            _control.ErrorDataReceived += (_,e) => { if (e.Data != null) Salida?.Invoke(e.Data); };
+            _control.BeginOutputReadLine(); _control.BeginErrorReadLine();
+            for (int i=0;i<6 && !_control.HasExited;i++) { await Task.Delay(350); if (await canal.ConectarAndroidAsync(_controlPort)) return true; }
+        } catch (Exception ex) { Salida?.Invoke(ex.Message); }
+        await CerrarMapeadorAsync(); return false;
+    }
+    public async Task CerrarMapeadorAsync()
+    {
+        var p = _control; var serial = _controlSerial; var port = _controlPort; var remote = _controlRemote;
+        _control = null; _controlPort = 0; _controlSerial = _controlRemote = "";
+        try { if (p != null && !p.HasExited) p.Kill(true); } catch { }
+        p?.Dispose();
+        if (port > 0) await AdbAsync(S(serial) + $"forward --remove tcp:{port}");
+        if (remote.Length > 0) await AdbAsync(S(serial) + $"shell rm -f {remote}");
+    }
+    public IntPtr Hwnd { get; private set; }
 
     public bool Disponible => Rutas.Adb != null;
     public bool ScrcpyDisponible => Rutas.Scrcpy != null;
@@ -23,6 +61,7 @@ public sealed partial class Android
     public event Action<string>? Salida;
     public event Action<int>? Fps;
     public event Action? SesionTerminada;
+    public event Action<IntPtr>? VentanaLista;
 
     // ------------------------------------------------------------------ adb
 
@@ -60,12 +99,13 @@ public sealed partial class Android
 
     public async Task<List<DispositivoAndroid>> DispositivosAsync()
     {
-        var (_, texto) = await AdbAsync("devices -l");
+        var (codigo, texto) = await AdbAsync("devices -l");
+        if (codigo != 0) return new();
         var lista = new List<DispositivoAndroid>();
         foreach (var linea in texto.Split('\n').Skip(1))
         {
-            var partes = linea.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (partes.Length < 2) continue;
+            var partes = linea.Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            if (partes.Length < 2 || partes[1] is not ("device" or "unauthorized" or "offline" or "recovery" or "sideload")) continue;
             var modelo = partes.FirstOrDefault(x => x.StartsWith("model:"))?[6..] ?? "";
             var serial = partes[0];
             var tipo = serial.StartsWith("emulator-") ? "Emulador" : serial.Contains(':') ? "Wi-Fi" : "USB";
@@ -136,7 +176,7 @@ public sealed partial class Android
 
     public static List<string> Argumentos(Perfil p, Config c)
     {
-        var a = new List<string> { "--window-title=Ryses" };
+        var a = new List<string> { "--window-title=Ryses Android" };
         if (!string.IsNullOrEmpty(c.Serial)) a.Add($"--serial={c.Serial}");
         if (c.Otg)
         {
@@ -210,17 +250,28 @@ public sealed partial class Android
         var proc = new Process { StartInfo = psi, EnableRaisingEvents = true };
         proc.OutputDataReceived += (_, e) => Linea(e.Data);
         proc.ErrorDataReceived += (_, e) => Linea(e.Data);
-        proc.Exited += (_, _) => { if (ReferenceEquals(proc, _scrcpy)) { _scrcpy = null; SesionTerminada?.Invoke(); } };
+        proc.Exited += (_, _) => { if (ReferenceEquals(proc, _scrcpy)) { _scrcpy = null; Hwnd = IntPtr.Zero; SesionTerminada?.Invoke(); } };
         try
         {
             proc.Start();
             proc.BeginOutputReadLine();
             proc.BeginErrorReadLine();
             _scrcpy = proc;
+            _ = BuscarVentanaAsync(proc);
             Salida?.Invoke(Comando(p, c));
             return true;
         }
         catch (Exception ex) { Salida?.Invoke("No se pudo iniciar el motor de Android: " + ex.Message); return false; }
+    }
+
+    private async Task BuscarVentanaAsync(Process proc)
+    {
+        for (var i = 0; i < 150 && ReferenceEquals(proc, _scrcpy) && !proc.HasExited; i++)
+        {
+            var h = Win32.VentanaDeProceso(proc.Id);
+            if (h != IntPtr.Zero) { Hwnd = h; VentanaLista?.Invoke(h); return; }
+            await Task.Delay(100);
+        }
     }
 
     private void Linea(string? l)
@@ -234,6 +285,7 @@ public sealed partial class Android
     public void DetenerScrcpy()
     {
         var p = _scrcpy; _scrcpy = null;
+        Hwnd = IntPtr.Zero;
         if (p == null) return;
         try { if (!p.HasExited) p.Kill(true); } catch { }
     }

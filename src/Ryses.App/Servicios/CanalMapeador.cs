@@ -17,12 +17,16 @@ public sealed class CanalMapeador : IDisposable
     private Thread? _hilo;
     private volatile bool _vivo;
 
+    private bool _android;
+    private int _ancho = Escala, _alto = Escala;
+    public void DimensionAndroid(int ancho, int alto) { _ancho = Math.Clamp(ancho, 1, 65535); _alto = Math.Clamp(alto, 1, 65535); }
     public bool Conectado => _vivo && _tcp is { Connected: true };
     public event Action<string>? Aviso;
 
     public async Task<bool> ConectarAsync(int puerto)
     {
         Cerrar();
+        _android = false;
         try
         {
             var tcp = new TcpClient { NoDelay = true };
@@ -51,6 +55,22 @@ public sealed class CanalMapeador : IDisposable
             Aviso?.Invoke("No se pudo abrir el canal del mapeador: " + ex.Message);
             return false;
         }
+    }
+
+    public async Task<bool> ConectarAndroidAsync(int puerto)
+    {
+        Cerrar(); _android = true;
+        var tcp = new TcpClient { NoDelay = true };
+        try {
+            await tcp.ConnectAsync("127.0.0.1", puerto).WaitAsync(TimeSpan.FromSeconds(3));
+            var red = tcp.GetStream();
+            var saludo = new byte[1];
+            if (await red.ReadAsync(saludo).AsTask().WaitAsync(TimeSpan.FromSeconds(3)) != 1 || saludo[0] != 0) throw new IOException("Canal Android no disponible");
+            _tcp = tcp; _red = red; _vivo = true;
+            if (_hilo == null) { _hilo = new Thread(Enviar) { IsBackground = true, Name = "ryses-mapeador" }; _hilo.Start(); }
+            _ = Task.Run(async () => { try { var datos = new byte[4096]; while (await red.ReadAsync(datos) > 0) { } } catch { } finally { if (ReferenceEquals(_tcp, tcp)) _vivo = false; } });
+            return true;
+        } catch { tcp.Dispose(); return false; }
     }
 
     private struct Toque { public ulong Puntero; public byte Accion; public double X, Y; }
@@ -89,15 +109,16 @@ public sealed class CanalMapeador : IDisposable
         foreach (var p in punteros) Tocar(p, 1, 0, 0);
     }
 
-    private static void Escribir(Span<byte> m, in Toque t)
+    private void Escribir(Span<byte> m, in Toque t)
     {
+        var ancho = _android ? _ancho : Escala; var alto = _android ? _alto : Escala;
         m[0] = 2;
         m[1] = t.Accion;
         BinaryPrimitives.WriteUInt64BigEndian(m[2..], t.Puntero);
-        BinaryPrimitives.WriteInt32BigEndian(m[10..], (int)Math.Round(Math.Clamp(t.X, 0, 1) * Escala));
-        BinaryPrimitives.WriteInt32BigEndian(m[14..], (int)Math.Round(Math.Clamp(t.Y, 0, 1) * Escala));
-        BinaryPrimitives.WriteUInt16BigEndian(m[18..], Escala);
-        BinaryPrimitives.WriteUInt16BigEndian(m[20..], Escala);
+        BinaryPrimitives.WriteInt32BigEndian(m[10..], (int)Math.Round(Math.Clamp(t.X, 0, 1) * (_android ? ancho - 1 : ancho)));
+        BinaryPrimitives.WriteInt32BigEndian(m[14..], (int)Math.Round(Math.Clamp(t.Y, 0, 1) * (_android ? alto - 1 : alto)));
+        BinaryPrimitives.WriteUInt16BigEndian(m[18..], (ushort)ancho);
+        BinaryPrimitives.WriteUInt16BigEndian(m[20..], (ushort)alto);
         BinaryPrimitives.WriteUInt16BigEndian(m[22..], t.Accion == 1 ? (ushort)0 : (ushort)0xFFFF);
         m[24..32].Clear();
     }

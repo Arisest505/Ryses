@@ -8,7 +8,7 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
         <StackPanel>
-            <Border Style="{StaticResource Tarjeta.Oscura}" Tag="tarjeta">
+            <Border Style="{StaticResource Tarjeta.Oscura}" Tag="tarjeta" Visibility="Collapsed">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal">
                         <local:Icono Datos="{StaticResource I.Apple}" Trazo="{StaticResource OroClaro}" Tamano="18" Margin="0,0,10,0"/>

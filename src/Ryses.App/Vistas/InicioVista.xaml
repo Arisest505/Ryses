@@ -148,10 +148,12 @@
 
                 <StackPanel Grid.Column="1" Margin="24,0,20,0" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
-                        <Border Background="{StaticResource Acento.26}" BorderBrush="{StaticResource Borde.Oro}" BorderThickness="1" CornerRadius="8" Padding="8,3">
+                        <Border Style="{StaticResource Segmentos}" Padding="3">
                             <StackPanel Orientation="Horizontal">
-                                <local:Icono Datos="{StaticResource I.Apple}" Trazo="{StaticResource OroClaro}" Tamano="12" Margin="0,0,6,0"/>
-                                <TextBlock Text="iPhone" Foreground="{StaticResource OroClaro}" FontSize="11" FontWeight="SemiBold"/>
+                                <RadioButton Style="{StaticResource Segmento}" GroupName="plataforma" Content="iPhone" Tag="iphone" Checked="Plataforma_Checked"
+                                             IsChecked="{Binding Config.Plataforma, Mode=OneWay, Converter={StaticResource Igual}, ConverterParameter=iphone}"/>
+                                <RadioButton Style="{StaticResource Segmento}" GroupName="plataforma" Content="Android" Tag="android" Checked="Plataforma_Checked"
+                                             IsChecked="{Binding Config.Plataforma, Mode=OneWay, Converter={StaticResource Igual}, ConverterParameter=android}"/>
                             </StackPanel>
                         </Border>
                         <Border x:Name="Fase" Background="#1AFFFFFF" CornerRadius="8" Padding="8,3" Margin="8,0,0,0">
@@ -203,7 +205,7 @@
         <!-- ================= 2. Conexión: anillo de progreso + pasos en línea ================= -->
         <Border x:Name="Conexion" Grid.Row="1" Style="{StaticResource Cristal}" Tag="tarjeta">
             <StackPanel>
-                <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Conexión" local:Ui.Ico="{StaticResource I.Enlace}" local:Ui.Desc="Qué está pasando con tu iPhone"/>
+                <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Conexión" local:Ui.Ico="{StaticResource I.Enlace}" local:Ui.Desc="Estado de la conexión"/>
                 <Grid Margin="0,4,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -234,7 +236,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel ToolTip="{Binding Detalle}" Background="Transparent" Margin="0,0,0,12">
+                                <StackPanel Background="Transparent" Margin="0,0,0,12">
                                     <Grid Width="36" Height="36" HorizontalAlignment="Center">
                                         <Ellipse x:Name="Circulo" Fill="{StaticResource Vidrio.F2}" Stroke="{StaticResource Tinte.33}" StrokeThickness="1.2"/>
                                         <Ellipse x:Name="Pulso" Stroke="{StaticResource Oro}" StrokeThickness="1.5" Opacity="0" RenderTransformOrigin="0.5,0.5">
@@ -298,7 +300,7 @@
                     <Button Style="{StaticResource Enlace}" Content="Más ajustes" Tag="video" Click="Ir_Click" FontSize="12"/>
                 </HeaderedContentControl>
                 <UniformGrid x:Name="Interruptores" Columns="2" Margin="0,0,-10,-10">
-                    <ToggleButton Style="{StaticResource Control}" Content="Sonido" local:Ui.Desc="Audio del iPhone en la PC" local:Ui.Ico="{StaticResource I.VolMas}" IsChecked="{Binding Perfil.Audio}"/>
+                    <ToggleButton Style="{StaticResource Control}" Content="Sonido" local:Ui.Desc="Audio del teléfono en la PC" local:Ui.Ico="{StaticResource I.VolMas}" IsChecked="{Binding Perfil.Audio}"/>
                     <ToggleButton Style="{StaticResource Control}" Content="Siempre encima" local:Ui.Desc="Sobre otras ventanas" local:Ui.Ico="{StaticResource I.Capas}" IsChecked="{Binding Perfil.SiempreEncima}"/>
                     <ToggleButton Style="{StaticResource Control}" Content="Sin bordes" local:Ui.Desc="Solo la imagen" local:Ui.Ico="{StaticResource I.Rejilla}" IsChecked="{Binding Perfil.SinBordes}"/>
                     <ToggleButton Style="{StaticResource Control}" Content="Pantalla completa" local:Ui.Desc="Al abrir · Alt+F" local:Ui.Ico="{StaticResource I.Maximizar}" IsChecked="{Binding Perfil.PantallaCompleta}"/>
@@ -323,7 +325,7 @@
                         </StackPanel>
                     </Border>
                 </Grid>
-                <Grid Margin="0,12,0,0">
+                <Grid Margin="0,12,0,0" Visibility="{Binding EsIphone, Converter={StaticResource Vis}}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>

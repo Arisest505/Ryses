@@ -1,4 +1,4 @@
-﻿using System.Collections.Specialized;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.IO;
 using System.Windows;
@@ -55,7 +55,8 @@ public partial class InicioVista : UserControl
 
     private void AlCambiar(object? s, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(Controlador.Progreso)) Progreso();
+        if (e.PropertyName == nameof(Controlador.EsIphone)) { foreach (var p in _c.Pasos) { p.PropertyChanged -= AlCambiarPaso; p.PropertyChanged += AlCambiarPaso; } Resumen(); }
+        if (e.PropertyName == nameof(Controlador.Progreso)) { Progreso(); Resumen(); }
         if (e.PropertyName == nameof(Controlador.Fase)) { Giro(); Resumen(); }
         if (e.PropertyName is nameof(Controlador.Estado)) Resumen();
         if (e.PropertyName == nameof(Controlador.Pausado)) { IconoPausa(); Resumen(); }
@@ -137,8 +138,8 @@ public partial class InicioVista : UserControl
                 break;
             case "transmitiendo":
                 fase = "Transmitiendo"; led = (Brush)FindResource("Ok");
-                titular = "Viendo tu iPhone";
-                consejo = "Pulsa F1 en la imagen para usar el teclado y el mouse.";
+                titular = _c.EsIphone ? "Viendo tu iPhone" : "Viendo tu Android";
+                consejo = _c.EsIphone ? "Pulsa F1 en la imagen para usar el teclado y el mouse." : "El teclado y el mouse se envían directamente a Android.";
                 break;
             case "conectado":
                 fase = "Conectado"; led = (Brush)FindResource("Ok");
@@ -165,9 +166,10 @@ public partial class InicioVista : UserControl
             default:
                 fase = "Detenido"; led = (Brush)FindResource("GrisClaro");
                 titular = "Listo para conectar";
-                consejo = "Conecta el iPhone por cable, desbloquéalo y pulsa «Ver mi iPhone».";
+                consejo = _c.EsIphone ? "Conecta el iPhone por cable, desbloquéalo y pulsa «Ver mi iPhone»." : "Conecta y desbloquea Android, acepta la depuración USB y pulsa «Ver mi Android».";
                 break;
         }
+        if (!_c.EsIphone) { titular = _c.Estado; consejo = "Conecta por USB y autoriza la depuración, o configura Wi-Fi en Conexión."; }
         FaseTexto.Text = fase;
         FaseLed.Fill = led;
         Titular.Text = titular;
@@ -190,6 +192,10 @@ public partial class InicioVista : UserControl
     // ------------------------------------------------------------------ Acciones
 
     private void Iniciar_Click(object sender, RoutedEventArgs e) => _c.Alternar();
+    private void Plataforma_Checked(object sender, RoutedEventArgs e)
+    {
+        if (IsLoaded && sender is RadioButton { Tag: string plataforma }) _c.CambiarPlataforma(plataforma);
+    }
     private void Pausa_Click(object sender, RoutedEventArgs e) => _ = _c.AlternarPausa();
     private void IconoPausa() => BtnPausa.SetValue(Ui.IcoProperty, FindResource(_c.Pausado ? "I.Play" : "I.Pausa"));
     private void Reintentar_Click(object sender, RoutedEventArgs e) => _ = _c.ReiniciarMotor();

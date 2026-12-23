@@ -11,6 +11,8 @@ public partial class App : Application
     /// <summary>Errores no controlados: se escriben en registros\ryses-error.log del proyecto para poder diagnosticarlos.</summary>
     public App()
     {
+        EventManager.RegisterClassHandler(typeof(FrameworkElement), System.Windows.Controls.ToolTipService.ToolTipOpeningEvent, new System.Windows.Controls.ToolTipEventHandler((_, e) => e.Handled = true));
+        EventManager.RegisterClassHandler(typeof(FrameworkContentElement), System.Windows.Controls.ToolTipService.ToolTipOpeningEvent, new System.Windows.Controls.ToolTipEventHandler((_, e) => e.Handled = true));
         Win32.RestaurarCursoresSistema();
         Exit += (_, _) => Win32.MostrarCursor();
         AppDomain.CurrentDomain.ProcessExit += (_, _) => Win32.MostrarCursor();

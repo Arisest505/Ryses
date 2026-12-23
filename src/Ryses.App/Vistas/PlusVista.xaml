@@ -24,6 +24,23 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
         <StackPanel>
+            <Border x:Name="Planes" Style="{StaticResource Tarjeta}" Tag="tarjeta">
+                <StackPanel>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Planes Ryses Plus" local:Ui.Ico="{StaticResource I.Corona}" local:Ui.Desc="Elige cuánto tiempo quieres apoyar Ryses"/>
+                    <UniformGrid Columns="3" Margin="0,8,0,0">
+                        <Border Background="{StaticResource Tinte.0D}" BorderBrush="{StaticResource Acento.26}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,8,0">
+                            <StackPanel><TextBlock Text="MENSUAL" Style="{StaticResource Txt.Sub}" FontWeight="Bold"/><TextBlock Text="S/ 20" Style="{StaticResource Txt}" FontSize="21" FontWeight="Bold" Margin="0,5,0,0"/><TextBlock Text="USD 6 / mes" Style="{StaticResource Txt.Sub}"/><TextBlock Text="Renovación cada mes" Style="{StaticResource Txt.Sub}" Margin="0,6,0,0" TextWrapping="Wrap"/></StackPanel>
+                        </Border>
+                        <Border Background="{StaticResource Tinte.0D}" BorderBrush="{StaticResource Acento.26}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,8,0">
+                            <StackPanel><TextBlock Text="ANUAL" Style="{StaticResource Txt.Sub}" FontWeight="Bold"/><TextBlock Text="S/ 210" Style="{StaticResource Txt}" FontSize="21" FontWeight="Bold" Margin="0,5,0,0"/><TextBlock Text="USD 60 / año" Style="{StaticResource Txt.Sub}"/><TextBlock Text="Acceso por 12 meses" Style="{StaticResource Txt.Sub}" Margin="0,6,0,0" TextWrapping="Wrap"/></StackPanel>
+                        </Border>
+                        <Border Background="{StaticResource Tinte.0D}" BorderBrush="{StaticResource Acento.26}" BorderThickness="1" CornerRadius="10" Padding="12">
+                            <StackPanel><TextBlock Text="PERMANENTE" Style="{StaticResource Txt.Sub}" FontWeight="Bold"/><TextBlock Text="S/ 600" Style="{StaticResource Txt}" FontSize="21" FontWeight="Bold" Margin="0,5,0,0"/><TextBlock Text="USD 175 / una vez" Style="{StaticResource Txt.Sub}"/><TextBlock Text="Acceso permanente" Style="{StaticResource Txt.Sub}" Margin="0,6,0,0" TextWrapping="Wrap"/></StackPanel>
+                        </Border>
+                    </UniformGrid>
+                    <TextBlock Style="{StaticResource Txt.Sub}" Text="Para obtener tu clave, copia el código de esta PC y envíalo al comprar el plan. La clave se activa aquí." TextWrapping="Wrap" Margin="0,10,0,0"/>
+                </StackPanel>
+            </Border>
             <!-- Estado -->
             <Border Style="{StaticResource Tarjeta.Oscura}" Tag="tarjeta">
                 <StackPanel>
@@ -94,7 +111,7 @@
                 <StackPanel>
                     <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="¿Cómo consigo Plus?" local:Ui.Ico="{StaticResource I.Info}"/>
                     <TextBlock Style="{StaticResource Txt.Sub}" TextWrapping="Wrap" LineHeight="18"
-                               Text="Al instalar tienes 7 días de Plus completo para probarlo. Cuando compres tu suscripción recibirás tu código por correo: pégalo aquí y Plus se activa al instante en esta PC."/>
+                               Text="Cuando compres tu plan recibirás tu código por correo: pégalo aquí y Plus se activa al instante en esta PC."/>
                 </StackPanel>
             </Border>
         </StackPanel>

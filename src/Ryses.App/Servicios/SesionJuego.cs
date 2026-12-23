@@ -32,7 +32,9 @@ public sealed partial class SesionJuego
     public int Alto { get; set; } = 2796;
     public int Grados { get; set; }
 
-    public bool Abierta => Video.Abierta;
+    public IntPtr Hwnd => _c.EsIphone ? Video.Hwnd : _c.Android.Hwnd;
+    public bool Abierta => _c.EsIphone ? Video.Abierta : _c.Android.SesionActiva;
+    public string EstadoPlan => _c.Plus.Activa ? "PLAN PLUS" : "PLAN GRATIS";
     public event Action? Cambio;
 
     public SesionJuego(Controlador c)
@@ -49,6 +51,8 @@ public sealed partial class SesionJuego
         Video.Fps += (f, saltados) => _ui.BeginInvoke(() => _c.AlFps(f, saltados));
         Video.VentanaLista += h => _ui.BeginInvoke(() => AlVentana(h));
         Video.Cerrada += () => _ui.BeginInvoke(AlCerrarse);
+        _c.Android.VentanaLista += h => _ui.BeginInvoke(() => AlVentana(h));
+        _c.Android.SesionTerminada += () => _ui.BeginInvoke(AlCerrarse);
         _seguir = new DispatcherTimer(DispatcherPriority.Render, _ui) { Interval = TimeSpan.FromMilliseconds(30) };
         _seguir.Tick += (_, _) => Seguir();
         // Si se activa o vence Plus con la imagen abierta, la marca y el suavizado cambian al momento
@@ -57,6 +61,7 @@ public sealed partial class SesionJuego
             if (e.PropertyName != nameof(Suscripcion.Activa)) return;
             _ui.BeginInvoke(() =>
             {
+                _barra?.ActualizarPlan(EstadoPlan);
                 Mapeo.SuavizadoAvanzado = _c.Plus.Activa;
                 AplicarMarcas();
                 // Si Plus termina con la imagen abierta, desde ahora cuenta la sesión gratis de 60 minutos
@@ -73,7 +78,7 @@ public sealed partial class SesionJuego
     private void AplicarMarcas()
     {
         if (_capa == null) return;
-        _capa.MostrarMarcas = _c.Config.VerMarcas;
+        _capa.MostrarMarcas = _c.Config.VerMarcas && (_c.EsIphone || Canal.Conectado);
         _capa.ConMarca = !_c.Plus.Activa;
         _capa.Visibilidad = _c.Config.OpacidadMarcas / 100.0;
         RefrescarEstado();
@@ -95,17 +100,17 @@ public sealed partial class SesionJuego
 
     public bool Abrir(int puerto)
     {
-        if (puerto <= 0) return false;
+        if (_c.EsIphone && puerto <= 0) return false;
         if (_inicioGratis == default) { _inicioGratis = DateTime.Now; _avisoGratis = false; }
-        var ok = Video.Abrir(puerto, _c.Perfil);
-        if (ok) _c.Anotar("Abriendo la imagen del iPhone…", "info");
+        var ok = _c.EsIphone ? Video.Abrir(puerto, _c.Perfil) : _c.Android.IniciarScrcpy(_c.Perfil, _c.Config);
+        if (ok) _c.Anotar(_c.EsIphone ? "Abriendo la imagen del iPhone." : "Abriendo la imagen de Android.", "info");
         Cambio?.Invoke();
         return ok;
     }
 
     public void Reabrir()
     {
-        var puerto = Video.Puerto;
+        var puerto = _c.EsIphone ? Video.Puerto : 0;
         var inicio = _inicioGratis;   // reabrir por un ajuste no reinicia la sesión gratis
         Cerrar();
         _inicioGratis = inicio;
@@ -120,7 +125,8 @@ public sealed partial class SesionJuego
         _seguir.Stop();
         Mapeo.Quitar();
         Canal.Cerrar();
-        Video.Cerrar();
+        if (!_c.EsIphone) _ = _c.Android.CerrarMapeadorAsync();
+        if (_c.EsIphone) Video.Cerrar(); else _c.Android.DetenerScrcpy();
         _barra?.Hide();
         _capa?.Hide();
         _panel?.Hide();
@@ -129,14 +135,24 @@ public sealed partial class SesionJuego
 
     private async void AlVentana(IntPtr h)
     {
+        if (h != Hwnd || !Abierta) return;
         _capa ??= new CapaMapeo();
         if (_barra == null)
         {
             _barra = new BarraJuego(this);
+            _barra.ActualizarPlan(EstadoPlan);
+            _barra.HabilitarMapeador(_c.EsIphone);
             // El panel de controles se mueve junto con la imagen en el mismo instante que la barra
             _barra.Movida += v => { if (_editor != null && _panel != null && _panel.IsVisible) _panel.Acoplar(v, _barra.Reserva); };
         }
         _panel ??= new PanelMapeo(this, _c);
+        _barra.HabilitarMapeador(false);
+        if (!_c.EsIphone) {
+            var dim = await _c.Android.ResolucionAsync(_c.Config.Serial);
+            if (Hwnd != h || !Abierta) return;
+            var m = System.Text.RegularExpressions.Regex.Matches(dim, @"(\d+)x(\d+)").Cast<System.Text.RegularExpressions.Match>().LastOrDefault();
+            if (m != null) { Ancho = int.Parse(m.Groups[1].Value); Alto = int.Parse(m.Groups[2].Value); }
+        }
         AplicarMarcas();
         _idHwnd = h;
         _idIntentos = 25;
@@ -151,10 +167,15 @@ public sealed partial class SesionJuego
         Mapeo.Instalar();
         if (_c.Perfil.SiempreEncima) _encima = true;
         _seguir.Start();
-        _c.Anotar("Imagen del iPhone en pantalla", "ok");
+        _c.Anotar(_c.EsIphone ? "Imagen del iPhone en pantalla" : "Imagen de Android en pantalla; teclado y mouse controlan el teléfono directamente.", "ok");
         _c.MarcarImagen();
         RefrescarEstado();
-        if (await Canal.ConectarAsync(Video.Puerto)) RefrescarEstado();
+        var listo = _c.EsIphone ? await Canal.ConectarAsync(Video.Puerto) : !_c.Config.Otg && !_c.Perfil.PantallaVirtual && await _c.Android.AbrirMapeadorAsync(_c.Config.Serial, Canal);
+        if (Hwnd != h || !Abierta) { Canal.Cerrar(); return; }
+        _barra.HabilitarMapeador(listo);
+        AplicarMarcas();
+        if (!listo && !_c.EsIphone) _c.Anotar("Control directo disponible; no se pudo abrir el canal del mapeador Android.", "aviso");
+        RefrescarEstado();
     }
 
     /// <summary>Reaplica el icono de video y el título: SDL puede sobrescribir el icono al crearse.</summary>
@@ -189,6 +210,7 @@ public sealed partial class SesionJuego
         _seguir.Stop();
         Mapeo.Quitar();
         Canal.Cerrar();
+        if (!_c.EsIphone) _ = _c.Android.CerrarMapeadorAsync();
         _barra?.Hide();
         _capa?.Hide();
         _panel?.Hide();
@@ -207,8 +229,8 @@ public sealed partial class SesionJuego
 
     public PerfilMapeo? CargarPerfilMapeo()
     {
-        var ruta = Rutas.ArchivoMapeo(_c.Config.MapeadorPerfilIphone)
-                   ?? Rutas.MapeoActivoRyses;
+        var ruta = Rutas.ArchivoMapeo(_c.Config.MapeadorPerfil, _c.EsIphone)
+                   ?? (_c.EsIphone ? Rutas.MapeoActivoRyses : Path.Combine(Rutas.CarpetaMapeadorAndroid, "Predeterminado.json"));
         var p = PerfilMapeo.Cargar(ruta);
         if (p == null && PerfilMapeo.UltimoError != null)
             _c.Anotar("No se pudo leer el perfil " + PerfilMapeo.UltimoError + " · no se modificó el archivo; hay copias en mapeos\\respaldos", "aviso");
@@ -241,7 +263,7 @@ public sealed partial class SesionJuego
 
     private void Seguir()
     {
-        var h = Video.Hwnd;
+        var h = _c.EsIphone ? Video.Hwnd : _c.Android.Hwnd;
         if (h == IntPtr.Zero || !Win32.IsWindow(h)) return;
         if (h != _idHwnd) { _idHwnd = h; _idIntentos = 25; }
         if (_idIntentos > 0) AplicarIdentidad(h);
@@ -251,6 +273,7 @@ public sealed partial class SesionJuego
         var intervalo = TimeSpan.FromMilliseconds(visible ? 30 : 250);
         if (_seguir.Interval != intervalo) _seguir.Interval = intervalo;
         var imagen = ZonaImagen(h);
+        if (!_c.EsIphone) Canal.DimensionAndroid(imagen.Alto > imagen.Ancho ? Math.Min(Ancho, Alto) : Math.Max(Ancho, Alto), imagen.Alto > imagen.Ancho ? Math.Max(Ancho, Alto) : Math.Min(Ancho, Alto));
         var vertical = imagen.Alto > imagen.Ancho;
         if (imagen.Ancho > 0 && vertical != _vertical && _editor == null)
         {
@@ -305,7 +328,7 @@ public sealed partial class SesionJuego
     /// <summary>Ajusta la ventana a la imagen del iPhone: sin franjas negras.</summary>
     public void AjustarAImagen()
     {
-        var h = Video.Hwnd;
+        var h = _c.EsIphone ? Video.Hwnd : _c.Android.Hwnd;
         if (h == IntPtr.Zero || _barra == null) return;
         var imagen = ZonaImagen(h);
         _barra.AjustarAImagen(imagen);
@@ -328,7 +351,8 @@ public sealed partial class SesionJuego
 
     public void AlternarMapeo()
     {
-        Win32.SetForegroundWindow(Video.Hwnd);
+        if (!Canal.Conectado) { _c.Anotar("El canal de mapeo no está disponible", "aviso"); return; }
+        Win32.SetForegroundWindow(_c.EsIphone ? Video.Hwnd : _c.Android.Hwnd);
         Mapeo.Alternar();
     }
 
@@ -355,15 +379,16 @@ public sealed partial class SesionJuego
     public void AlternarEncima()
     {
         _encima = !_encima;
-        if (!_encima && Video.Hwnd != IntPtr.Zero)
-            Win32.SetWindowPos(Video.Hwnd, Win32.HWND_NOTOPMOST, 0, 0, 0, 0, Win32.SWP_NOMOVE | Win32.SWP_NOSIZE | Win32.SWP_NOACTIVATE);
+        var h = _c.EsIphone ? Video.Hwnd : _c.Android.Hwnd;
+        if (!_encima && h != IntPtr.Zero)
+            Win32.SetWindowPos(h, Win32.HWND_NOTOPMOST, 0, 0, 0, 0, Win32.SWP_NOMOVE | Win32.SWP_NOSIZE | Win32.SWP_NOACTIVATE);
         RefrescarEstado();
     }
 
     public void PantallaCompleta()
     {
         // Atajo propio del motor de video: Alt+F
-        Win32.SetForegroundWindow(Video.Hwnd);
+        Win32.SetForegroundWindow(_c.EsIphone ? Video.Hwnd : _c.Android.Hwnd);
         Win32.keybd_event(0xA4, 0, 0, UIntPtr.Zero);
         Win32.keybd_event(0x46, 0, 0, UIntPtr.Zero);
         Win32.keybd_event(0x46, 0, 2, UIntPtr.Zero);
@@ -373,3 +398,4 @@ public sealed partial class SesionJuego
     public void Boton(string nombre) => _c.BotonTelefono(nombre);
     public void Captura() => _c.Captura();
 }
+

@@ -1,3 +1,10 @@
+# Android en Ryses
+
+Desde 0.2.9 el selector de Inicio alterna iPhone y Android desde Windows. Android usa ADB para detección, USB, Wi-Fi y resolución; scrcpy para video, audio y control directo. El mapeador usa una segunda sesión de scrcpy exclusivamente de control, con coordenadas de la pantalla real y perfiles separados. Si el canal no abre, permanece el control directo. OTG y pantalla virtual no admiten este canal. Se requiere validar con equipos físicos, rotación, multitáctil, Wi-Fi y recuperación de desconexión antes de declarar paridad completa.
+
+
+## Diseño previo de referencia
+
 # ANDROID.md — Guía para construir la parte de Android
 
 Esta guía es para quien va a implementar Android en Ryses. Hoy Ryses funciona **solo con iPhone**: la parte de Android existe a medias en el código y está apagada. Aquí está cómo funciona el lado del iPhone, qué ya hay hecho para Android y qué falta.

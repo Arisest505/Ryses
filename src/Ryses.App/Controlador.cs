@@ -45,6 +45,8 @@ public sealed class Controlador : Observable
         new("IOS-BRIDGE", "Túnel del control"),
         new("IOS-TOUCH", "Control táctil"),
     };
+    private static IEnumerable<PasoVM> PasosIphone() => new PasoVM[] { new("IOS-AMDS","Servicio de Apple"), new("IOS-USB","iPhone conectado"), new("IOS-LOCK","Desbloqueado"), new("IOS-TRUST","Confiar en esta PC"), new("IOS-VERSION","iOS compatible"), new("IOS-DEVMODE","Modo desarrollador"), new("IOS-DDI","Imagen de desarrollador"), new("IOS-BRIDGE","Túnel del control"), new("IOS-TOUCH","Control táctil") };
+    private static IEnumerable<PasoVM> PasosAndroid() => new PasoVM[] { new("ANDROID-ADB","Servicio ADB"), new("ANDROID-USB","Android detectado"), new("ANDROID-AUTH","Depuración autorizada"), new("ANDROID-VIDEO","Imagen y control") };
     public ObservableCollection<Registro> Registros { get; } = new();
     public ObservableCollection<DispositivoAndroid> Dispositivos { get; } = new();
     public ObservableCollection<string> Codificadores { get; } = new();
@@ -80,8 +82,8 @@ public sealed class Controlador : Observable
     public Controlador()
     {
         Config = Almacen.CargarConfig();
+        if (!EsIphone) { Pasos.Clear(); foreach (var paso in PasosAndroid()) Pasos.Add(paso); }
         var perfiles = Almacen.CargarPerfiles();
-        Config.Plataforma = "iphone";   // por ahora Ryses trabaja solo con iPhone
         Perfiles = new ObservableCollection<Perfil>(perfiles);
         _perfil = Perfiles.FirstOrDefault(p => p.Nombre == Config.PerfilActivo) ?? Perfiles[0];
 
@@ -95,20 +97,20 @@ public sealed class Controlador : Observable
         });
         Iphone.Evento += ev => _ui.BeginInvoke(() => AlEvento(ev));
         Iphone.Aviso += t => _ui.BeginInvoke(() => Anotar(t, "motor"));
-        Iphone.Latencia += ms => _ui.BeginInvoke(() => AlLatencia(ms));
-        Iphone.FpsIphone += (f, perdidos, mbps) => _ui.BeginInvoke(() => AlFpsIphone(f, perdidos, mbps));
+        Iphone.Latencia += ms => _ui.BeginInvoke(() => { if (EsIphone) AlLatencia(ms); });
+        Iphone.FpsIphone += (f, perdidos, mbps) => _ui.BeginInvoke(() => { if (EsIphone) AlFpsIphone(f, perdidos, mbps); });
         Iphone.Agotado += () => _ui.BeginInvoke(() =>
         {
+            if (!EsIphone || _mantenimiento) return;
             _pausado = true; _abrirPendiente = false;
             Fase = "pausado";
             Estado = "En pausa · revisa el cable y pulsa Reanudar";
             Avisar(nameof(Pausado)); Avisar(nameof(TextoPausa)); Avisar(nameof(EnSesion)); Avisar(nameof(TextoBotonInicio));
         });
         Android.Salida += t => _ui.BeginInvoke(() => Anotar(t, "android"));
-        Android.Fps += f => _ui.BeginInvoke(() => { Fps = f + " fps"; if (!EsIphone) Agregar(f); });
-        Android.SesionTerminada += () => _ui.BeginInvoke(() => { Fase = "detenido"; Estado = "Sesión de Android cerrada"; Fps = "—"; });
+        Android.Fps += f => _ui.BeginInvoke(() => { if (!EsIphone) { Fps = f + " fps"; Agregar(f); } });
+        Android.SesionTerminada += () => _ui.BeginInvoke(() => { if (EsIphone || Android.SesionActiva) return; Fase = "detenido"; Estado = "Sesión de Android cerrada"; Fps = "—"; });
         CargarMapeador();
-        Plus.PrepararPrueba(Config);
         Plus.Comprobar(Config.Licencia);
         // Si Plus venció, los perfiles y colores de Plus vuelven a los normales
         if (_perfil.EsPlus && !Plus.Activa) { _perfil = Perfiles.FirstOrDefault(p => !p.EsPlus) ?? _perfil; Config.PerfilActivo = _perfil.Nombre; }
@@ -118,7 +120,7 @@ public sealed class Controlador : Observable
             Config.VideoIphone = "nuevo";
             _ui.BeginInvoke(() => Ventanas.Dialogo.Informar("Conexión en Main", "Legacy requiere Plus en iOS 27 o posterior. Conecta tu iPhone para comprobar su versión."));
         }
-        _revisionInicial = RevisarLegacyAsync();
+        _revisionInicial = EsIphone ? RevisarLegacyAsync() : Task.CompletedTask;
 
         // Plus se revisa también con la app abierta: si vence (o se quita la clave) los beneficios se van al momento
         _plusAntes = Plus.Activa;
@@ -265,7 +267,7 @@ public sealed class Controlador : Observable
     public string Fase { get => _fase; set { if (Set(ref _fase, value)) { Avisar(nameof(EnSesion)); Avisar(nameof(TextoBotonInicio)); } } }
     /// <summary>Hay imagen en pantalla o se está esperando para mostrarla.</summary>
     public bool EnSesion => (_juego?.Abierta ?? false) || _abrirPendiente;
-    public string TextoBotonInicio => EnSesion ? "CERRAR IMAGEN" : "VER MI IPHONE";
+    public string TextoBotonInicio => EnSesion ? "CERRAR IMAGEN" : EsIphone ? "VER MI IPHONE" : "VER MI ANDROID";
     public SesionJuego Juego => _juego ??= CrearJuego();
     public bool Pausado => _pausado;
     public string TextoPausa => _pausado ? "Reanudar" : "Pausar";
@@ -297,7 +299,7 @@ public sealed class Controlador : Observable
     // ------------------------------------------------------------------ Ryses gratis: 1 perfil de mapeo
 
     /// <summary>El perfil de mapeo que usa Ryses gratis (el elegido, o el primero que haya).</summary>
-    public string MapeoActual => string.IsNullOrWhiteSpace(Config.MapeadorPerfilIphone) ? PerfilesMapeador.FirstOrDefault() ?? "" : Config.MapeadorPerfilIphone;
+    public string MapeoActual => string.IsNullOrWhiteSpace(Config.MapeadorPerfil) ? PerfilesMapeador.FirstOrDefault() ?? "" : Config.MapeadorPerfil;
 
     /// <summary>Gratis se juega con un solo perfil de mapeo; Plus (o la prueba) tiene ilimitados.</summary>
     public bool PuedeCrearMapeo()
@@ -360,13 +362,28 @@ public sealed class Controlador : Observable
 
     public event Action? SerieCambio;
 
-    public void CambiarPlataforma(string p)
+    public async void CambiarPlataforma(string p)
     {
+        p = p == "android" ? "android" : "iphone";
+        if (Config.Plataforma == p) return;
+        if (_mantenimiento) return;
+        _mantenimiento = true;
+        _abrirPendiente = false;
+        _juego?.Cerrar();
         Config.Plataforma = p;
+        try { await Iphone.DetenerAsync(); } finally { _mantenimiento = false; }
+        _puertoVideo = 0; _pausado = false;
+        Fase = "detenido"; Estado = "Listo para conectar"; Dispositivo = "Sin dispositivo"; Fps = Latencia = "-"; Progreso = 0;
+        Pasos.Clear();
+        if (EsIphone) foreach (var paso in PasosIphone()) Pasos.Add(paso);
+        else foreach (var paso in PasosAndroid()) Pasos.Add(paso);
+        Avisar(nameof(Pausado)); Avisar(nameof(TextoPausa)); Avisar(nameof(EnSesion));
         _serie.Clear();
         SerieCambio?.Invoke();
-        Avisar(nameof(EsIphone)); Avisar(nameof(Metrica)); Avisar(nameof(MetricaUnidad)); Avisar(nameof(MetricaTitulo));
+        Avisar(nameof(EsIphone)); Avisar(nameof(Metrica)); Avisar(nameof(MetricaUnidad)); Avisar(nameof(MetricaTitulo)); Avisar(nameof(TextoBotonInicio));
+        CargarMapeador();
         Guardar();
+        if (EsIphone) Precalentar(); else await DetectarDispositivos();
     }
 
     public void RefrescarComando() => Avisar(nameof(Comando));
@@ -387,7 +404,7 @@ public sealed class Controlador : Observable
             {
                 if (Fase != "transmitiendo") Fase = "abriendo";
             }
-            else if (Fase is "transmitiendo" or "abriendo") { Fase = Iphone.Conectado ? "conectado" : "detenido"; Fps = "—"; Estado = Iphone.Conectado ? "Conectado · listo para ver" : "Detenido"; }
+            else if (Fase is "transmitiendo" or "abriendo") { Fase = EsIphone && Iphone.Conectado ? "conectado" : "detenido"; Fps = "—"; Estado = EsIphone && Iphone.Conectado ? "Conectado · listo para ver" : "Detenido"; }
         };
         return j;
     }
@@ -398,6 +415,7 @@ public sealed class Controlador : Observable
     /// </summary>
     public void Precalentar()
     {
+        if (!EsIphone) { _ = DetectarDispositivos(); return; }
         // Legacy cambia la configuración USB. Solo activarlo a petición del usuario.
         if (Config.ConectarAlAbrir && Config.VideoIphone != "legacy" && !Iphone.EnMarcha && !_pausado) ConectarMotor();
     }
@@ -413,13 +431,13 @@ public sealed class Controlador : Observable
             _pausado = false;
             Avisar(nameof(Pausado)); Avisar(nameof(TextoPausa));
             Anotar("Reanudado", "info");
-            ConectarMotor();
+            if (EsIphone) ConectarMotor(); else await IniciarAndroidAsync();
             return;
         }
         _pausado = true;
         _abrirPendiente = false;
         _juego?.Cerrar();
-        await Iphone.DetenerAsync();
+        if (EsIphone) await Iphone.DetenerAsync(); else Android.DetenerScrcpy();
         _puertoVideo = 0;
         foreach (var paso in Pasos) { paso.Estado = "pendiente"; paso.Detalle = ""; }
         Progreso = 0;
@@ -433,7 +451,7 @@ public sealed class Controlador : Observable
     private async void ConectarMotor()
     {
         await _revisionInicial;
-        if (_apagando || _pausado || Iphone.EnMarcha || _mantenimiento) return;
+        if (!EsIphone || _apagando || _pausado || Iphone.EnMarcha || _mantenimiento) return;
         if (Config.VideoIphone == "legacy" && !LegacyPreparado)
         {
             _abrirPendiente = false;
@@ -458,7 +476,8 @@ public sealed class Controlador : Observable
     {
         Guardar();
         if (_pausado) { _pausado = false; Avisar(nameof(Pausado)); Avisar(nameof(TextoPausa)); }
-        if (Juego.Abierta) return;
+        if (_mantenimiento || Juego.Abierta || _abrirPendiente) return;
+        if (!EsIphone) { _ = IniciarAndroidAsync(); return; }
         if (_puertoVideo > 0 && Iphone.EnMarcha)
         {
             AbrirImagen();
@@ -472,6 +491,27 @@ public sealed class Controlador : Observable
             if (Fase == "error") Iphone.Enviar("r");
             Estado = "Esperando la imagen del iPhone…";
         }
+    }
+
+    private async Task IniciarAndroidAsync()
+    {
+        if (!Android.Disponible || !Android.ScrcpyDisponible)
+        {
+            Fase = "error"; Estado = "Falta el motor de Android. Reinstala Ryses.";
+            Anotar(Estado, "aviso"); return;
+        }
+        _abrirPendiente = true; Fase = "conectando";
+        await DetectarDispositivos();
+        if (EsIphone || _pausado || !_abrirPendiente) return;
+        _abrirPendiente = false;
+        Avisar(nameof(EnSesion)); Avisar(nameof(TextoBotonInicio));
+        if (!Dispositivos.Any(d => d.Serial == Config.Serial && d.Estado == "device"))
+        {
+            Fase = "error"; Estado = "Conecta y desbloquea Android, acepta la depuración USB y vuelve a detectar.";
+            Anotar(Estado, "aviso"); return;
+        }
+        Fase = "abriendo"; Estado = "Iniciando la imagen de Android.";
+        if (!Juego.Abrir(0)) { Fase = "error"; Estado = "No se pudo iniciar la imagen de Android."; }
     }
 
     private void AbrirImagen()
@@ -490,8 +530,8 @@ public sealed class Controlador : Observable
     {
         _abrirPendiente = false;
         if (_juego?.Abierta == true) _juego.Cerrar();
-        Fase = Iphone.Conectado ? "conectado" : (Iphone.EnMarcha ? "conectando" : "detenido");
-        Estado = Iphone.Conectado ? "Conectado · listo para ver" : "Detenido";
+        Fase = EsIphone && Iphone.Conectado ? "conectado" : (EsIphone && Iphone.EnMarcha ? "conectando" : "detenido");
+        Estado = EsIphone && Iphone.Conectado ? "Conectado · listo para ver" : "Detenido";
         Fps = "—";
         Avisar(nameof(EnSesion)); Avisar(nameof(TextoBotonInicio));
         return Task.CompletedTask;
@@ -507,7 +547,7 @@ public sealed class Controlador : Observable
         _vigia = new DispatcherTimer(DispatcherPriority.Background, _ui) { Interval = TimeSpan.FromSeconds(2) };
         _vigia.Tick += (_, _) =>
         {
-            if (_juego?.Abierta != true || _pausado) return;
+            if (!EsIphone || _juego?.Abierta != true || _pausado) return;
             var ahora = DateTime.Now;
             // Un iPhone con la pantalla quieta manda pocos cuadros: solo se actúa tras 15 s sin ninguno
             if (ahora - _ultimoCuadro < TimeSpan.FromSeconds(15) || ahora - _ultimaRecuperacion < TimeSpan.FromSeconds(30)) return;
@@ -551,6 +591,7 @@ public sealed class Controlador : Observable
 
     public async Task ReiniciarMotor()
     {
+        if (!EsIphone) { await Detener(); _pausado = false; await IniciarAndroidAsync(); return; }
         if (_pausado) { _pausado = false; Avisar(nameof(Pausado)); Avisar(nameof(TextoPausa)); }
         _juego?.Cerrar();
         await Iphone.DetenerAsync();
@@ -579,7 +620,7 @@ public sealed class Controlador : Observable
         catch { }
     }
 
-    public void MarcarImagen() => RegistrarTiempo("IMAGEN en pantalla");
+    public void MarcarImagen() { if (!EsIphone) { Fase = "transmitiendo"; Estado = "Android en pantalla"; foreach (var paso in Pasos) paso.Estado = "ok"; Progreso = 100; } RegistrarTiempo("IMAGEN en pantalla"); }
 
     public void AlFps(int f, int saltados = 0)
     {
@@ -694,6 +735,7 @@ public sealed class Controlador : Observable
     // ------------------------------------------------------------------ Eventos del motor
     private void AlEvento(EventoMotor ev)
     {
+        if (!EsIphone || _mantenimiento) return;
         switch (ev.Tipo)
         {
             case "hola":
@@ -847,8 +889,14 @@ public sealed class Controlador : Observable
         Dispositivos.Clear();
         foreach (var d in await Android.DispositivosAsync()) Dispositivos.Add(d);
         Anotar(Dispositivos.Count == 0 ? "No hay dispositivos Android conectados" : $"{Dispositivos.Count} dispositivo(s) detectado(s)", "info");
-        if (Dispositivos.Count > 0 && string.IsNullOrEmpty(Config.Serial)) Config.Serial = Dispositivos[0].Serial;
-        if (Dispositivos.FirstOrDefault(d => d.Serial == Config.Serial) is { } sel) Dispositivo = sel.Titulo;
+        if (!Dispositivos.Any(d => d.Serial == Config.Serial && d.Estado == "device")) Config.Serial = Dispositivos.FirstOrDefault(d => d.Estado == "device")?.Serial ?? "";
+        if (!EsIphone) {
+            var listo = !string.IsNullOrEmpty(Config.Serial);
+            foreach (var paso in Pasos) paso.Estado = paso.Codigo switch { "ANDROID-ADB" => Android.Disponible ? "ok" : "falta", "ANDROID-USB" => Dispositivos.Count > 0 ? "ok" : "falta", "ANDROID-AUTH" => listo ? "ok" : "falta", _ => "pendiente" };
+            Progreso = Pasos.Count == 0 ? 0 : 100 * Pasos.Count(p => p.Estado == "ok") / Pasos.Count;
+            if (!EnSesion) { Fase = listo ? "conectado" : "detenido"; Estado = listo ? "Android listo para ver" : "Conecta Android y autoriza la depuración USB"; }
+        }
+        if (Dispositivos.FirstOrDefault(d => d.Serial == Config.Serial) is { } sel) Dispositivo = sel.Titulo; else if (!EsIphone) Dispositivo = "Sin dispositivo";
     }
 
     public async Task ActualizarBateria()
@@ -962,7 +1010,7 @@ public sealed class Controlador : Observable
     public void CargarMapeador()
     {
         PerfilesMapeador.Clear();
-        foreach (var carpeta in new[] { Rutas.CarpetaMapeosRyses, Rutas.CarpetaMapeadorIphone })
+        foreach (var carpeta in EsIphone ? new[] { Rutas.CarpetaMapeosRyses, Rutas.CarpetaMapeadorIphone } : new[] { Rutas.CarpetaMapeadorAndroid })
             if (Directory.Exists(carpeta))
                 foreach (var f in Directory.GetFiles(carpeta, "*.json"))
                 {
@@ -981,10 +1029,10 @@ public sealed class Controlador : Observable
         try
         {
             var r = ImportadorMapeo.Importar(ruta);
-            var nombre = NombreMapeoLibre(Path.GetFileNameWithoutExtension(ruta));
+            var nombre = NombreMapeoLibre(Path.GetFileNameWithoutExtension(ruta), EsIphone);
             r.Perfil.Nombre = nombre;
-            r.Perfil.Guardar(Path.Combine(Rutas.CarpetaMapeosRyses, nombre + ".json"));
-            Config.MapeadorPerfilIphone = nombre;
+            r.Perfil.Guardar(Path.Combine(Rutas.CarpetaMapeos(EsIphone), nombre + ".json"));
+            Config.MapeadorPerfil = nombre;
             Guardar();
             CargarMapeador();
             Anotar($"Importado «{nombre}»: {r.Controles} controles" + (r.Omitidos > 0 ? $" ({r.Omitidos} sin equivalente)" : "") + " · " + r.Detalle, "ok");
@@ -1006,11 +1054,11 @@ public sealed class Controlador : Observable
     }
 
     /// <summary>Nombre de perfil que no existe todavía .</summary>
-    public static string NombreMapeoLibre(string nombre)
+    public static string NombreMapeoLibre(string nombre, bool iphone = true)
     {
         var b = NombreArchivo(nombre);
         var n = b;
-        for (var i = 2; Rutas.ArchivoMapeo(n) != null; i++) n = $"{b} {i}";
+        for (var i = 2; Rutas.ArchivoMapeo(n, iphone) != null; i++) n = $"{b} {i}";
         return n;
     }
 
@@ -1056,3 +1104,5 @@ public sealed class Controlador : Observable
         return destino;
     }
 }
+
+

@@ -13,6 +13,11 @@ public partial class PlusVista : UserControl
     public PlusVista()
     {
         InitializeComponent();
+        ActualizarPlanes();
+        _c.Plus.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(Suscripcion.Activa)) ActualizarPlanes();
+        };
         Clave.Text = _c.Config.Licencia;
         TxEquipo.Text = Suscripcion.CodigoEquipo;
         Geometry I(string k) => (Geometry)FindResource(k);
@@ -29,6 +34,8 @@ public partial class PlusVista : UserControl
             new Ventaja(I("I.Corona"), "Apoyas a Ryses", "", "Tu suscripción paga el desarrollo de Android y nuevas funciones."),
         };
     }
+
+    private void ActualizarPlanes() => Planes.Visibility = _c.Plus.Activa ? Visibility.Collapsed : Visibility.Visible;
 
     private void Activar_Click(object sender, RoutedEventArgs e)
     {

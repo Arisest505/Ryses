@@ -20,10 +20,11 @@ public static class Rutas
     public static string MapeoActivoRyses => Path.Combine(DatosRyses, "mapper_profile_iphone.json");
     /// <summary>Mapeos guardados con el editor de Ryses (tienen prioridad sobre mapper_profiles_iphone).</summary>
     public static string CarpetaMapeosRyses => Path.Combine(DatosRyses, "mapeos");
-    public static string? ArchivoMapeo(string nombre)
+    public static string CarpetaMapeos(bool iphone) => iphone ? CarpetaMapeosRyses : CarpetaMapeadorAndroid;
+    public static string? ArchivoMapeo(string nombre, bool iphone = true)
     {
         if (string.IsNullOrWhiteSpace(nombre)) return null;
-        foreach (var c in new[] { CarpetaMapeosRyses, CarpetaMapeadorIphone })
+        foreach (var c in iphone ? new[] { CarpetaMapeosRyses, CarpetaMapeadorIphone } : new[] { CarpetaMapeadorAndroid })
         {
             var f = Path.Combine(c, nombre + ".json");
             if (File.Exists(f)) return f;

@@ -122,6 +122,11 @@ public sealed class Instalador : Window
             await EsperarCierreAsync();
             var copiados = await Task.Run(() => Respaldo.Aplicar(_origen, _destino, _version,
                 avance => Dispatcher.Invoke(() => Paso(avance, $"Instalando… {avance:P0}"))));
+            try {
+                using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\Ryses", true);
+                if (k?.GetValue("InstallLocation") is string ruta && string.Equals(Path.GetFullPath(ruta).TrimEnd('\\'), Path.GetFullPath(_destino).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                    k.SetValue("DisplayVersion", _version.TrimStart('v','V'));
+            } catch (Exception ex) { Anotar("Registro de versión: " + ex.Message); }
             Anotar($"instalada V {_version} ({copiados} archivos)");
             Paso(1, "Listo. Abriendo Ryses…");
             _titulo.Text = $"Ryses V {_version} instalado";

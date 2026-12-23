@@ -189,7 +189,6 @@
     "fecha": "2026-12-19",
     "titulo": "Ryses gratis y Ryses Plus",
     "cambios": [
-      "Prueba de Plus de 7 días al instalar",
       "Claves de Plus ligadas a tu PC",
       "Gratis: 1 perfil de mapeo, sesiones de 60 min y marca Ryses",
       "Plus: sin límite, perfiles ilimitados y suavizado avanzado",
@@ -226,7 +225,7 @@
       "Solo puede haber una ventana de Ryses abierta; abrirla otra vez trae la que ya está",
       "Avisos y preguntas con el diseño de Ryses en lugar de los cuadros de Windows",
       "Cuando Ryses Plus termina, sus beneficios se quitan al momento y te avisa qué cambió",
-      "Atrasar el reloj de Windows ya no devuelve Plus; la prueba gratis no vuelve tras usar una clave",
+      "Atrasar el reloj de Windows ya no devuelve una suscripción vencida",
       "Al actualizar, Ryses te muestra las novedades de la versión nueva"
     ]
   },
@@ -265,6 +264,38 @@
     "cambios": [
       "Legacy espera la primera imagen y deja la reconexión USB en tus manos.",
       "La ventana distingue la apertura del canal de la imagen en la PC."
+    ]
+  },
+  {
+    "version": "0.2.7",
+    "fecha": "2026-12-20",
+    "titulo": "Planes, iconos y actividad más claros",
+    "cambios": [
+      "Planes mensual, anual y permanente con precios y estado visible en el video.",
+      "Módulo para guardar y abrir los enlaces de TikTok, YouTube, Discord y el sitio web.",
+      "El icono nuevo se aplica al proceso y a la ventana principal de Ryses.",
+      "La campana indica avisos y el acceso superior abre la actividad y los registros.",
+      "La cabecera muestra el estado PLUS o GRATIS y abre la sección de Plus al pulsarlo."
+    ]
+  },
+  {
+    "version": "0.2.8",
+    "fecha": "2026-12-22",
+    "titulo": "Redes sociales directas",
+    "cambios": [
+      "La sección Redes muestra solo TikTok y Discord con sus iconos.",
+      "Los botones abren los enlaces oficiales de Ryses en el navegador."
+    ]
+  },
+  {
+    "version": "0.2.9",
+    "fecha": "2026-12-22",
+    "titulo": "Instalador propio y conexión Android/iPhone",
+    "cambios": [
+      "Se eliminan las ayudas emergentes vacías y los cuadros al pasar el cursor.",
+      "Instalador propio con registro de Windows, desinstalación y accesos directos.",
+      "Selector iPhone/Android en Inicio, conexión USB y Wi-Fi de Android, video y control directo.",
+      "Mapeador Android mediante canal dedicado de scrcpy, sujeto a compatibilidad del dispositivo."
     ]
   }
 ]

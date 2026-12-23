@@ -292,9 +292,9 @@ public sealed class PanelMapeo : Window
     public void Refrescar()
     {
         _cargando = true;
-        _lista.SelectedItem = _c.Config.MapeadorPerfilIphone;
+        _lista.SelectedItem = _c.Config.MapeadorPerfil;
         _cargando = false;
-        var nombre = string.IsNullOrEmpty(_c.Config.MapeadorPerfilIphone) ? "Sin perfil" : _c.Config.MapeadorPerfilIphone;
+        var nombre = string.IsNullOrEmpty(_c.Config.MapeadorPerfil) ? "Sin perfil" : _c.Config.MapeadorPerfil;
         _subtitulo.Text = $"{nombre} · {(_s.Vertical ? "vertical" : "horizontal")}";
         var mod = _s.Editor?.Modificado == true;
         _estado.Text = mod ? "Hay cambios sin guardar." : "Todo guardado.";
@@ -305,7 +305,7 @@ public sealed class PanelMapeo : Window
     private void MostrarNombre(bool nuevo)
     {
         _nuevo = nuevo;
-        _nombre.Text = nuevo ? "" : _c.Config.MapeadorPerfilIphone;
+        _nombre.Text = nuevo ? "" : _c.Config.MapeadorPerfil;
         _filaNombre.Visibility = Visibility.Visible;
         Activate();
         _nombre.Focus();

@@ -8,7 +8,7 @@
 
 Ryses es una **aplicación de escritorio para Windows** (.NET 10 + WPF). Muestra la pantalla del iPhone en una ventana propia y lo controla con teclado y mouse mediante un mapeador de teclas editable sobre la imagen (importa configuraciones de BlueStacks). Incluye su propio runtime de Python (`engine/runtime`), su propio `scrcpy` (`bin/scrcpy`) y guarda sus datos en `%LOCALAPPDATA%\Ryses`.
 
-**0.2.6 en validación local.** Main está orientado a iOS 27 en adelante. Legacy requiere preparar la PC y se ofrece con Plus desde iOS 27. El motor comprueba una versión mínima de iOS 17.4. Consulta [las pruebas pendientes](docs/VALIDACION.md) antes de distribuir. **Android está en desarrollo** → guía en [`docs/ANDROID.md`](docs/ANDROID.md).
+**0.2.7 candidata de actualización.** Main está orientado a iOS 27 en adelante. Legacy requiere preparar la PC y se ofrece con Plus desde iOS 27. El motor comprueba una versión mínima de iOS 17.4. Consulta [las pruebas pendientes](docs/VALIDACION.md) antes de distribuir. **Android está en desarrollo** → guía en [`docs/ANDROID.md`](docs/ANDROID.md).
 
 ## Cómo ejecutar
 

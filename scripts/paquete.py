@@ -12,6 +12,9 @@ notas = json.loads((base / "versiones.json").read_text("utf-8"))
 if notas[-1]["version"] != v or not notas[-1]["cambios"]:
     raise SystemExit("Faltan las notas de la versión")
 salida = Path(sys.argv[1]) if len(sys.argv) > 1 else base / "dist" / f"Ryses-{v}.zip"
+publicar = Path(sys.argv[2]) if len(sys.argv) > 2 else base / "publicar"
+if not publicar.is_dir():
+    raise SystemExit("No existe la carpeta de publicación: " + str(publicar))
 if salida.name != f"Ryses-{v}.zip":
     raise SystemExit("Nombre de paquete incorrecto")
 salida.parent.mkdir(exist_ok=True, parents=True)
@@ -27,7 +30,7 @@ archivos += ["engine/LICENCIAS/" + doc for doc in ("GPL-3.0.txt", "LEEME.txt", "
 tmp = salida.with_suffix(".zip.tmp")
 with ZipFile(tmp, "w", ZIP_DEFLATED) as zipfile:
     for nombre in archivos:
-        archivo = base / nombre
+        archivo = publicar / Path(nombre).name if nombre.startswith("publicar/") else base / nombre
         if archivo.resolve() != archivo.absolute() or not archivo.is_file():
             raise SystemExit("Archivo ausente o enlazado: " + nombre)
         zipfile.write(archivo, nombre)

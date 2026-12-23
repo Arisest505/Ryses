@@ -17,10 +17,10 @@ public sealed partial class SesionJuego
 
     public void EditarMapeo()
     {
-        if (!Abierta || Video.Hwnd == IntPtr.Zero) { _c.Anotar("Abre primero la imagen del iPhone", "aviso"); return; }
+        if (!Abierta || Hwnd == IntPtr.Zero || (!_c.EsIphone && !Canal.Conectado)) { _c.Anotar("Abre primero la imagen del teléfono", "aviso"); return; }
         if (_editor != null) { _editor.Activate(); return; }
         Mapeo.Desactivar();
-        var nombre = string.IsNullOrWhiteSpace(_c.Config.MapeadorPerfilIphone) ? (Mapeo.Perfil?.Nombre ?? "Mi mapeo") : _c.Config.MapeadorPerfilIphone;
+        var nombre = string.IsNullOrWhiteSpace(_c.Config.MapeadorPerfil) ? (Mapeo.Perfil?.Nombre ?? "Mi mapeo") : _c.Config.MapeadorPerfil;
         _base ??= PerfilMapeo.Nuevo(nombre);
         _editor = new EditorMapeo(CopiaParaEditar());
         _panel ??= new PanelMapeo(this, _c);
@@ -30,8 +30,8 @@ public sealed partial class SesionJuego
         _panel.Show();
         // El panel empuja la imagen: se le reserva su franja entre la imagen y la barra lateral
         if (_barra != null && _barra.IsVisible) _barra.Reservar(_panel.AnchoPx);
-        else _panel.ColocarAlLado(Video.Hwnd);
-        _editor.Seguir(ZonaImagen(Video.Hwnd));
+        else _panel.ColocarAlLado(Hwnd);
+        _editor.Seguir(ZonaImagen(Hwnd));
         _editor.Activate();
         _panel.Refrescar();
         RefrescarBarra();
@@ -54,7 +54,7 @@ public sealed partial class SesionJuego
             return;
         }
         CerrarEditor();
-        if (Video.Hwnd != IntPtr.Zero) Win32.SetForegroundWindow(Video.Hwnd);
+        if (Hwnd != IntPtr.Zero) Win32.SetForegroundWindow(Hwnd);
         RefrescarEstado();
     }
 
@@ -78,17 +78,17 @@ public sealed partial class SesionJuego
         if (_editor == null) return;
         var editado = _editor.Perfil.Clonar();
         editado.Botones.RemoveAll(b => string.IsNullOrEmpty(b.Tecla));
-        var img = ZonaImagen(Video.Hwnd);
+        var img = ZonaImagen(Hwnd);
         if (img.Alto > 0) editado.AspectoOrigen = (double)img.Ancho / img.Alto;
         PerfilMapeo p;
         if (_vertical) { p = _base ?? PerfilMapeo.Nuevo(editado.Nombre); p.Vertical = editado; }
         else { editado.Vertical = _base?.Vertical; p = editado; }
-        var nombre = Controlador.NombreArchivo(string.IsNullOrWhiteSpace(_c.Config.MapeadorPerfilIphone) ? p.Nombre : _c.Config.MapeadorPerfilIphone);
+        var nombre = Controlador.NombreArchivo(string.IsNullOrWhiteSpace(_c.Config.MapeadorPerfil) ? p.Nombre : _c.Config.MapeadorPerfil);
         try
         {
-            p.Guardar(Path.Combine(Rutas.CarpetaMapeosRyses, nombre + ".json"));
+            p.Guardar(Path.Combine(Rutas.CarpetaMapeos(_c.EsIphone), nombre + ".json"));
             _base = p;
-            _c.Config.MapeadorPerfilIphone = nombre;
+            _c.Config.MapeadorPerfil = nombre;
             _c.Guardar();
             _c.CargarMapeador();
             AplicarOrientacion();
@@ -100,7 +100,7 @@ public sealed partial class SesionJuego
 
     public void RestablecerEditor()
     {
-        _base = CargarPerfilMapeo() ?? PerfilMapeo.Nuevo(_c.Config.MapeadorPerfilIphone);
+        _base = CargarPerfilMapeo() ?? PerfilMapeo.Nuevo(_c.Config.MapeadorPerfil);
         _editor?.Cargar(CopiaParaEditar());
         _c.Anotar("Cambios descartados: se volvió a cargar el perfil guardado", "info");
     }
@@ -109,10 +109,10 @@ public sealed partial class SesionJuego
 
     public void ElegirPerfilEditor(string nombre)
     {
-        if (nombre == _c.Config.MapeadorPerfilIphone) return;
+        if (nombre == _c.Config.MapeadorPerfil) return;
         if (!_c.PuedeCambiarMapeo(nombre)) return;
         if (_editor?.Modificado == true) GuardarEditor();   // no se pierden cambios al cambiar de perfil
-        _c.Config.MapeadorPerfilIphone = nombre;
+        _c.Config.MapeadorPerfil = nombre;
         _c.Guardar();
         _base = CargarPerfilMapeo();
         AplicarOrientacion();
@@ -123,11 +123,11 @@ public sealed partial class SesionJuego
     {
         if (!_c.PuedeCrearMapeo()) return;
         if (_editor?.Modificado == true) GuardarEditor();
-        nombre = Controlador.NombreMapeoLibre(nombre);
+        nombre = Controlador.NombreMapeoLibre(nombre, _c.EsIphone);
         var p = PerfilMapeo.Nuevo(nombre);
-        try { p.Guardar(Path.Combine(Rutas.CarpetaMapeosRyses, nombre + ".json")); }
+        try { p.Guardar(Path.Combine(Rutas.CarpetaMapeos(_c.EsIphone), nombre + ".json")); }
         catch (Exception ex) { _c.Anotar("No se pudo crear el perfil: " + ex.Message, "error"); return; }
-        _c.Config.MapeadorPerfilIphone = nombre;
+        _c.Config.MapeadorPerfil = nombre;
         _c.Guardar();
         _c.CargarMapeador();
         _base = p;
@@ -138,21 +138,21 @@ public sealed partial class SesionJuego
 
     public void RenombrarPerfilEditor(string nuevo)
     {
-        var viejo = _c.Config.MapeadorPerfilIphone;
+        var viejo = _c.Config.MapeadorPerfil;
         nuevo = Controlador.NombreArchivo(nuevo);
         if (nuevo == viejo || string.IsNullOrEmpty(viejo)) return;
-        nuevo = Controlador.NombreMapeoLibre(nuevo);
+        nuevo = Controlador.NombreMapeoLibre(nuevo, _c.EsIphone);
         try
         {
             var p = _base ?? CargarPerfilMapeo() ?? PerfilMapeo.Nuevo(nuevo);
             p.Nombre = nuevo;
-            p.Guardar(Path.Combine(Rutas.CarpetaMapeosRyses, nuevo + ".json"));
-            var propio = Path.Combine(Rutas.CarpetaMapeosRyses, viejo + ".json");
+            p.Guardar(Path.Combine(Rutas.CarpetaMapeos(_c.EsIphone), nuevo + ".json"));
+            var propio = Path.Combine(Rutas.CarpetaMapeos(_c.EsIphone), viejo + ".json");
             if (File.Exists(propio)) File.Delete(propio);   // solo se borran perfiles propios
             _base = p;
         }
         catch (Exception ex) { _c.Anotar("No se pudo renombrar: " + ex.Message, "error"); return; }
-        _c.Config.MapeadorPerfilIphone = nuevo;
+        _c.Config.MapeadorPerfil = nuevo;
         _c.Guardar();
         _c.CargarMapeador();
         _c.Anotar($"Perfil renombrado a «{nuevo}»", "ok");
@@ -160,13 +160,13 @@ public sealed partial class SesionJuego
 
     public void EliminarPerfilEditor()
     {
-        var nombre = _c.Config.MapeadorPerfilIphone;
-        var propio = Path.Combine(Rutas.CarpetaMapeosRyses, nombre + ".json");
+        var nombre = _c.Config.MapeadorPerfil;
+        var propio = Path.Combine(Rutas.CarpetaMapeos(_c.EsIphone), nombre + ".json");
         if (!File.Exists(propio)) { _c.Anotar("Ese perfil no está en la carpeta de mapeos de Ryses: no se borra", "aviso"); return; }
         try { File.Delete(propio); }
         catch (Exception ex) { _c.Anotar("No se pudo eliminar: " + ex.Message, "error"); return; }
         _c.CargarMapeador();
-        _c.Config.MapeadorPerfilIphone = _c.PerfilesMapeador.FirstOrDefault() ?? "";
+        _c.Config.MapeadorPerfil = _c.PerfilesMapeador.FirstOrDefault() ?? "";
         _c.Guardar();
         _base = CargarPerfilMapeo();
         AplicarOrientacion();
@@ -191,7 +191,7 @@ public sealed partial class SesionJuego
 
     public void ExportarDesdeEditor()
     {
-        var nombre = string.IsNullOrEmpty(_c.Config.MapeadorPerfilIphone) ? "mapeo" : _c.Config.MapeadorPerfilIphone;
+        var nombre = string.IsNullOrEmpty(_c.Config.MapeadorPerfil) ? "mapeo" : _c.Config.MapeadorPerfil;
         var dlg = new Microsoft.Win32.SaveFileDialog { Title = "Exportar controles", FileName = nombre + ".json", Filter = "Perfil de Ryses (*.json)|*.json" };
         if (dlg.ShowDialog(_panel) != true) return;
         try

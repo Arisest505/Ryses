@@ -32,11 +32,13 @@ public partial class BarraJuego : Window
     public static readonly DependencyProperty EtiquetasProperty = DependencyProperty.Register(nameof(Etiquetas), typeof(double), typeof(BarraJuego), new PropertyMetadata(1.0));
     public static readonly DependencyProperty DispositivoProperty = DependencyProperty.Register(nameof(Dispositivo), typeof(string), typeof(BarraJuego), new PropertyMetadata("iPhone"));
     public static readonly DependencyProperty LogoProperty = DependencyProperty.Register(nameof(Logo), typeof(ImageSource), typeof(BarraJuego));
+    public static readonly DependencyProperty PlanProperty = DependencyProperty.Register(nameof(Plan), typeof(string), typeof(BarraJuego), new PropertyMetadata("PLAN GRATIS"));
 
     /// <summary>Opacidad de los nombres: 1 expandida, 0 compacta (se anima).</summary>
     public double Etiquetas { get => (double)GetValue(EtiquetasProperty); set => SetValue(EtiquetasProperty, value); }
     public string Dispositivo { get => (string)GetValue(DispositivoProperty); set => SetValue(DispositivoProperty, value); }
     public ImageSource? Logo { get => (ImageSource?)GetValue(LogoProperty); set => SetValue(LogoProperty, value); }
+    public string Plan { get => (string)GetValue(PlanProperty); set => SetValue(PlanProperty, value); }
 
     public BarraJuego(SesionJuego sesion)
     {
@@ -65,6 +67,7 @@ public partial class BarraJuego : Window
     }
 
     public IntPtr Hwnd => _hwnd;
+    public void ActualizarPlan(string estado) => Plan = estado;
 
     /// <summary>Ancho visible en píxeles (para colocar el panel del editor a continuación).</summary>
     public int AnchoVisiblePx
@@ -120,6 +123,13 @@ public partial class BarraJuego : Window
         Deslizador.Value = opacidad;
         _ajustando = false;
         TxVisibilidad.Text = $"{opacidad} %";
+    }
+
+    public void HabilitarMapeador(bool habilitado)
+    {
+        BtnMapeo.IsEnabled = habilitado;
+        BtnEditar.IsEnabled = habilitado;
+        if (!habilitado) { BtnMapeo.IsChecked = false; BtnEditar.IsChecked = false; }
     }
 
     // ------------------------------------------------------------------ Monitor de FPS y latencia en vivo

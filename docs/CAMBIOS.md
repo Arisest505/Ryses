@@ -212,7 +212,6 @@ Toda entrada nueva se añade al final de esta tabla.
 
 | Tipo | Cambio | Archivo |
 |---|---|---|
-| `feat` | Prueba de 7 días de Plus completo al instalar (inicio guardado en el registro y en la configuración) | `Servicios/Suscripcion.cs`, `Modelo/Config.cs`, `Controlador.cs` |
 | `feat` | Gratis: 1 perfil de mapeo (crear, importar y cambiar piden Plus) | `Controlador.cs`, `Servicios/SesionJuego.Editor.cs`, `Vistas/MapeadorVista.xaml.cs` |
 | `feat` | Gratis: sesiones de 60 minutos con aviso a los 55 y marca «RYSES» en una esquina de la imagen | `Servicios/SesionJuego.cs`, `Ventanas/CapaMapeo.cs` |
 | `feat` | Plus: suavizado de cámara a medida; gratis usa el básico fijo | `Servicios/MotorMapeo.cs`, `Ventanas/EditorMapeo.cs` |
@@ -297,6 +296,15 @@ Toda entrada nueva se añade al final de esta tabla.
 | `fix` | No anunciar transmisión hasta recibir FPS en la PC. Corrección del texto en pausa | `Controlador`, `InicioVista` |
 | `test` | PING fragmentado, cliente tardío, silencio y lectura fallida | `tests/test_motor.py` |
 
+## 2026-12-20 · 0.2.7 candidata de icono
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `feat` | Planes mensual, anual y permanente con precios; enlaces editables para TikTok, YouTube, Discord y el sitio web | `PlusVista`, `RedesVista`, `Config` |
+| `fix` | Icono nuevo explícito en la ventana principal; los ejecutables y la ventana de video usan sus iconos actuales | `Ryses.App.csproj`, `Ryses.Driver.csproj`, `MainWindow.xaml.cs`, `SesionJuego.cs` |
+| `change` | La campana indica avisos y el acceso superior abre actividad y registros | `MainWindow.xaml` |
+| `feat` | Estado PLUS/GRATIS visible en la cabecera y acceso rápido a Ryses Plus | `MainWindow.xaml/.cs` |
+
 ## 2026-12-20 · Datos y registros junto al proyecto (fin de `%LOCALAPPDATA%\Ryses`)
 
 | Tipo | Cambio | Archivo |
@@ -305,3 +313,10 @@ Toda entrada nueva se añade al final de esta tabla.
 | `feat` | `RYSES_DATOS` permite cambiar la raíz de datos del motor sin editar código | `engine/puente_iphone.py` |
 | `migration` | Se movieron `config.json` (con la licencia Plus), `perfiles.json`, `capturas`, `fondos`, `mapeos`, `mapper_profiles_iphone`, `registros` y los respaldos a `Documents\Ryses`; se eliminó `%LOCALAPPDATA%\Ryses` | — |
 | `test` | Verificado: el motor escribe `puente_20261220_162244.log` en `Documents\Ryses\registros\iphone` y **no** recrea `AppData\Ryses` | `registros/iphone/` |
+
+## 2026-12-20 — 0.2.8 candidata de redes
+
+| Tipo | Cambio | Archivo |
+|---|---|---|
+| `change` | Redes muestra solo TikTok y Discord con iconos y enlaces directos | `RedesVista.xaml/.cs`, `Iconos.xaml` |
+| `change` | Se quitaron los enlaces editables de YouTube y del sitio web | `RedesVista`, `Config` |

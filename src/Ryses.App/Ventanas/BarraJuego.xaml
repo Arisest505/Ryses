@@ -204,6 +204,7 @@
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Opacity="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}">
                                     <TextBlock Text="RYSES" FontSize="13" FontWeight="Bold" Foreground="{StaticResource OroClaro}"/>
                                     <TextBlock Text="{Binding Dispositivo, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}" FontSize="10" Foreground="{StaticResource Sobre.Oscuro.99}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Plan, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource OroClaro}"/>
                                 </StackPanel>
                                 <local:Icono x:Name="Chevron" Grid.Column="2" Margin="0,0,8,0" Datos="{StaticResource I.Flecha}" Trazo="{StaticResource Oro}" Tamano="14"
                                              RenderTransformOrigin="0.5,0.5" Opacity="{Binding Etiquetas, RelativeSource={RelativeSource AncestorType=v:BarraJuego}}">

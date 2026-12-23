@@ -21,8 +21,6 @@ public sealed class Suscripcion : Observable
     private string _correo = "";
     private DateTime? _vence;
     private string _mensaje = "Estás usando Ryses gratis.";
-    private DateTime? _inicioPrueba;
-    private bool _pruebaUsada;
 
     private const string ClaveRegistro = @"Software\Ryses";
 
@@ -43,7 +41,7 @@ public sealed class Suscripcion : Observable
 
     /// <summary>
     /// Fecha de hoy para Plus. Ryses recuerda la fecha más nueva que vio: si alguien atrasa el reloj de
-    /// Windows, Plus no vuelve a la vida. Para pruebas, RYSES_PRUEBA_FECHA (yyyy-MM-dd) solo puede adelantar la fecha.
+    /// Windows, Plus no vuelve a la vida.
     /// </summary>
     public static DateTime Hoy
     {
@@ -53,7 +51,6 @@ public sealed class Suscripcion : Observable
             var vista = LeerFecha(LeerRegistro("UltimaFecha"));
             if (vista is { } v && v > hoy && v <= hoy.AddYears(20)) hoy = v;
             else if (vista == null || hoy > vista) EscribirRegistro("UltimaFecha", Texto(hoy));
-            if (LeerFecha(Environment.GetEnvironmentVariable("RYSES_PRUEBA_FECHA")) is { } prueba && prueba > hoy) hoy = prueba;
             return hoy;
         }
     }
@@ -84,9 +81,6 @@ public sealed class Suscripcion : Observable
 
     private static string Normalizar(string codigo) => new string(codigo.ToUpperInvariant().Where(char.IsLetterOrDigit).ToArray());
 
-    /// <summary>Días de Ryses Plus completo al instalar.</summary>
-    public const int DiasPrueba = 7;
-
     /// <summary>True si hay una clave válida y sin vencer.</summary>
     public bool Activa { get => _activa; private set { if (Set(ref _activa, value)) { Avisar(nameof(Etiqueta)); Avisar(nameof(Inactiva)); } } }
     public bool Inactiva => !_activa;
@@ -94,9 +88,7 @@ public sealed class Suscripcion : Observable
     public string Correo { get => _correo; private set => Set(ref _correo, value); }
     public DateTime? Vence { get => _vence; private set { if (Set(ref _vence, value)) Avisar(nameof(VenceTexto)); } }
     public string Mensaje { get => _mensaje; private set => Set(ref _mensaje, value); }
-    public string Etiqueta => !_activa ? "GRATIS" : EsPrueba ? "PRUEBA" : "PLUS";
-    /// <summary>True mientras dura la prueba gratis (sin clave).</summary>
-    public bool EsPrueba => _activa && _plan == "prueba";
+    public string Etiqueta => !_activa ? "GRATIS" : "PLUS";
     public string VenceTexto => _vence is { } v ? v.ToString("dd/MM/yyyy") : "—";
 
     /// <summary>Comprueba una clave. Devuelve true y deja la suscripción activa si es válida.</summary>
@@ -104,26 +96,12 @@ public sealed class Suscripcion : Observable
     {
         var hoy = Hoy;
         var r = Validar(clave, hoy);
-        // Quien ya activó una clave no vuelve a la prueba gratis (ni al quitarla ni cuando vence)
-        if (r.ok && !_pruebaUsada) { _pruebaUsada = true; EscribirRegistro("PruebaUsada", "1"); }
-        if (!r.ok && !_pruebaUsada && _inicioPrueba is { } ini && hoy < ini.AddDays(DiasPrueba))
-        {
-            // Sin clave válida pero dentro de la prueba: Plus completo hasta que termine
-            var fin = ini.AddDays(DiasPrueba);
-            var dias = (int)Math.Ceiling((fin - hoy).TotalDays);
-            var error = (clave ?? "").Trim().Length > 0 ? r.mensaje + " " : "";
-            r = (true, "prueba", "Prueba gratis", fin, $"{error}Prueba gratis de Ryses Plus: te quedan {dias} día{(dias == 1 ? "" : "s")} (hasta el {fin:dd/MM/yyyy}).");
-            Plan = "prueba";
-            Activa = true; Correo = r.correo; Vence = r.vence; Mensaje = r.mensaje;
-            Avisar(nameof(Etiqueta)); Avisar(nameof(EsPrueba));
-            return false;   // la clave escrita no es válida, aunque Plus siga activo por la prueba
-        }
         Activa = r.ok;
         Plan = r.ok ? r.plan : "gratis";
         Correo = r.ok ? r.correo : "";
         Vence = r.ok ? r.vence : null;
         Mensaje = r.mensaje;
-        Avisar(nameof(Etiqueta)); Avisar(nameof(EsPrueba));
+        Avisar(nameof(Etiqueta));
         return r.ok;
     }
 
@@ -131,24 +109,6 @@ public sealed class Suscripcion : Observable
     {
         Activa = false; Plan = "gratis"; Correo = ""; Vence = null;
         Mensaje = "Clave quitada. Estás usando Ryses gratis.";
-        Comprobar("");   // si la prueba sigue vigente, vuelve a ella
-    }
-
-    /// <summary>
-    /// Fija el inicio de la prueba: el más antiguo entre el registro de Windows y la configuración
-    /// (así borrar la configuración no reinicia la prueba). La primera vez empieza hoy.
-    /// </summary>
-    public void PrepararPrueba(Config cfg)
-    {
-        var hoy = Hoy;
-        var fechas = new[] { LeerFecha(LeerRegistro("PruebaInicio")), LeerFecha(cfg.PruebaInicio) }.Where(d => d != null && d <= hoy).Select(d => d!.Value).ToList();
-        var inicio = fechas.Count > 0 ? fechas.Min() : hoy;
-        var texto = Texto(inicio);
-        cfg.PruebaInicio = texto;
-        EscribirRegistro("PruebaInicio", texto);
-        _inicioPrueba = inicio;
-        _pruebaUsada = LeerRegistro("PruebaUsada") == "1" || cfg.PruebaUsada;
-        cfg.PruebaUsada = _pruebaUsada;
     }
 
     internal static (bool ok, string plan, string correo, DateTime? vence, string mensaje) Validar(string? clave, DateTime hoy)
