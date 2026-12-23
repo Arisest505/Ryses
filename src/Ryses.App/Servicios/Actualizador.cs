@@ -155,7 +155,8 @@ public static class Actualizador
         if (string.IsNullOrWhiteSpace(info.Paquete)) throw new InvalidOperationException("Esta versión no trae un paquete de actualización.");
         var zip = await BajarAsync(info.Paquete, progreso);
 
-        if (info.HuellaPaquete.Length > 0)
+        // Sin huella no se instala nada: así se sabe que el paquete es el publicado y está completo
+        if (info.HuellaPaquete.Length == 0) throw new InvalidOperationException("Esta versión no trae su huella de seguridad. No se instaló nada.");
         {
             await using var f = File.OpenRead(zip);
             var huella = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(f)).ToLowerInvariant();
@@ -201,6 +202,29 @@ public static class Actualizador
             foreach (var f in Directory.GetFiles(dir, "*.cmd")) try { File.Delete(f); } catch { }
         }
         catch { }
+    }
+
+    /// <summary>Versión guardada en el respaldo (la anterior a la actual), o null si no hay una que se pueda recuperar.</summary>
+    public static (string version, string carpeta)? Respaldo(string actual)
+    {
+        Version.TryParse(actual.Trim().TrimStart('V', 'v', ' '), out var hoy);
+        try
+        {
+            var dir = Ventanas.Instalador.CarpetaRespaldos;
+            if (!Directory.Exists(dir)) return null;
+            foreach (var d in Directory.GetDirectories(dir))
+            {
+                var exe = Path.Combine(d, "publicar", "Ryses.exe");
+                var dll = Path.Combine(d, "publicar", "Ryses.dll");
+                if (!File.Exists(exe) || !File.Exists(dll)) continue;
+                if (!Version.TryParse(System.Diagnostics.FileVersionInfo.GetVersionInfo(dll).FileVersion, out var v)) continue;
+                // El instalador que sabe volver atrás llegó en la 0.2.4
+                if (v < new Version(0, 2, 4) || (hoy != null && v.ToString(3) == hoy.ToString(3))) continue;
+                return (v.ToString(3), d);
+            }
+        }
+        catch { }
+        return null;
     }
 
     /// <summary>Novedades de una versión según versiones.json de esta instalación.</summary>

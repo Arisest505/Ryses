@@ -17,7 +17,13 @@ public partial class InfoVista : UserControl
         InitializeComponent();
         var r = Rutas.Img("ryses-icono-512.png");
         if (File.Exists(r)) Zorro.Source = new BitmapImage(new Uri(r));
-        Loaded += (_, _) => { if (!_comprobado) { _comprobado = true; _ = ComprobarVersionAsync(); } };
+        Loaded += (_, _) =>
+        {
+            if (!_comprobado) { _comprobado = true; _ = ComprobarVersionAsync(); }
+            var r = Actualizador.Respaldo(_c.VersionCorta);
+            BotonVolver.Visibility = r != null ? Visibility.Visible : Visibility.Collapsed;
+            if (r != null) BotonVolver.Content = $"Volver a la V {r.Value.version}";
+        };
     }
 
     private void Datos_Click(object sender, RoutedEventArgs e) { Directory.CreateDirectory(Almacen.Carpeta); Controlador.Abrir(Almacen.Carpeta); }
@@ -82,5 +88,21 @@ public partial class InfoVista : UserControl
             BotonBuscar.IsEnabled = true;
             BotonInstalar.IsEnabled = true;
         }
+    }
+
+    private void Volver_Click(object sender, RoutedEventArgs e)
+    {
+        if (Actualizador.Respaldo(_c.VersionCorta) is not { } r) return;
+        Ventanas.Dialogo.Ejecutar($"Volver a la V {r.version}",
+            $"Tienes {_c.VersionCorta}. Ryses se cerrará unos segundos, pondrá otra vez la V {r.version} y volverá a abrirse. Tus perfiles, mapeos y ajustes se conservan.",
+            "Volver", "Cancelar", async d =>
+            {
+                d.Progreso(null, "Abriendo el instalador… Ryses se cerrará ahora.");
+                _c.Anotar($"Volviendo a la V {r.version}", "info");
+                Actualizador.IniciarInstalador(r.carpeta, r.version);
+                await Task.Delay(600);
+                d.Liberar();
+                Application.Current.Shutdown();
+            }, null, "I.Recargar");
     }
 }

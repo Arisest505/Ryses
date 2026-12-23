@@ -18,7 +18,10 @@ public sealed class Instalador : Window
 {
     private readonly string _origen, _destino, _version;
     private readonly int _pid;
-    private readonly string _respaldo;
+    private string _respaldo;
+
+    /// <summary>Carpeta con el respaldo de la versión anterior (se guarda hasta la próxima actualización).</summary>
+    public static readonly string CarpetaRespaldos = Path.Combine(Rutas.DatosRyses, "respaldo");
     private readonly TextBlock _titulo, _texto, _estado;
     private readonly Border _pista, _relleno;
     private readonly StackPanel _botones;
@@ -35,7 +38,7 @@ public sealed class Instalador : Window
         _destino = Path.GetFullPath(destino);
         _version = version;
         _pid = pid;
-        _respaldo = Path.Combine(Path.GetTempPath(), "Ryses", "respaldo-" + version);
+        _respaldo = "";   // se decide al copiar, con la versión que había antes
 
         Title = "Ryses · Actualización";
         WindowStyle = WindowStyle.None;
@@ -193,7 +196,20 @@ public sealed class Instalador : Window
     /// <summary>Copia cada archivo guardando antes el que había. Si algo falla, devuelve todo como estaba.</summary>
     private int Copiar(string[] archivos)
     {
-        if (Directory.Exists(_respaldo)) Directory.Delete(_respaldo, true);
+        // El respaldo de la versión que se reemplaza se guarda hasta la próxima actualización
+        var anterior = "";
+        try { anterior = FileVersionInfo.GetVersionInfo(Path.Combine(_destino, "publicar", "Ryses.dll")).FileVersion ?? ""; } catch { }
+        anterior = Version.TryParse(anterior, out var va) ? va.ToString(3) : "anterior";
+        _respaldo = Path.Combine(CarpetaRespaldos, anterior);
+        Directory.CreateDirectory(CarpetaRespaldos);
+        foreach (var d in Directory.GetDirectories(CarpetaRespaldos))
+        {
+            var completo = Path.GetFullPath(d);
+            // No se borra la carpeta desde la que corre este instalador (al volver a una versión anterior)
+            if (_origen.StartsWith(completo, StringComparison.OrdinalIgnoreCase)) continue;
+            try { Directory.Delete(completo, true); } catch (Exception ex) { Anotar("no se pudo borrar el respaldo viejo " + completo + ": " + ex.Message); }
+        }
+        if (Directory.Exists(_respaldo) && !_origen.StartsWith(_respaldo, StringComparison.OrdinalIgnoreCase)) Directory.Delete(_respaldo, true);
         var hechos = new List<(string destino, string? respaldo)>();
         try
         {

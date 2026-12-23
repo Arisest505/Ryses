@@ -34,6 +34,8 @@
                         <Button x:Name="BotonInstalar" Style="{StaticResource Boton.Oro}" Content="Instalar" Margin="10,0,0,0"
                                 local:Ui.Ico="{StaticResource I.Descarga}" Click="Instalar_Click" Visibility="Collapsed" IsEnabled="False"/>
                     </StackPanel>
+                    <Button x:Name="BotonVolver" Style="{StaticResource Boton.Sec}" Content="Volver a la versión anterior" Margin="0,10,0,0"
+                            HorizontalAlignment="Left" local:Ui.Ico="{StaticResource I.Recargar}" Click="Volver_Click" Visibility="Collapsed"/>
                     <TextBlock x:Name="EstadoActualizacion" Style="{StaticResource Txt.Sub}" FontSize="11.5" Margin="0,10,0,0"
                                Text="Comprobando versión…" TextWrapping="Wrap"/>
                     <ProgressBar x:Name="ProgresoDescarga" Height="4" Margin="0,8,0,0" Minimum="0" Maximum="1" Value="0" Visibility="Collapsed"/>

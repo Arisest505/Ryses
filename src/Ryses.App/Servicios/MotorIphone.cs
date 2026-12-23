@@ -41,6 +41,9 @@ public sealed class MotorIphone
     public event Action<int, int, double>? FpsIphone;
     /// <summary>Se rindió tras varios intentos seguidos: Ryses queda en pausa hasta que el usuario reanude.</summary>
     public event Action? Agotado;
+    /// <summary>Legacy no da imagen (falta preparar la PC o falla seguido). El motor se detiene sin cambiar
+    /// de modo: el usuario decide si reintenta Legacy o pasa a Main.</summary>
+    public event Action<string>? LegacyFallo;
     private const int MaxIntentos = 6;
 
     public void Iniciar(string modo)
@@ -166,12 +169,11 @@ public sealed class MotorIphone
                 break;
             case "video_estado":
             case "video_aviso":
-                // Sin el driver de video Legacy, reintentar solo re-conecta el USB en bucle: pasa directo a Main
+                // Sin el driver de video Legacy, reintentar solo re-conecta el USB en bucle: se detiene y se pregunta
                 if (Modo == "legacy" && ev["codigo"] == "IOS-VIDEO-DRIVER")
                 {
-                    Aviso?.Invoke("Falta preparar esta PC para Legacy (Conexión → Preparar esta PC). Ryses sigue en Main");
                     _caidas.Clear();
-                    CambiarModo("nuevo");
+                    PararPorLegacy("driver");
                 }
                 break;
             case "desconectado":
@@ -203,9 +205,8 @@ public sealed class MotorIphone
         _caidas.Add(ahora);
         if (Modo == "legacy" && _caidas.Count >= UmbralCircuito)
         {
-            Aviso?.Invoke("Legacy falló 2 veces en 90 s; Ryses cambió al modo Main");
             _caidas.Clear();
-            CambiarModo("nuevo");
+            PararPorLegacy("caidas");
         }
     }
 
@@ -220,6 +221,17 @@ public sealed class MotorIphone
             RegistrarCaida();
             ProgramarReintento();
         }
+    }
+
+    /// <summary>Detiene el motor sin reintentos ni cambio de modo (el modo elegido se respeta).</summary>
+    private void PararPorLegacy(string motivo)
+    {
+        if (!_deseado) return;
+        _deseado = false;
+        Aviso?.Invoke(motivo == "driver"
+            ? "Legacy necesita preparar esta PC (Conexión → Preparar esta PC)"
+            : "Legacy no está dando imagen; Ryses se detuvo para no reconectar el iPhone en bucle");
+        _ = Task.Run(async () => { try { await DetenerAsync(); } catch { } LegacyFallo?.Invoke(motivo); });
     }
 
     private void ProgramarReintento()

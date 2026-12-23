@@ -345,6 +345,7 @@ def a_hid(v: float) -> int:
 
 
 _perdido = {"desde": 0.0, "pedido": 0.0}
+_legado_actual = None   # sesión Legacy viva: reiniciar el USB la cortaría
 
 
 async def revisar_iphone_perdido() -> bool:
@@ -355,6 +356,10 @@ async def revisar_iphone_perdido() -> bool:
         import winusb_qt
     except Exception:
         return False
+    # Con Legacy abierto no se reinicia el USB: cortaría la sesión de video recién abierta
+    if _legado_actual is not None and getattr(_legado_actual, "activo", False):
+        _perdido["desde"] = 0.0
+        return True
     if not await asyncio.to_thread(winusb_qt.iphone_en_windows):
         _perdido["desde"] = 0.0
         return False
@@ -1037,7 +1042,9 @@ async def principal() -> None:
     entrada = Entrada(asyncio.get_running_loop())
     pasos = Pasos()
     emitir("hola", version=VERSION)
+    global _legado_actual
     legado = Legado() if modo_pedido() == "legacy" else None
+    _legado_actual = legado
     if legado is not None:
         log.info("video pedido: legacy")
         AL_SALIR.append(lambda: legado.cerrar(rapido=True))

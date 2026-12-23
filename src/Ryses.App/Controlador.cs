@@ -97,6 +97,16 @@ public sealed class Controlador : Observable
             Estado = "En pausa · revisa el cable y pulsa Reanudar";
             Avisar(nameof(Pausado)); Avisar(nameof(TextoPausa)); Avisar(nameof(EnSesion)); Avisar(nameof(TextoBotonInicio));
         });
+        Iphone.LegacyFallo += motivo => _ui.BeginInvoke(() =>
+        {
+            _pausado = true; _abrirPendiente = false;
+            _juego?.Cerrar();
+            _puertoVideo = 0;
+            Fase = "pausado";
+            Estado = motivo == "driver" ? "Legacy necesita preparar esta PC" : "Legacy no dio imagen · elige cómo seguir";
+            Avisar(nameof(Pausado)); Avisar(nameof(TextoPausa)); Avisar(nameof(EnSesion)); Avisar(nameof(TextoBotonInicio));
+            LegacySinImagen?.Invoke(motivo);
+        });
         Android.Salida += t => _ui.BeginInvoke(() => Anotar(t, "android"));
         Android.Fps += f => _ui.BeginInvoke(() => { Fps = f + " fps"; if (!EsIphone) Agregar(f); });
         Android.SesionTerminada += () => _ui.BeginInvoke(() => { Fase = "detenido"; Estado = "Sesión de Android cerrada"; Fps = "—"; });
@@ -120,6 +130,21 @@ public sealed class Controlador : Observable
     }
 
     private bool _plusAntes;
+
+    /// <summary>Legacy se detuvo sin imagen ("driver" = falta preparar la PC, "caidas" = falló seguido).</summary>
+    public event Action<string>? LegacySinImagen;
+
+    /// <summary>Respuesta al aviso de Legacy: "main" pasa a Main, "preparar" prepara la PC y reintenta, "reintentar" vuelve a probar.</summary>
+    public async Task SeguirTrasLegacyAsync(string opcion)
+    {
+        if (opcion == "preparar") await PrepararLegacyAsync();
+        if (opcion == "main") Config.VideoIphone = "nuevo";
+        Iphone.CambiarModo(Config.VideoIphone);
+        Guardar();
+        _pausado = false;
+        Avisar(nameof(Pausado)); Avisar(nameof(TextoPausa));
+        ConectarMotor();
+    }
 
     /// <summary>Se avisa cuando Plus termina con la app abierta, con la lista de lo que cambió.</summary>
     public event Action<List<string>, bool>? PlusTerminado;

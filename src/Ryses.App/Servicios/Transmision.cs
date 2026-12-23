@@ -92,6 +92,12 @@ public sealed partial class Transmision
 
     private async Task BuscarVentanaAsync(Process proc)
     {
+        try { await BuscarVentanaInternaAsync(proc); }
+        catch (InvalidOperationException) { /* la ventana se cerró mientras se buscaba */ }
+    }
+
+    private async Task BuscarVentanaInternaAsync(Process proc)
+    {
         for (var i = 0; i < 150 && !proc.HasExited; i++)
         {
             var h = Win32.VentanaDeProceso(proc.Id);

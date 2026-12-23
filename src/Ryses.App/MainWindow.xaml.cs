@@ -110,6 +110,21 @@ public partial class MainWindow : Window
         _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); Animar(Toast, OpacityProperty, 0, 220); AnimarTraslado(Toast, 16, 220); };
         ActualizarLed();
         ContentRendered += (_, _) => AvisarActualizada();
+        _c.LegacySinImagen += motivo =>
+        {
+            if (motivo == "driver")
+            {
+                var preparar = Ventanas.Dialogo.Preguntar("Legacy necesita preparar esta PC",
+                    "Para la imagen en alta calidad, Windows debe autorizar una sola vez el ayudante de Ryses. Después Legacy se prepara solo.",
+                    "Preparar esta PC", "Usar Main", icono: "I.Usb");
+                _ = _c.SeguirTrasLegacyAsync(preparar ? "preparar" : "main");
+                return;
+            }
+            var reintentar = Ventanas.Dialogo.Preguntar("Legacy no está dando imagen",
+                "Ryses se detuvo para no reconectar el iPhone en bucle. Desbloquea el iPhone y revisa el cable; luego reintenta o sigue en Main.",
+                "Reintentar Legacy", "Usar Main", icono: "I.Usb");
+            _ = _c.SeguirTrasLegacyAsync(reintentar ? "reintentar" : "main");
+        };
         _c.PlusTerminado += (cambios, reiniciar) =>
         {
             const string titulo = "Tu Ryses Plus terminó";
