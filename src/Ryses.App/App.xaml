@@ -1,7 +1,6 @@
 <Application x:Class="Ryses.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             StartupUri="MainWindow.xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
         <!-- Los diccionarios del tema se cargan en App.OnStartup: primero los colores (ya con el tema elegido), después los estilos -->
         <ResourceDictionary/>

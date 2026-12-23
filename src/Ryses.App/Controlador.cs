@@ -89,7 +89,7 @@ public sealed class Controlador : Observable
         Iphone.Evento += ev => _ui.BeginInvoke(() => AlEvento(ev));
         Iphone.Aviso += t => _ui.BeginInvoke(() => Anotar(t, "motor"));
         Iphone.Latencia += ms => _ui.BeginInvoke(() => AlLatencia(ms));
-        Iphone.FpsIphone += (f, perdidos) => _ui.BeginInvoke(() => AlFpsIphone(f, perdidos));
+        Iphone.FpsIphone += (f, perdidos, mbps) => _ui.BeginInvoke(() => AlFpsIphone(f, perdidos, mbps));
         Iphone.Agotado += () => _ui.BeginInvoke(() =>
         {
             _pausado = true; _abrirPendiente = false;
@@ -105,6 +105,101 @@ public sealed class Controlador : Observable
         Plus.Comprobar(Config.Licencia);
         // Si Plus venció, los perfiles y colores de Plus vuelven a los normales
         if (_perfil.EsPlus && !Plus.Activa) { _perfil = Perfiles.FirstOrDefault(p => !p.EsPlus) ?? _perfil; Config.PerfilActivo = _perfil.Nombre; }
+        // Legacy (alta calidad) es de Plus en iOS 27 o más nuevo
+        if (Config.VideoIphone == "legacy" && !LegacyPermitido) Config.VideoIphone = "nuevo";
+        _ = RevisarLegacyAsync();
+
+        // Plus se revisa también con la app abierta: si vence (o se quita la clave) los beneficios se van al momento
+        _plusAntes = Plus.Activa;
+        Plus.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(Suscripcion.Activa)) _ui.BeginInvoke(AlCambiarPlus); };
+        var revisarPlus = new DispatcherTimer(DispatcherPriority.Background, _ui) { Interval = TimeSpan.FromMinutes(5) };
+        revisarPlus.Tick += (_, _) => RevisarPlus();
+        revisarPlus.Start();
+        Microsoft.Win32.SystemEvents.TimeChanged += (_, _) => _ui.BeginInvoke(RevisarPlus);
+        Microsoft.Win32.SystemEvents.PowerModeChanged += (_, e) => { if (e.Mode == Microsoft.Win32.PowerModes.Resume) _ui.BeginInvoke(RevisarPlus); };
+    }
+
+    private bool _plusAntes;
+
+    /// <summary>Se avisa cuando Plus termina con la app abierta, con la lista de lo que cambió.</summary>
+    public event Action<List<string>, bool>? PlusTerminado;
+
+    /// <summary>Vuelve a comprobar la clave (o la prueba) con la fecha de hoy.</summary>
+    public void RevisarPlus()
+    {
+        if (Plus.Activa) Plus.Comprobar(Config.Licencia);
+    }
+
+    private void AlCambiarPlus()
+    {
+        var antes = _plusAntes;
+        _plusAntes = Plus.Activa;
+        if (Plus.Activa || !antes) return;
+        var cambios = QuitarBeneficiosPlus(out var reiniciar);
+        Anotar(Plus.Mensaje.Length > 0 ? Plus.Mensaje : "Tu Ryses Plus terminó. Estás usando Ryses gratis.", "aviso");
+        PlusTerminado?.Invoke(cambios, reiniciar);
+    }
+
+    /// <summary>
+    /// Sin Plus: todo vuelve a lo de Ryses gratis (perfil, Legacy, colores, fondo, mapeos).
+    /// Devuelve qué cambió; reiniciar = los colores necesitan volver a abrir Ryses.
+    /// </summary>
+    public List<string> QuitarBeneficiosPlus(out bool reiniciar)
+    {
+        var cambios = new List<string>();
+        reiniciar = false;
+        if (_perfil.EsPlus)
+        {
+            var normal = Perfiles.FirstOrDefault(p => !p.EsPlus) ?? _perfil;
+            _perfil = normal; Config.PerfilActivo = normal.Nombre;
+            Avisar(nameof(Perfil)); Avisar(nameof(Comando));
+            cambios.Add($"Perfil de rendimiento: vuelve a «{normal.Nombre}»");
+        }
+        if (Config.VideoIphone == "legacy" && !LegacyPermitido)
+        {
+            CambiarModoIphone("nuevo");
+            cambios.Add("Conexión: Legacy (alta calidad) pasa a Main");
+        }
+        if (!Tema.EsDeLista(Config.ColorAcento, true) || !Tema.EsDeLista(Config.ColorOscuro, false))
+        {
+            if (!Tema.EsDeLista(Config.ColorAcento, true)) Config.ColorAcento = Tema.AcentoPredeterminado;
+            if (!Tema.EsDeLista(Config.ColorOscuro, false)) Config.ColorOscuro = Tema.OscuroPredeterminado;
+            reiniciar = true;
+            cambios.Add("Colores propios: vuelven a los de Ryses (al reiniciar)");
+        }
+        if (Config.Fondo == "degradado") cambios.Add("Fondo degradado: vuelve al fondo normal");
+        if (!string.IsNullOrWhiteSpace(Config.ImagenFondo)) cambios.Add("Imagen de fondo: se oculta");
+        if (PerfilesMapeador.Count > 1) cambios.Add($"Mapeo: te quedas con «{MapeoActual}»; cambiar a otro pide Plus");
+        cambios.Add("Imagen: sesiones de 60 minutos, marca Ryses y suavizado básico");
+        Guardar();
+        return cambios;
+    }
+
+    /// <summary>Legacy da ~4 veces más calidad que Main. Es de Ryses Plus, salvo en iOS 17–26,
+    /// donde es el único modo con imagen y queda gratis.</summary>
+    public bool LegacyPermitido => Plus.Activa || (Config.IosMayor > 0 && Config.IosMayor < 27);
+
+    /// <summary>La PC ya está preparada para Legacy (ayudante autorizado una vez).</summary>
+    public bool LegacyPreparado { get => _legacyPreparado; private set { if (Set(ref _legacyPreparado, value)) Avisar(nameof(TextoLegacyPreparado)); } }
+    private bool _legacyPreparado;
+    public string TextoLegacyPreparado => LegacyPreparado
+        ? "Esta PC está lista: Ryses pone el driver solo cada vez que entras en Legacy."
+        : "Falta preparar esta PC. Se autoriza una sola vez con permiso de administrador.";
+
+    public async Task RevisarLegacyAsync() => LegacyPreparado = await PreparadorLegacy.PreparadaAsync();
+
+    /// <summary>Prepara (o quita) el driver de Legacy. Windows pide permiso de administrador.</summary>
+    public async Task PrepararLegacyAsync(bool quitar = false)
+    {
+        try
+        {
+            var ok = await PreparadorLegacy.EjecutarAsync(quitar ? "quitar" : "instalar");
+            if (ok == null) { Anotar("Cancelaste el permiso de Windows; no se cambió nada", "aviso"); return; }
+            await RevisarLegacyAsync();
+            if (quitar) Anotar(ok == true ? "Se quitó la preparación de Legacy de esta PC" : "No se pudo quitar todo; revisa el registro del ayudante", ok == true ? "ok" : "aviso");
+            else Anotar(ok == true && LegacyPreparado ? "Esta PC quedó lista para Legacy (alta calidad)" : "No se pudo preparar la PC para Legacy", ok == true && LegacyPreparado ? "ok" : "aviso");
+        }
+        catch (Exception ex) { Anotar("Preparar Legacy: " + ex.Message, "aviso"); }
     }
 
     // ------------------------------------------------------------------ Propiedades enlazables
@@ -428,18 +523,44 @@ public sealed class Controlador : Observable
     public int FpsSaltados { get; private set; }
     public int PaquetesPerdidos { get; private set; }
 
-    private void AlFpsIphone(int f, int perdidos)
+    /// <summary>Mbps que llegan del iPhone en el último segundo (calidad real de la imagen).</summary>
+    public string MbpsIphone { get => _mbpsIphone; private set => Set(ref _mbpsIphone, value); }
+    private string _mbpsIphone = "—";
+
+    private void AlFpsIphone(int f, int perdidos, double mbps)
     {
         FpsIphone = f;
         PaquetesPerdidos = perdidos;
+        if (mbps >= 0) MbpsIphone = mbps.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture) + " Mbps";
         _juego?.RefrescarBarra();
     }
 
-    public void CambiarModoIphone(string modo)
+    /// <summary>Guarda la versión de iOS del iPhone y, si Legacy ya no le corresponde (iOS 27+ sin Plus), vuelve a Main.</summary>
+    private void RevisarIos(string? ios)
     {
+        if (int.TryParse((ios ?? "").Split('.')[0], out var mayor) && mayor > 0 && mayor != Config.IosMayor)
+        {
+            Config.IosMayor = mayor;
+            Guardar();
+        }
+        if (Config.VideoIphone == "legacy" && !LegacyPermitido)
+        {
+            Anotar("Legacy (alta calidad) es de Ryses Plus en iOS 27 o más nuevo. Ryses sigue en Main.", "aviso");
+            CambiarModoIphone("nuevo");
+        }
+    }
+
+    public bool CambiarModoIphone(string modo)
+    {
+        if (modo == "legacy" && !LegacyPermitido)
+        {
+            Anotar("Legacy (alta calidad) es de Ryses Plus en iOS 27 o más nuevo. Actívalo en Ryses Plus para usarlo.", "aviso");
+            return false;
+        }
         Config.VideoIphone = modo;
         Iphone.CambiarModo(modo);
         Guardar();
+        return true;
     }
 
     public void BotonTelefono(string nombre)
@@ -499,6 +620,9 @@ public sealed class Controlador : Observable
                 if (paso != null && paso.Estado != "ok")
                     Estado = string.IsNullOrEmpty(paso.Detalle) ? paso.Nombre + "…" : paso.Detalle;
                 break;
+            case "telefono":
+                RevisarIos(ev["ios"]);
+                break;
             case "listo":
                 RegistrarTiempo("LISTO " + ev["modelo"]);
                 foreach (var p in Pasos) p.Estado = "ok";
@@ -508,6 +632,7 @@ public sealed class Controlador : Observable
                 if (int.TryParse(ev["alto"], out var alt) && alt > 0) Juego.Alto = alt;
                 if (int.TryParse(ev["grados"], out var gr)) Juego.Grados = gr;
                 if (ev["modelo"] is { } m) Dispositivo = $"{m} · iOS {ev["ios"]}";
+                RevisarIos(ev["ios"]);
                 if (ev["ancho"] is { } an && an != "0") Resolucion = $"{an}×{ev["alto"]}";
                 Estado = "Conectado";
                 Anotar($"Listo · {Dispositivo} {Resolucion}", "ok");
@@ -536,6 +661,7 @@ public sealed class Controlador : Observable
             case "desconectado":
             case "error":
                 FpsIphone = -1;
+                MbpsIphone = "—";
                 if (_pausado) break;
                 _puertoVideo = 0;
                 if (_juego?.Abierta == true) { _juego.Cerrar(); _abrirPendiente = true; }

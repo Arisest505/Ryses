@@ -195,5 +195,57 @@
       "Plus: sin límite, perfiles ilimitados y suavizado avanzado",
       "Información más simple y sin detalles internos"
     ]
+  },
+  {
+    "version": "0.2.0",
+    "fecha": "2026-12-20",
+    "titulo": "Calidad de imagen",
+    "cambios": [
+      "Legacy funciona en iOS 27 y da unas 4 veces más calidad de imagen (Plus; gratis en iOS 17 a 26)",
+      "Calidad recibida en vivo en el módulo Video",
+      "Legacy ya no se reconecta en bucle si falta preparar la PC",
+      "El modo New ahora se llama Main",
+      "Actualiza Ryses desde Información sin cerrar nada a mano"
+    ]
+  },
+  {
+    "version": "0.2.1",
+    "fecha": "2026-12-20",
+    "titulo": "Actualizaciones desde la app",
+    "cambios": [
+      "Primera versión que llega desde Información → Instalar, sin descargar nada a mano",
+      "Aviso al abrir con la versión a la que se actualizó"
+    ]
+  },
+  {
+    "version": "0.2.2",
+    "fecha": "2026-12-20",
+    "titulo": "Actualizador con diseño Ryses y fin de Plus",
+    "cambios": [
+      "Instalador propio con el diseño de Ryses: progreso, respaldo y vuelta atrás si algo falla",
+      "Solo puede haber una ventana de Ryses abierta; abrirla otra vez trae la que ya está",
+      "Avisos y preguntas con el diseño de Ryses en lugar de los cuadros de Windows",
+      "Cuando Ryses Plus termina, sus beneficios se quitan al momento y te avisa qué cambió",
+      "Atrasar el reloj de Windows ya no devuelve Plus; la prueba gratis no vuelve tras usar una clave",
+      "Al actualizar, Ryses te muestra las novedades de la versión nueva"
+    ]
+  },
+  {
+    "version": "0.2.3",
+    "fecha": "2026-12-20",
+    "titulo": "Una sola ventana, de verdad",
+    "cambios": [
+      "Abrir Ryses otra vez ya no deja un Ryses oculto en segundo plano",
+      "Primera versión instalada con el instalador de diseño Ryses"
+    ]
+  },
+  {
+    "version": "0.2.4",
+    "fecha": "2026-12-20",
+    "titulo": "Instalador que arranca",
+    "cambios": [
+      "El instalador de diseño Ryses ya se abre al actualizar (en la 0.2.3 se quedaba oculto)",
+      "Si el instalador no puede arrancar, vuelve a abrir tu versión sin cambiar nada"
+    ]
   }
 ]

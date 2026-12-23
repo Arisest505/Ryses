@@ -5,6 +5,8 @@ public class Config : Observable
 {
     private string _plataforma = "iphone";
     private string _videoIphone = "nuevo";
+    private int _iosMayor;
+    private string _ultimaVersion = "";
     private bool _registrosDetallados = true;
     private bool _modoDebug;
     private string _perfilActivo = "Predeterminado";
@@ -29,6 +31,7 @@ public class Config : Observable
     private bool _notificaciones = true;
     private string _ventanaVideoV = "";
     private string _pruebaInicio = "";
+    private bool _pruebaUsada;
     private string _licencia = "";
     private string _degradado = "#E0313B,#3B0A2A,#0D0D0F";
     private string _imagenFondo = "";
@@ -38,6 +41,10 @@ public class Config : Observable
 
     public string Plataforma { get => _plataforma; set => Set(ref _plataforma, value); }
     public string VideoIphone { get => _videoIphone; set => Set(ref _videoIphone, value); }
+    /// <summary>Versión mayor de iOS del último iPhone conectado (0 = aún no se sabe). Decide si Legacy es gratis.</summary>
+    public int IosMayor { get => _iosMayor; set => Set(ref _iosMayor, Math.Max(0, value)); }
+    /// <summary>Versión de Ryses con la que se abrió la última vez (para avisar después de actualizar).</summary>
+    public string UltimaVersion { get => _ultimaVersion; set => Set(ref _ultimaVersion, value ?? ""); }
     public bool RegistrosDetallados { get => _registrosDetallados; set => Set(ref _registrosDetallados, value); }
     public bool ModoDebug { get => _modoDebug; set => Set(ref _modoDebug, value); }
     public string PerfilActivo { get => _perfilActivo; set => Set(ref _perfilActivo, value); }
@@ -78,6 +85,8 @@ public class Config : Observable
     public string Licencia { get => _licencia; set => Set(ref _licencia, value ?? ""); }
     /// <summary>Día en que empezó la prueba de 7 días de Ryses Plus (yyyy-MM-dd). También queda en el registro de Windows.</summary>
     public string PruebaInicio { get => _pruebaInicio; set => Set(ref _pruebaInicio, value ?? ""); }
+    /// <summary>Ya se activó una clave en esta PC: la prueba gratis no vuelve aunque la clave venza o se quite.</summary>
+    public bool PruebaUsada { get => _pruebaUsada; set => Set(ref _pruebaUsada, value); }
     /// <summary>Plus: imagen delante del blur (PNG sin fondo). Ruta a la copia en %LOCALAPPDATA%\Ryses\fondos.</summary>
     public string ImagenFondo { get => _imagenFondo; set => Set(ref _imagenFondo, value ?? ""); }
     public int ImagenFondoOpacidad { get => _imagenFondoOpacidad; set => Set(ref _imagenFondoOpacidad, Math.Clamp(value, 10, 100)); }

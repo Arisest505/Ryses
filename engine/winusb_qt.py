@@ -10,9 +10,18 @@ import video_qt
 
 log = logging.getLogger("puente.qt.winusb")
 
-GUID_FOTOS = "{4C59584C-2D51-5454-8A0E-6C7978656C51}"
-GUID_QT = "{4C59584C-2D51-5454-8A0E-6C7978656C52}"
-GUIDS = (GUID_QT, GUID_FOTOS)
+# Identificadores de interfaz que pone el ayudante de Ryses (RysesDriver.exe) y los que dejaban
+# preparaciones anteriores de esta PC; se buscan todos.
+GUID_FOTOS = "{52595345-2D46-4F54-8A0E-727973654650}"
+GUID_QT = "{52595345-2D51-5454-8A0E-727973657351}"
+GUID_FOTOS_ANTES = "{4C59584C-2D51-5454-8A0E-6C7978656C51}"
+GUID_QT_ANTES = "{4C59584C-2D51-5454-8A0E-6C7978656C52}"
+GUIDS_QT = (GUID_QT, GUID_QT_ANTES)
+GUIDS_FOTOS = (GUID_FOTOS, GUID_FOTOS_ANTES)
+GUIDS = GUIDS_QT + GUIDS_FOTOS
+TAREA_PREPARAR = r"Ryses\PrepararLegacy"
+TAREA_REINICIO = r"Ryses\ReiniciarIphone"
+ESPERA_PREPARAR = 30.0
 
 GENERIC_RW = 0xC0000000
 COMPARTIR_RW = 3
@@ -220,8 +229,75 @@ def _hijos(padre: int) -> Iterator[int]:
         hijo = siguiente
 
 
+def rutas_unicas(guids=GUIDS) -> list:
+    """Rutas de las interfaces con alguno de los identificadores, una sola vez por interfaz."""
+    vistas, salida = set(), []
+    for g in guids:
+        for r in rutas(g):
+            clave = r.lower().rsplit("#", 1)[0]
+            if clave not in vistas:
+                vistas.add(clave)
+                salida.append(r)
+    return salida
+
+
+def iphone_en_windows() -> bool:
+    """Windows tiene conectado un iPhone por USB (el dispositivo compuesto de Apple)."""
+    try:
+        return any(
+            i.upper().startswith("USB\\VID_05AC&PID_12") and "&MI_" not in i.upper() for i in _ids_usb()
+        )
+    except Exception:
+        return False
+
+
+def _correr_tarea(nombre: str) -> bool:
+    import subprocess
+
+    try:
+        r = subprocess.run(
+            ["schtasks.exe", "/Run", "/TN", nombre],
+            capture_output=True, text=True, timeout=15, creationflags=0x08000000,
+        )
+    except Exception as exc:
+        log.warning("no se pudo iniciar la tarea %s: %s", nombre, exc)
+        return False
+    if r.returncode != 0:
+        log.warning("la tarea %s no corrio (%s): %s", nombre, r.returncode, (r.stdout + r.stderr).strip()[:200])
+        return False
+    return True
+
+
+def pedir_reinicio() -> bool:
+    """Reinicia la conexión USB del iPhone (como reconectar el cable) con la tarea «Ryses\\ReiniciarIphone»."""
+    if _correr_tarea(TAREA_REINICIO):
+        log.info("reinicio del USB del iPhone pedido a Windows")
+        return True
+    return False
+
+
+def pedir_preparacion() -> bool:
+    """Pide a Windows que corra la tarea «Ryses\\PrepararLegacy» (autorizada una vez desde Ryses),
+    que pone WinUSB en las interfaces del iPhone. No muestra avisos."""
+    import subprocess
+
+    try:
+        r = subprocess.run(
+            ["schtasks.exe", "/Run", "/TN", TAREA_PREPARAR],
+            capture_output=True, text=True, timeout=15, creationflags=0x08000000,
+        )
+    except Exception as exc:
+        log.warning("no se pudo iniciar la preparacion de Legacy: %s", exc)
+        return False
+    if r.returncode != 0:
+        log.warning("la tarea de preparacion de Legacy no corrio (%s): %s", r.returncode, (r.stdout + r.stderr).strip()[:200])
+        return False
+    log.info("preparacion de Legacy pedida a Windows")
+    return True
+
+
 def driver_listo(udid: str = "") -> bool:
-    return any(del_iphone(r, udid) for g in GUIDS for r in rutas(g))
+    return any(del_iphone(r, udid) for r in rutas_unicas())
 
 
 def _ids_usb() -> list:
@@ -263,7 +339,7 @@ def estado_fotos(udid: str = "") -> str:
 
 
 def qt_sin_driver(udid: str = "") -> Optional[str]:
-    padres = {p for r in rutas(GUID_FOTOS) if del_iphone(r, udid) for p in [_padre(r)] if p is not None}
+    padres = {p for r in rutas_unicas(GUIDS_FOTOS) if del_iphone(r, udid) for p in [_padre(r)] if p is not None}
     for padre in padres:
         for hijo in _hijos(padre):
             compatibles = [c.upper() for c in _propiedad(hijo, PROPIEDAD_COMPATIBLES)]
@@ -377,8 +453,7 @@ class Interfaz:
 
 def interfaces(udid: str = "") -> list:
     salida = []
-    for guid in GUIDS:
-        for ruta in rutas(guid):
+    for ruta in rutas_unicas():
             if not del_iphone(ruta, udid):
                 continue
             try:
@@ -390,8 +465,7 @@ def interfaces(udid: str = "") -> list:
 
 def describir(udid: str = "") -> list:
     lineas = []
-    for guid in GUIDS:
-        for ruta in rutas(guid):
+    for ruta in rutas_unicas():
             if not del_iphone(ruta, udid):
                 continue
             parte = ruta.split("#")[1] if "#" in ruta else ruta
@@ -421,6 +495,8 @@ def activar(udid: str = "", espera: float = ESPERA_QT) -> tuple:
         return qt, False
     otras = interfaces(udid)
     limite = time.monotonic() + ESPERA_INTERFAZ
+    if not otras and pedir_preparacion():
+        limite = time.monotonic() + ESPERA_PREPARAR
     while not otras and time.monotonic() < limite:
         time.sleep(0.25)
         qt = _buscar_qt(udid)
@@ -437,11 +513,17 @@ def activar(udid: str = "", espera: float = ESPERA_QT) -> tuple:
         for i in otras:
             i.cerrar()
     limite = time.monotonic() + espera
+    preparado = False
     while time.monotonic() < limite:
         time.sleep(0.25)
         qt = _buscar_qt(udid)
         if qt is not None:
             return qt, True
+        # Windows le puso a QuickTime otro driver (p. ej. el de red de Apple): se pide WinUSB una vez
+        if not preparado and qt_sin_driver(udid):
+            preparado = True
+            if pedir_preparacion():
+                limite = max(limite, time.monotonic() + ESPERA_PREPARAR)
     sin_driver = qt_sin_driver(udid)
     if sin_driver:
         raise video_qt.ErrorQT(f"la interfaz de QuickTime no tiene WinUSB: {sin_driver}", "qt_sin_driver")
@@ -466,7 +548,7 @@ def desactivar(udid: str = "", espera: float = 5.0) -> bool:
             i.cerrar()
     limite = time.monotonic() + espera
     while True:
-        if not any(del_iphone(r, udid) for r in rutas(GUID_QT)):
+        if not any(del_iphone(r, udid) for r in rutas_unicas(GUIDS_QT)):
             return True
         if time.monotonic() >= limite:
             return False

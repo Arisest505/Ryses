@@ -17,15 +17,27 @@
                         <TextBlock Text="Modo de conexión del iPhone" Foreground="{StaticResource Sobre.Oscuro}" FontSize="15" FontWeight="SemiBold"/>
                     </StackPanel>
                     <TextBlock Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,14"
-                               Text="New: iOS 27 o más nuevo, el más estable. Legacy: iOS 17 a 26 por cable. Si Legacy falla 2 veces en 90 s, Ryses cambia solo a New."/>
+                               Text="Main: iOS 27 o más nuevo, el más estable. Legacy: por cable, unas 4 veces más calidad de imagen (necesita preparar la PC una vez). En iOS 27 o más nuevo, Legacy es de Ryses Plus; en iOS 17 a 26 es gratis. Si Legacy falla, Ryses cambia solo a Main."/>
                     <Border Style="{StaticResource Segmentos}" HorizontalAlignment="Left">
                         <StackPanel Orientation="Horizontal">
-                            <RadioButton Style="{StaticResource Segmento}" GroupName="modoVideo" Content="New (recomendado)" Tag="nuevo" Checked="Modo_Checked"
+                            <RadioButton Style="{StaticResource Segmento}" GroupName="modoVideo" Content="Main (recomendado)" Tag="nuevo" Checked="Modo_Checked"
                                          IsChecked="{Binding Config.VideoIphone, Mode=OneWay, Converter={StaticResource Igual}, ConverterParameter=nuevo}"/>
-                            <RadioButton Style="{StaticResource Segmento}" GroupName="modoVideo" Content="Legacy" Tag="legacy" Checked="Modo_Checked"
+                            <RadioButton Style="{StaticResource Segmento}" GroupName="modoVideo" Content="Legacy · alta calidad · Plus" Tag="legacy" Checked="Modo_Checked"
                                          IsChecked="{Binding Config.VideoIphone, Mode=OneWay, Converter={StaticResource Igual}, ConverterParameter=legacy}"/>
                         </StackPanel>
                     </Border>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Tarjeta}" Tag="tarjeta">
+                <StackPanel>
+                    <HeaderedContentControl Style="{StaticResource CabTarjeta}" Header="Alta calidad (Legacy)" local:Ui.Ico="{StaticResource I.Monitor}" local:Ui.Desc="Unas 4 veces más calidad de imagen por cable"/>
+                    <TextBlock Style="{StaticResource Txt.Sub}" TextWrapping="Wrap" Margin="0,4,0,10" Text="{Binding TextoLegacyPreparado}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource Boton.Sec}" Content="Preparar esta PC" local:Ui.Ico="{StaticResource I.Rayo}" Margin="0,0,8,0" Click="PrepararLegacy_Click"/>
+                        <Button Style="{StaticResource Boton.Sec}" Content="Quitar" local:Ui.Ico="{StaticResource I.Recargar}" Margin="0" Click="QuitarLegacy_Click"
+                                Visibility="{Binding LegacyPreparado, Converter={StaticResource Vis}}"/>
+                    </StackPanel>
                 </StackPanel>
             </Border>
 

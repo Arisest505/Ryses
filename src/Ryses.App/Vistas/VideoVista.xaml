@@ -19,7 +19,7 @@
                     </StackPanel>
                     <TextBlock Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,14"
                                Text="El iPhone envía hasta 60 FPS por cable. Si ves menos, baja la fluidez a 0 ms y cierra apps pesadas en la PC."/>
-                    <UniformGrid Columns="2">
+                    <UniformGrid Columns="3">
                         <StackPanel>
                             <TextBlock Text="FPS" Foreground="{StaticResource Sobre.Oscuro.99}" FontSize="10.5" FontWeight="Bold"/>
                             <TextBlock Text="{Binding Fps}" Foreground="{StaticResource Sobre.Oscuro}" FontSize="20" FontWeight="Bold" Margin="0,2,0,0"/>
@@ -27,6 +27,10 @@
                         <StackPanel>
                             <TextBlock Text="LATENCIA DEL CONTROL" Foreground="{StaticResource Sobre.Oscuro.99}" FontSize="10.5" FontWeight="Bold"/>
                             <TextBlock Text="{Binding Latencia}" Foreground="{StaticResource Sobre.Oscuro}" FontSize="20" FontWeight="Bold" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="CALIDAD RECIBIDA" Foreground="{StaticResource Sobre.Oscuro.99}" FontSize="10.5" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding MbpsIphone}" Foreground="{StaticResource Sobre.Oscuro}" FontSize="20" FontWeight="Bold" Margin="0,2,0,0"/>
                         </StackPanel>
                     </UniformGrid>
                     <TextBlock Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="11" TextWrapping="Wrap" Margin="0,14,0,0"

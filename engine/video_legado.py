@@ -139,6 +139,7 @@ class Legado:
         self._terminado = threading.Event()
         self._cerrado = False
         self._audio_rechazado = False
+        self.sin_driver = False
 
     @property
     def activo(self) -> bool:
@@ -162,6 +163,10 @@ class Legado:
         with self._candado:
             if self._cerrado:
                 return False
+            if self.sin_driver:
+                # Ya se vio que falta el driver: volver a mandar 0x52 solo re-conecta el USB en bucle
+                self.fallar("IOS-VIDEO-DRIVER", "Falta preparar esta PC para el video Legacy")
+                return False
             self.codigo = ""
             self.aviso = ""
             if self.activo and udid == self.udid and not self.callado():
@@ -171,13 +176,22 @@ class Legado:
             self.udid = udid
             desde = time.monotonic()
             limite = desde + winusb_qt.ESPERA_REGRESO
+            intentado = pedido = False
             while True:
                 estado = winusb_qt.estado_fotos(udid)
                 if estado == "listo":
                     break
                 if self._cerrado:
                     return False
-                if estado == "sin_driver" or time.monotonic() >= limite:
+                if estado == "sin_driver" and not intentado:
+                    # La interfaz de fotos no tiene WinUSB: se le pide a Windows (tarea autorizada una vez)
+                    intentado = True
+                    pedido = winusb_qt.pedir_preparacion()
+                    if pedido:
+                        limite = max(limite, time.monotonic() + winusb_qt.ESPERA_PREPARAR)
+                        time.sleep(0.25)
+                        continue
+                if (estado == "sin_driver" and not pedido) or time.monotonic() >= limite:
                     log.info("interfaz de fotos: %s tras %.1f s", estado, time.monotonic() - desde)
                     self.fallar("IOS-VIDEO-DRIVER", "Falta preparar esta PC para el video Legacy")
                     return False
@@ -208,6 +222,8 @@ class Legado:
             return reenumerado
 
     def fallar(self, codigo: str, aviso: str, exc: Optional[BaseException] = None) -> None:
+        if codigo == "IOS-VIDEO-DRIVER":
+            self.sin_driver = True
         self.codigo = codigo
         self.aviso = aviso
         log.warning("video legacy: %s (%s)%s", aviso, codigo, f": {exc}" if exc else "")

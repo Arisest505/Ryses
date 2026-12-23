@@ -22,6 +22,41 @@ public sealed class Suscripcion : Observable
     private DateTime? _vence;
     private string _mensaje = "Estás usando Ryses gratis.";
     private DateTime? _inicioPrueba;
+    private bool _pruebaUsada;
+
+    private const string ClaveRegistro = @"Software\Ryses";
+
+    private static string? LeerRegistro(string nombre)
+    {
+        try { using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(ClaveRegistro); return k?.GetValue(nombre) as string; } catch { return null; }
+    }
+
+    private static void EscribirRegistro(string nombre, string valor)
+    {
+        try { using var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(ClaveRegistro); k?.SetValue(nombre, valor); } catch { }
+    }
+
+    private static DateTime? LeerFecha(string? t) => DateTime.TryParseExact(t, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+        System.Globalization.DateTimeStyles.None, out var d) ? d.Date : null;
+
+    private static string Texto(DateTime d) => d.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Fecha de hoy para Plus. Ryses recuerda la fecha más nueva que vio: si alguien atrasa el reloj de
+    /// Windows, Plus no vuelve a la vida. Para pruebas, RYSES_PRUEBA_FECHA (yyyy-MM-dd) solo puede adelantar la fecha.
+    /// </summary>
+    public static DateTime Hoy
+    {
+        get
+        {
+            var hoy = DateTime.Today;
+            var vista = LeerFecha(LeerRegistro("UltimaFecha"));
+            if (vista is { } v && v > hoy && v <= hoy.AddYears(20)) hoy = v;
+            else if (vista == null || hoy > vista) EscribirRegistro("UltimaFecha", Texto(hoy));
+            if (LeerFecha(Environment.GetEnvironmentVariable("RYSES_PRUEBA_FECHA")) is { } prueba && prueba > hoy) hoy = prueba;
+            return hoy;
+        }
+    }
 
     /// <summary>
     /// Código de esta PC (RYS-XXXX-XXXX-XXXX-XXXX). El cliente te lo manda y su clave se genera solo para su equipo:
@@ -67,12 +102,15 @@ public sealed class Suscripcion : Observable
     /// <summary>Comprueba una clave. Devuelve true y deja la suscripción activa si es válida.</summary>
     public bool Comprobar(string? clave)
     {
-        var r = Validar(clave);
-        if (!r.ok && _inicioPrueba is { } ini && DateTime.Today < ini.AddDays(DiasPrueba))
+        var hoy = Hoy;
+        var r = Validar(clave, hoy);
+        // Quien ya activó una clave no vuelve a la prueba gratis (ni al quitarla ni cuando vence)
+        if (r.ok && !_pruebaUsada) { _pruebaUsada = true; EscribirRegistro("PruebaUsada", "1"); }
+        if (!r.ok && !_pruebaUsada && _inicioPrueba is { } ini && hoy < ini.AddDays(DiasPrueba))
         {
             // Sin clave válida pero dentro de la prueba: Plus completo hasta que termine
             var fin = ini.AddDays(DiasPrueba);
-            var dias = (int)Math.Ceiling((fin - DateTime.Today).TotalDays);
+            var dias = (int)Math.Ceiling((fin - hoy).TotalDays);
             var error = (clave ?? "").Trim().Length > 0 ? r.mensaje + " " : "";
             r = (true, "prueba", "Prueba gratis", fin, $"{error}Prueba gratis de Ryses Plus: te quedan {dias} día{(dias == 1 ? "" : "s")} (hasta el {fin:dd/MM/yyyy}).");
             Plan = "prueba";
@@ -102,19 +140,18 @@ public sealed class Suscripcion : Observable
     /// </summary>
     public void PrepararPrueba(Config cfg)
     {
-        DateTime? Leer(string? t) => DateTime.TryParseExact(t, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
-            System.Globalization.DateTimeStyles.None, out var d) ? d.Date : null;
-        string? registro = null;
-        try { using var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Ryses"); registro = k?.GetValue("PruebaInicio") as string; } catch { }
-        var fechas = new[] { Leer(registro), Leer(cfg.PruebaInicio) }.Where(d => d != null && d <= DateTime.Today).Select(d => d!.Value).ToList();
-        var inicio = fechas.Count > 0 ? fechas.Min() : DateTime.Today;
-        var texto = inicio.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var hoy = Hoy;
+        var fechas = new[] { LeerFecha(LeerRegistro("PruebaInicio")), LeerFecha(cfg.PruebaInicio) }.Where(d => d != null && d <= hoy).Select(d => d!.Value).ToList();
+        var inicio = fechas.Count > 0 ? fechas.Min() : hoy;
+        var texto = Texto(inicio);
         cfg.PruebaInicio = texto;
-        try { using var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Ryses"); k?.SetValue("PruebaInicio", texto); } catch { }
+        EscribirRegistro("PruebaInicio", texto);
         _inicioPrueba = inicio;
+        _pruebaUsada = LeerRegistro("PruebaUsada") == "1" || cfg.PruebaUsada;
+        cfg.PruebaUsada = _pruebaUsada;
     }
 
-    private static (bool ok, string plan, string correo, DateTime? vence, string mensaje) Validar(string? clave)
+    private static (bool ok, string plan, string correo, DateTime? vence, string mensaje) Validar(string? clave, DateTime hoy)
     {
         clave = (clave ?? "").Trim();
         if (clave.Length == 0) return (false, "", "", null, "Estás usando Ryses gratis.");
@@ -137,7 +174,7 @@ public sealed class Suscripcion : Observable
             // Clave ligada a una PC: solo sirve en el equipo cuyo código se usó al generarla
             if (raiz.TryGetProperty("equipo", out var eq) && eq.GetString() is { Length: > 0 } equipo && Normalizar(equipo) != Normalizar(CodigoEquipo))
                 return (false, plan, correo, vence, "Esta clave es de otra PC. Pide tu clave con el código de esta PC (está aquí abajo).");
-            if (vence is { } fin && fin < DateTime.Today)
+            if (vence is { } fin && fin < hoy)
                 return (false, plan, correo, vence, $"Tu Ryses Plus venció el {fin:dd/MM/yyyy}. Renueva para volver a usarlo.");
             return (true, plan, correo, vence, vence is { } h ? $"Ryses Plus activo hasta el {h:dd/MM/yyyy}." : "Ryses Plus activo.");
         }

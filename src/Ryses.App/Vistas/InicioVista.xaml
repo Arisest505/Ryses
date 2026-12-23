@@ -104,7 +104,7 @@
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                 <TextBlock Text="Cámbiate a Ryses Plus" Foreground="{StaticResource Sobre.Oscuro}" FontSize="16" FontWeight="Bold"/>
                 <TextBlock Foreground="{StaticResource Sobre.Oscuro.B3}" FontSize="11.5" TextWrapping="Wrap" Margin="0,3,0,0"
-                           Text="Juega sin límite de tiempo ni marca, perfiles de mapeo ilimitados, cámara más suave, versiones nuevas antes que nadie y tu propio estilo. Obtén tu código y actívalo en un clic."/>
+                           Text="Imagen en alta calidad, juega sin límite de tiempo ni marca, perfiles de mapeo ilimitados, cámara más suave, versiones nuevas antes que nadie y tu propio estilo. Obtén tu código y actívalo en un clic."/>
             </StackPanel>
             <Button Grid.Column="2" Style="{StaticResource Boton.Oro}" Content="Obtén tu código" local:Ui.Ico="{StaticResource I.Llave}"
                     Tag="plus" Click="Ir_Click" Margin="16,0,0,0" VerticalAlignment="Center"/>
@@ -330,11 +330,11 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="Modo de video" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Tinta}"/>
-                        <TextBlock Text="New es el recomendado; Legacy solo si New falla" FontSize="11" Foreground="{StaticResource Gris}" TextWrapping="Wrap"/>
+                        <TextBlock Text="Main es el más estable; Legacy da más calidad de imagen (Plus)" FontSize="11" Foreground="{StaticResource Gris}" TextWrapping="Wrap"/>
                     </StackPanel>
                     <Border Grid.Column="1" Style="{StaticResource Segmentos}" Margin="10,0,0,0">
                         <StackPanel Orientation="Horizontal">
-                            <RadioButton Style="{StaticResource Segmento}" GroupName="modoInicio" Content="New" Tag="nuevo" Checked="Modo_Checked"
+                            <RadioButton Style="{StaticResource Segmento}" GroupName="modoInicio" Content="Main" Tag="nuevo" Checked="Modo_Checked"
                                          IsChecked="{Binding Config.VideoIphone, Mode=OneWay, Converter={StaticResource Igual}, ConverterParameter=nuevo}"/>
                             <RadioButton Style="{StaticResource Segmento}" GroupName="modoInicio" Content="Legacy" Tag="legacy" Checked="Modo_Checked"
                                          IsChecked="{Binding Config.VideoIphone, Mode=OneWay, Converter={StaticResource Igual}, ConverterParameter=legacy}"/>

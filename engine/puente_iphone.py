@@ -184,25 +184,47 @@ def emitir_callado(evento: str, **datos) -> None:
 
 
 class MedidorFps:
-    """Cuenta los cuadros que el iPhone manda de verdad (antes de decodificar) y los avisa cada segundo."""
+    """Cuenta los cuadros y los bytes que el iPhone manda de verdad (antes de decodificar) y los avisa cada segundo.
 
-    def __init__(self, receptor) -> None:
-        self.receptor = receptor
+    Además deja en el registro, cada 10 s, la calidad real recibida (Mbps, FPS y paquetes perdidos)."""
+
+    CADA_REGISTRO = 10.0
+
+    def __init__(self, video) -> None:
+        self.video = video
         self.t = time.monotonic()
-        self.cuadros = receptor.cuadros
-        self.perdidas = receptor.perdidas
+        self.cuadros, self.perdidas, self.bytes = self._leer()
+        self.t_registro = self.t
+        self.base_registro = (self.cuadros, self.perdidas, self.bytes)
+
+    def _leer(self) -> tuple:
+        legado = self.video.legado
+        if legado is not None and self.video.legado_fijo:
+            emisor = legado.emisor
+            return legado.cuadros, legado.atrasados, emisor.bytes if emisor is not None else 0
+        r = self.video.receptor
+        return r.cuadros, r.perdidas, r.bytes
 
     def tal_vez_emitir(self) -> None:
         ahora = time.monotonic()
         dt = ahora - self.t
         if dt < 1.0:
             return
-        cuadros, perdidas = self.receptor.cuadros, self.receptor.perdidas
+        cuadros, perdidas, bytes_ = self._leer()
         fps = round((cuadros - self.cuadros) / dt)
         perdidos = perdidas - self.perdidas
-        self.t, self.cuadros, self.perdidas = ahora, cuadros, perdidas
+        mbps = round((bytes_ - self.bytes) * 8 / dt / 1e6, 1)
+        self.t, self.cuadros, self.perdidas, self.bytes = ahora, cuadros, perdidas, bytes_
         if cuadros:
-            emitir_callado("fps_iphone", fps=fps, perdidos=perdidos)
+            emitir_callado("fps_iphone", fps=fps, perdidos=perdidos, mbps=mbps)
+        if ahora - self.t_registro >= self.CADA_REGISTRO:
+            c0, p0, b0 = self.base_registro
+            dt = ahora - self.t_registro
+            log.info(
+                "calidad recibida: %.1f Mbps, %.0f fps, %d perdidos en %.0f s",
+                (bytes_ - b0) * 8 / dt / 1e6, (cuadros - c0) / dt, perdidas - p0, dt,
+            )
+            self.t_registro, self.base_registro = ahora, (cuadros, perdidas, bytes_)
 
 
 def emitir(evento: str, **datos) -> None:
@@ -322,6 +344,31 @@ def a_hid(v: float) -> int:
     return max(0, min(65535, round(v * 65535)))
 
 
+_perdido = {"desde": 0.0, "pedido": 0.0}
+
+
+async def revisar_iphone_perdido() -> bool:
+    """Al salir de QuickTime (Legacy), el servicio de Apple a veces deja de ver el iPhone aunque Windows sí lo
+    tenga conectado, hasta reconectar el cable. Si pasa más de 6 s, se reinicia su USB (una vez por minuto)."""
+    """Devuelve True si Windows sí tiene el iPhone conectado (se está recuperando, no falta el cable)."""
+    try:
+        import winusb_qt
+    except Exception:
+        return False
+    if not await asyncio.to_thread(winusb_qt.iphone_en_windows):
+        _perdido["desde"] = 0.0
+        return False
+    ahora = time.monotonic()
+    if not _perdido["desde"]:
+        _perdido["desde"] = ahora
+        return True
+    if ahora - _perdido["desde"] >= 6.0 and ahora - _perdido["pedido"] >= 60.0:
+        _perdido["pedido"] = ahora
+        log.info("Windows ve el iPhone pero el servicio de Apple no: reinicio su conexión USB")
+        await asyncio.to_thread(winusb_qt.pedir_reinicio)
+    return True
+
+
 async def buscar_iphone(pasos: Pasos, preferido: str = "") -> str:
     try:
         equipos = await usbmux.list_devices()
@@ -331,7 +378,10 @@ async def buscar_iphone(pasos: Pasos, preferido: str = "") -> str:
     usb = [d for d in equipos if d.connection_type == "USB"]
     if not usb:
         pasos.reintentos_control = 0
+        if await revisar_iphone_perdido():
+            raise Paso("IOS-USB", "esperando", "Recuperando la conexión con el iPhone")
         raise Paso("IOS-USB", "esperando", "Conecta el iPhone con un cable de datos")
+    _perdido["desde"] = 0.0
     udid = preferido if any(d.serial == preferido for d in usb) else usb[0].serial
     _udids.add(udid)
     pasos.marcar("IOS-USB", "ok")
@@ -845,7 +895,7 @@ async def jugar(rsd, entrada: Entrada, pasos: Pasos, datos: dict, legado: Option
             capturas = Capturas(rsd)
             botones = Botones(rsd)
             proximo_resumen = time.monotonic() + CADA_RESUMEN
-            medidor = MedidorFps(video.receptor)
+            medidor = MedidorFps(video)
             try:
                 while True:
                     if vigia.done():
@@ -936,6 +986,8 @@ async def conectar(entrada: Entrada, pasos: Pasos, legado: Optional[Legado] = No
     lockdown = await confiar(udid, pasos)
     try:
         datos = await revisar_telefono(lockdown, pasos)
+        # La app necesita la versión de iOS antes de elegir el modo de video (Legacy gratis en iOS 17-26)
+        emitir("telefono", modelo=datos.get("modelo", ""), ios=datos.get("ios", ""))
         datos["serie"] = udid
         version = Version(lockdown.product_version)
         montada = await imagen_montada(lockdown)
